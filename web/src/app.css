@@ -115,3 +115,4 @@ canvas.fx{position:fixed;inset:0;pointer-events:none;z-index:25}
 .sw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .sw input[type=checkbox]{width:24px;height:24px;accent-color:var(--ac)}
 .empty{padding:26px 14px;text-align:center;color:var(--tx2)}
+.keys{display:flex;gap:8px;margin-top:8px}.keys .btn{flex:1;font-size:1rem;padding:10px 0}

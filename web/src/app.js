@@ -339,7 +339,8 @@ SCREENS.quiz=()=>{
     body=it.order.map(ci=>`<button class="choice" data-c="${ci}">${mdi(q.choices[ci])}</button>`).join('')}
   else if(q.type==='tf')body=`<div class="grid2"><button class="choice" data-c="1" style="text-align:center">True</button><button class="choice" data-c="0" style="text-align:center">False</button></div>`;
   else if(q.type==='numeric')body=`<div class="row"><input class="num" id="ans" inputmode="decimal" autocomplete="off" placeholder="Your answer">${q.unit?`<div style="flex:0 0 auto;font-weight:700" class="muted">${mdi(q.unit)}</div>`:''}</div>
-    <div class="dim" style="margin:6px 2px">e.g. 1.94e6 or 1.94×10^6 · tolerance ±${fmtTol(q)}</div><button class="btn pri" id="sub">Check</button>`;
+    <div class="keys"><button class="btn sm" data-ins="e">×10ⁿ (e)</button><button class="btn sm" data-ins="-">−</button><button class="btn sm" id="abc">ABC</button></div>
+    <div class="dim" style="margin:6px 2px">Type 1.94e6 for 1.94×10⁶ · tolerance ±${fmtTol(q)}</div><button class="btn pri" id="sub">Check</button>`;
   else if(q.type==='oral')body=`<div class="timer" id="clk">0:00</div><div class="dim center">Answer out loud, then reveal.</div><div style="height:10px"></div><button class="btn pri" id="rev">Reveal model answer</button>`;
   return `${head}<div class="qcard" id="qc">${meta}<div class="prompt">${md(q.prompt)}</div></div><div id="ansArea">${body}</div><div id="fbArea"></div>`;
 };
@@ -366,6 +367,11 @@ BIND.quiz=()=>{
       inp.disabled=true;inp.style.borderColor=ok?'var(--ok)':'var(--bad)';$('#sub').remove();
       finish(ok?2:0,`Expected $${fmtNum(q.answer)}$${q.unit?' '+q.unit:''}`+(ok?'':`, you gave $${fmtNum(v)}$`));};
     $('#sub').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};
+    document.querySelectorAll('[data-ins]').forEach(b=>{b.onmousedown=b.ontouchstart=e=>e.preventDefault();b.onclick=()=>{if(inp.disabled)return;
+      const t=b.dataset.ins,a=inp.selectionStart??inp.value.length,z=inp.selectionEnd??a;inp.value=inp.value.slice(0,a)+t+inp.value.slice(z);
+      try{inp.setSelectionRange(a+t.length,a+t.length)}catch(_){}inp.focus()}});
+    const abc=$('#abc');abc.onmousedown=abc.ontouchstart=e=>e.preventDefault();
+    abc.onclick=()=>{const txt=inp.inputMode!=='text';inp.inputMode=txt?'text':'decimal';abc.textContent=txt?'123':'ABC';inp.blur();setTimeout(()=>inp.focus(),60)};
   }else if(q.type==='oral'){
     const t0=Date.now();const clk=$('#clk');timers.push(setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);clk.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
       if(s===120){clk.style.color='var(--warn)';sfx('tick')}},500));
