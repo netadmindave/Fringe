@@ -1,0 +1,14 @@
+import os,json,u1,u2,u3,collections
+units=u1.U+u2.U+u3.U
+mod=dict(format='fringe-module',formatVersion=1,id='optics-heterodyne-bench',
+ title='Optics for the dn/dT Bench',icon='🔬',color='#3fd0ff',moduleVersion='1.0.0',author='Built for Dave · CREOL',
+ description=r"Frequency combs, beat notes, laser locking, AOMs, RF, phase noise, IQ, Mach–Zehnder interferometry, photodetection, refractive index and dn/dT, uncertainty, fiber, cryogenics, DSP, and the end-to-end committee story, all tied to your GPS-referenced comb + cryogenic heterodyne MZI experiment.",
+ units=units)
+ids=collections.Counter(q['id'] for u in units for q in u['questions'])
+assert all(v==1 for v in ids.values()),[k for k,v in ids.items() if v>1]
+for u in units:
+  for q in u['questions']:
+    if q['type']=='mcq': assert 0<=q['answer']<len(q['choices']),q['id']
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','optics-heterodyne-bench.fringe.json'),'w') as f: json.dump(mod,f,ensure_ascii=False,indent=1)
+t=collections.Counter(q['type'] for u in units for q in u['questions'])
+print(len(units),'units',sum(len(u['lessons']) for u in units),'lessons',dict(t))

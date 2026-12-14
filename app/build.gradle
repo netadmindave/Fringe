@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'com.netadmindave.fringe'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.netadmindave.fringe'
+        minSdk 26
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.0.${runNumber}"
+    }
+    signingConfigs {
+        // Release key lives in the SIGNING_KEYSTORE_B64 / SIGNING_PASSWORD Actions secrets, never in git.
+        // Locally: export SIGNING_KEYSTORE=/path/to/release.jks and SIGNING_PASSWORD=... before assembleRelease.
+        release {
+            storeFile file(System.getenv('SIGNING_KEYSTORE') ?: 'release.jks')
+            storePassword System.getenv('SIGNING_PASSWORD')
+            keyAlias 'fringe'
+            keyPassword System.getenv('SIGNING_PASSWORD')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
