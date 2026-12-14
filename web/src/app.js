@@ -339,7 +339,7 @@ SCREENS.quiz=()=>{
     body=it.order.map(ci=>`<button class="choice" data-c="${ci}">${mdi(q.choices[ci])}</button>`).join('')}
   else if(q.type==='tf')body=`<div class="grid2"><button class="choice" data-c="1" style="text-align:center">True</button><button class="choice" data-c="0" style="text-align:center">False</button></div>`;
   else if(q.type==='numeric')body=`<div class="row"><input class="num" id="ans" inputmode="decimal" autocomplete="off" placeholder="Your answer">${q.unit?`<div style="flex:0 0 auto;font-weight:700" class="muted">${mdi(q.unit)}</div>`:''}</div>
-    <div class="keys"><button class="btn sm" data-ins="e">×10ⁿ (e)</button><button class="btn sm" data-ins="-">−</button><button class="btn sm" id="abc">ABC</button></div>
+    <div class="keys"><button class="btn sm" data-ins="e">×10ⁿ (e)</button><button class="btn sm" data-ins="-">−</button><button class="btn sm" id="abc">ABC</button><button class="btn sm" id="calc">🧮 Calc</button></div>
     <div class="dim" style="margin:6px 2px">Type 1.94e6 for 1.94×10⁶ · tolerance ±${fmtTol(q)}</div><button class="btn pri" id="sub">Check</button>`;
   else if(q.type==='oral')body=`<div class="timer" id="clk">0:00</div><div class="dim center">Answer out loud, then reveal.</div><div style="height:10px"></div><button class="btn pri" id="rev">Reveal model answer</button>`;
   return `${head}<div class="qcard" id="qc">${meta}<div class="prompt">${md(q.prompt)}</div></div><div id="ansArea">${body}</div><div id="fbArea"></div>`;
@@ -367,11 +367,13 @@ BIND.quiz=()=>{
       inp.disabled=true;inp.style.borderColor=ok?'var(--ok)':'var(--bad)';$('#sub').remove();
       finish(ok?2:0,`Expected $${fmtNum(q.answer)}$${q.unit?' '+q.unit:''}`+(ok?'':`, you gave $${fmtNum(v)}$`));};
     $('#sub').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};
-    document.querySelectorAll('[data-ins]').forEach(b=>{b.onmousedown=b.ontouchstart=e=>e.preventDefault();b.onclick=()=>{if(inp.disabled)return;
+    const keep=b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault())};
+    document.querySelectorAll('[data-ins]').forEach(b=>{keep(b);b.onclick=()=>{if(inp.disabled)return;
       const t=b.dataset.ins,a=inp.selectionStart??inp.value.length,z=inp.selectionEnd??a;inp.value=inp.value.slice(0,a)+t+inp.value.slice(z);
       try{inp.setSelectionRange(a+t.length,a+t.length)}catch(_){}inp.focus()}});
-    const abc=$('#abc');abc.onmousedown=abc.ontouchstart=e=>e.preventDefault();
-    abc.onclick=()=>{const txt=inp.inputMode!=='text';inp.inputMode=txt?'text':'decimal';abc.textContent=txt?'123':'ABC';inp.blur();setTimeout(()=>inp.focus(),60)};
+    const abc=$('#abc');keep(abc);
+    abc.onclick=()=>{const txt=inp.inputMode!=='text';inp.inputMode=txt?'text':'decimal';abc.textContent=txt?'123':'ABC';inp.blur();setTimeout(()=>inp.focus(),80)};
+    $('#calc').onclick=()=>{inp.blur();openCalc(v=>{if(!inp.disabled){inp.value=v}})};
   }else if(q.type==='oral'){
     const t0=Date.now();const clk=$('#clk');timers.push(setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);clk.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
       if(s===120){clk.style.color='var(--warn)';sfx('tick')}},500));
@@ -433,6 +435,60 @@ function bindSummary(){
   $('#again').onclick=()=>{const s=sess;const mid=s.items[0].mid;const units=[...new Set(s.items.map(x=>x.u))];
     if(s.kind==='boss')startBoss(mid,units[0]);else if(s.kind==='review')startReview();else if(s.kind==='committee')startCommittee(s.cmid)
     else if(s.kind==='oral')startOral(mid,units,s.title,false);else startPractice(mid,units,s.title)};
+}
+
+
+/* ---------------- calculator ---------------- */
+let calcAns=null,calcExpr='';
+function calcEval(src){
+  let i=0;const s=src.replace(/\s/g,'');
+  const peek=()=>s[i],eat=c=>{if(s.startsWith(c,i)){i+=c.length;return true}return false};
+  function expr(){let v=term();for(;;){if(eat('+'))v+=term();else if(eat('-')||eat('−'))v-=term();else return v}}
+  function term(){let v=unary();for(;;){if(eat('×')||eat('*'))v*=unary();else if(eat('÷')||eat('/'))v/=unary();else return v}}
+  function unary(){if(eat('-')||eat('−'))return -unary();if(eat('+'))return unary();return power()}
+  function power(){const b=primary();if(eat('^'))return Math.pow(b,unary());return b}
+  function group(){const v=expr();eat(')');return v}
+  function primary(){
+    const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(E[+\-−]?\d+)?/);
+    if(m){i+=m[0].length;return parseFloat(m[0].replace('−','-').replace('E','e'))}
+    if(eat('π'))return Math.PI;
+    if(eat('Ans'))return calcAns??0;
+    if(eat('√('))return Math.sqrt(group());
+    if(eat('log('))return Math.log10(group());
+    if(eat('ln('))return Math.log(group());
+    if(eat('('))return group();
+    throw Error('syntax');
+  }
+  const v=expr();if(i<s.length)throw Error('syntax');return v;
+}
+function calcFmt(x){if(!isFinite(x))return 'Error';const a=Math.abs(x);
+  if(x!==0&&(a>=1e9||a<1e-4)){const e=Math.floor(Math.log10(a));let m=+(x/Math.pow(10,e)).toPrecision(9);return m+'E'+e}
+  return String(+x.toPrecision(10))}
+function openCalc(use){
+  const o=document.createElement('div');o.className='calcwrap';
+  const K=[['C','⌫','(',')','÷'],['7','8','9','×','√('],['4','5','6','−','^'],['1','2','3','+','log('],['±','0','.','EE','π']];
+  o.innerHTML=`<div class="calc"><div class="cdisp"><div class="cexpr" id="cx"></div><div class="cres" id="cr"></div></div>
+    <div class="cgrid">${K.flat().map(k=>`<button class="ck${/^[0-9.]$/.test(k)?' n':/^[÷×−+^]$/.test(k)?' op':''}" data-k="${k}">${k==='√('?'√':k==='log('?'log':k}</button>`).join('')}</div>
+    <div class="cgrid" style="grid-template-columns:1fr 1fr 2fr;margin-top:6px"><button class="ck" data-k="close">Close</button><button class="ck" data-k="Ans">Ans</button><button class="ck op" data-k="=">=</button></div>
+    <button class="btn pri" id="cuse" style="margin-top:8px">Use result as answer</button></div>`;
+  document.body.appendChild(o);
+  let done=false;const cx=o.querySelector('#cx'),cr=o.querySelector('#cr');
+  const show=()=>{cx.textContent=calcExpr||'0';let r='';try{if(calcExpr)r='= '+calcFmt(calcEval(calcExpr))}catch(e){r=''}cr.textContent=r};
+  const toggleSign=()=>{let m=calcExpr.match(/E([−-]?)(\d*)$/);if(m){calcExpr=calcExpr.slice(0,calcExpr.length-m[0].length)+'E'+(m[1]?'':'−')+m[2];return}
+    m=calcExpr.match(/(\d+\.?\d*|\.\d+)(E[−-]?\d+)?$/);if(!m){calcExpr+='−';return}
+    const st=calcExpr.length-m[0].length,pre=calcExpr.slice(0,st);
+    if(/(^|[(×÷+−^])−$/.test(pre))calcExpr=pre.slice(0,-1)+m[0];else calcExpr=pre+'−'+m[0]};
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(e.target===o){o.remove();return}if(!b)return;const k=b.dataset.k;
+    if(done&&/^[0-9.(π√l]|^Ans$/.test(k)){calcExpr='';}done=false;
+    if(k==='close'){o.remove();return}
+    if(k==='C')calcExpr='';else if(k==='⌫')calcExpr=calcExpr.replace(/(√\(|log\(|Ans|.)$/,'');
+    else if(k==='±')toggleSign();
+    else if(k==='EE'){if(!/\d$/.test(calcExpr))calcExpr+='1';if(!/E[−-]?\d*$/.test(calcExpr))calcExpr+='E'}
+    else if(k==='='){try{const v=calcEval(calcExpr);calcAns=v;calcExpr=calcFmt(v);done=true}catch(err){cr.textContent='Syntax error';return}}
+    else calcExpr+=k;
+    show();sfx('tick')});
+  o.querySelector('#cuse').onclick=()=>{try{const v=calcEval(calcExpr);calcAns=v;use(calcFmt(v).replace('E','e'));o.remove()}catch(e){cr.textContent='Syntax error'}};
+  show();
 }
 
 /* ---------------- badges / settings ---------------- */

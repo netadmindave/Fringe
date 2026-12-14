@@ -115,4 +115,11 @@ canvas.fx{position:fixed;inset:0;pointer-events:none;z-index:25}
 .sw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .sw input[type=checkbox]{width:24px;height:24px;accent-color:var(--ac)}
 .empty{padding:26px 14px;text-align:center;color:var(--tx2)}
-.keys{display:flex;gap:8px;margin-top:8px}.keys .btn{flex:1;font-size:1rem;padding:10px 0}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.keys .btn{font-size:.95rem;padding:11px 0;width:100%}
+.calcwrap{position:fixed;inset:0;background:#000b;z-index:45;display:flex;align-items:flex-end;justify-content:center}
+.calc{background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:12px;width:100%;max-width:520px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.cdisp{background:#0a0f22;border-radius:12px;padding:10px 12px;margin-bottom:8px;text-align:right;min-height:78px}
+.cexpr{font-size:1.5rem;font-variant-numeric:tabular-nums;word-break:break-all}.cres{color:var(--ac);font-size:1.1rem;min-height:1.4em}
+.cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ck{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 0;font-size:1.15rem;font-weight:650}
+.ck.n{background:#24325e}.ck.op{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#06102a;border:0}.ck:active{transform:scale(.95)}
