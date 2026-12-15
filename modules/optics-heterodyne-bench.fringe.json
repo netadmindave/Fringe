@@ -5,7 +5,7 @@
  "title": "Optics for the dn/dT Bench",
  "icon": "🔬",
  "color": "#3fd0ff",
- "moduleVersion": "1.0.0",
+ "moduleVersion": "1.1.0",
  "author": "Built for Dave · CREOL",
  "description": "Frequency combs, beat notes, laser locking, AOMs, RF, phase noise, IQ, Mach–Zehnder interferometry, photodetection, refractive index and dn/dT, uncertainty, fiber, cryogenics, DSP, and the end-to-end committee story, all tied to your GPS-referenced comb + cryogenic heterodyne MZI experiment.",
  "units": [
@@ -41,7 +41,9 @@
      ],
      "answer": 0,
      "explain": "Teeth are spaced by $f_\\text{rep}$, and the whole comb is offset from zero by $f_\\text{ceo}$.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Teeth are equally spaced, and the whole comb is shifted away from zero.",
+     "kind": "concept"
     },
     {
      "id": "c2",
@@ -51,7 +53,9 @@
      "unit": "",
      "explain": "$n=(193.4\\times10^{12}-2\\times10^{7})/10^{8}\\approx1{,}934{,}000$.",
      "difficulty": 1,
-     "tol": 0.001
+     "tol": 0.001,
+     "hint": "Subtract $f_\\text{ceo}$ from 193.4 THz, then divide by $f_\\text{rep}$.",
+     "kind": "math"
     },
     {
      "id": "c3",
@@ -65,7 +69,9 @@
      ],
      "answer": 0,
      "explain": "The slip per pulse, $\\Delta\\varphi_\\text{ce}$, shows up as a common frequency offset $f_\\text{ceo}=f_\\text{rep}\\Delta\\varphi_\\text{ce}/2\\pi$.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Think about two different velocities inside a dispersive cavity.",
+     "kind": "concept"
     },
     {
      "id": "c4",
@@ -75,7 +81,9 @@
      "unit": "rad",
      "explain": "$\\Delta\\varphi=2\\pi f_\\text{ceo}/f_\\text{rep}=2\\pi(0.25)=\\pi/2$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$\\Delta\\varphi_\\text{ce}=2\\pi f_\\text{ceo}/f_\\text{rep}$.",
+     "kind": "math"
     },
     {
      "id": "c5",
@@ -89,7 +97,9 @@
      ],
      "answer": 0,
      "explain": "$2f_n-f_{2n}=f_\\text{ceo}$ only works if light exists at both $f_n$ and $2f_n$.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "The f-2f trick compares a doubled tooth with another real tooth.",
+     "kind": "concept"
     },
     {
      "id": "c6",
@@ -99,7 +109,9 @@
      "unit": "Hz",
      "explain": "$\\delta f_n=n\\,\\delta f_\\text{rep}\\approx1.94\\times10^6\\times1\\ \\text{Hz}$. This lever arm is why tiny $f_\\text{rep}$ changes move teeth by MHz.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$\\delta f_n=n\\,\\delta f_\\text{rep}$, and $n\\approx\\nu/f_\\text{rep}$.",
+     "kind": "math"
     },
     {
      "id": "c7",
@@ -107,7 +119,9 @@
      "prompt": "A GPS-referenced comb's teeth can be more accurate than the GPS reference itself.",
      "answer": false,
      "explain": "The comb transfers the reference's fractional accuracy to the optical domain; it can't exceed it.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Can a copy be better than the original?",
+     "kind": "concept"
     },
     {
      "id": "c8",
@@ -117,7 +131,9 @@
      "unit": "dB",
      "explain": "$20\\log_{10}(1.934\\times10^6)\\approx125.7\\ \\text{dB}$.",
      "difficulty": 2,
-     "tol": 0.01
+     "tol": 0.01,
+     "hint": "Phase noise multiplies as $20\\log_{10}N$, with $N=\\nu/f_\\text{rep}$.",
+     "kind": "math"
     },
     {
      "id": "c9",
@@ -127,7 +143,9 @@
      "unit": "",
      "explain": "$100\\ \\text{GHz}/100\\ \\text{MHz}=1000$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Filter width divided by tooth spacing.",
+     "kind": "math"
     },
     {
      "id": "c10",
@@ -137,7 +155,9 @@
      "unit": "pm",
      "explain": "$\\Delta\\lambda=\\lambda^2\\Delta\\nu/c=(1.55\\times10^{-6})^2(10^8)/(3\\times10^8)\\approx0.80\\ \\text{pm}$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$\\Delta\\lambda=\\lambda^2\\Delta\\nu/c$.",
+     "kind": "math"
     },
     {
      "id": "c11",
@@ -151,7 +171,9 @@
      ],
      "answer": 0,
      "explain": "Cavity length sets the round-trip time. Pump power changes the intracavity dispersion and nonlinearity, and with them the CE phase slip.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "One knob changes round-trip time; the other changes intracavity power.",
+     "kind": "concept"
     },
     {
      "id": "c12",
@@ -161,7 +183,9 @@
      "unit": "ns",
      "explain": "$T=1/f_\\text{rep}=10\\ \\text{ns}$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Period = 1/frequency.",
+     "kind": "math"
     },
     {
      "id": "c-o1",
@@ -180,7 +204,8 @@
       "Why does the pulse train have to be phase-coherent from pulse to pulse to give sharp lines?",
       "How big is $n$ for your comb at 1550 nm?"
      ],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: Periodic pulse train ↔ discrete spectrum spaced $f_\\text{rep}$"
     },
     {
      "id": "c-o2",
@@ -198,7 +223,8 @@
       "What would change if you referenced the comb to an optical cavity instead?",
       "Over what averaging time does GPS beat the OCXO?"
      ],
-     "difficulty": 3
+     "difficulty": 3,
+     "hint": "Aim for about 5 points. Start with: GPS → disciplined OCXO → 10 MHz → comb"
     },
     {
      "id": "c-o3",
@@ -212,7 +238,8 @@
       "Matters most for frequency-scanning / absolute measurements"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 4 points. Start with: $f_\\text{ceo}$ shifts all teeth equally → moves the locked laser"
     }
    ]
   },
@@ -248,7 +275,9 @@
      ],
      "answer": 0,
      "explain": "Square-law detection produces both terms. Only the difference falls inside the electrical bandwidth.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Compare the sum frequency with the detector's electrical bandwidth.",
+     "kind": "concept"
     },
     {
      "id": "b2",
@@ -258,7 +287,9 @@
      "unit": "MHz",
      "explain": "$\\nu_L=193.4\\ \\text{THz}+20\\ \\text{MHz}+25\\ \\text{MHz}$.",
      "difficulty": 2,
-     "atol": 0.5
+     "atol": 0.5,
+     "hint": "$\\nu_L=nf_\\text{rep}+f_\\text{ceo}+f_b$ when the laser is above the tooth.",
+     "kind": "math"
     },
     {
      "id": "b3",
@@ -272,7 +303,9 @@
      ],
      "answer": 0,
      "explain": "The coarse estimate only has to pick the right integer $n$, which means landing within half a tooth spacing with margin.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "You only need to pick the right integer tooth: land within half a spacing.",
+     "kind": "concept"
     },
     {
      "id": "b4",
@@ -286,7 +319,9 @@
      ],
      "answer": 0,
      "explain": "Tooth $n$ moved up. The gap shrank, so the tooth moved toward the laser, which means the laser sits above it.",
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Raising $f_\\text{rep}$ moves tooth $n$ up. Did the gap shrink or grow?",
+     "kind": "concept"
     },
     {
      "id": "b5",
@@ -296,7 +331,9 @@
      "unit": "×",
      "explain": "$i_\\text{beat}\\propto\\sqrt{P_1P_2}$, so $P_\\text{RF}\\propto i^2\\propto P_1P_2$.",
      "difficulty": 2,
-     "tol": 0.01
+     "tol": 0.01,
+     "hint": "$i_\\text{beat}\\propto\\sqrt{P_1P_2}$, and RF power goes as current squared.",
+     "kind": "math"
     },
     {
      "id": "b6",
@@ -304,7 +341,9 @@
      "prompt": "Two beams with orthogonal linear polarizations on the same photodiode produce no beat note.",
      "answer": true,
      "explain": "The interference term is $\\propto \\hat e_1\\cdot\\hat e_2=\\cos\\theta$.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "The interference term carries a dot product of the polarization vectors.",
+     "kind": "concept"
     },
     {
      "id": "b7",
@@ -318,7 +357,9 @@
      ],
      "answer": 0,
      "explain": "Only the nearest tooth makes your beat. The other teeth add noise and use up the detector's dynamic range.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Only one tooth makes your beat. What do the other ~100,000 do?",
+     "kind": "concept"
     },
     {
      "id": "b8",
@@ -328,7 +369,9 @@
      "unit": "",
      "explain": "$n=\\Delta f_b/\\delta f_\\text{rep}=19.34\\times10^6/10$.",
      "difficulty": 3,
-     "tol": 0.001
+     "tol": 0.001,
+     "hint": "$n=\\Delta f_b/\\delta f_\\text{rep}$.",
+     "kind": "math"
     },
     {
      "id": "b9",
@@ -342,7 +385,9 @@
      ],
      "answer": 0,
      "explain": "The pulse train itself makes $mf_\\text{rep}$ on any photodiode.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Block the CW laser. What does a pulse train alone give on a photodiode?",
+     "kind": "concept"
     },
     {
      "id": "b10",
@@ -356,7 +401,9 @@
      ],
      "answer": 0,
      "explain": "At $f_\\text{rep}/2$ the two beats can't be separated by filtering, and near DC there is 1/f noise and drift.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Where do $f_b$ and $f_\\text{rep}-f_b$ land on top of each other?",
+     "kind": "concept"
     },
     {
      "id": "b11",
@@ -366,7 +413,9 @@
      "unit": "",
      "explain": "Amplitude $\\propto\\cos60°=0.5$; RF power $\\propto0.25$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Beat amplitude goes as $\\cos\\theta$.",
+     "kind": "math"
     },
     {
      "id": "b-o1",
@@ -384,7 +433,8 @@
       "What happens to the beat if one laser's phase jitters?",
       "Why is the SNR better than direct detection of the weak beam?"
      ],
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Aim for about 5 points. Start with: Square-law detection of the summed field"
     },
     {
      "id": "b-o2",
@@ -401,7 +451,8 @@
      "followups": [
       "What is your wavemeter's absolute accuracy versus its resolution, and which one matters here?"
      ],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 5 points. Start with: Beat gives only |ν_L − f_n|"
     },
     {
      "id": "b-o3",
@@ -415,7 +466,8 @@
       "RF carrier avoids 1/f; phase preserved"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 4 points. Start with: Signal ∝ √(P_LO P_s): heterodyne gain"
     }
    ]
   },
@@ -451,7 +503,9 @@
      ],
      "answer": 0,
      "explain": "Proportional-only loops leave a residual error proportional to the disturbance.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "What gain does an integrator have at DC?",
+     "kind": "concept"
     },
     {
      "id": "l2",
@@ -461,7 +515,9 @@
      "unit": "dB",
      "explain": "$1/(1+G)=1/101\\approx-40.1\\ \\text{dB}$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Suppression is $1/(1+G)$. Convert 40 dB to a ratio first.",
+     "kind": "math"
     },
     {
      "id": "l3",
@@ -471,7 +527,9 @@
      "unit": "Hz",
      "explain": "Integrator $-90^\\circ$ + delay $-360^\\circ f\\tau$ → $f=1/(4\\tau)=250\\ \\text{kHz}$. The UGF must sit well below this.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Integrator gives $-90^\\circ$; delay gives $-360^\\circ f\\tau$. Where do they sum to $-180^\\circ$?",
+     "kind": "math"
     },
     {
      "id": "l4",
@@ -485,7 +543,9 @@
      ],
      "answer": 0,
      "explain": "This is why P-only control already gives zero frequency error.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Phase is the integral of frequency.",
+     "kind": "concept"
     },
     {
      "id": "l5",
@@ -499,7 +559,9 @@
      ],
      "answer": 0,
      "explain": "At 250 MHz/V, millivolts of servo noise are hundreds of kHz. High gain plus a nonlinearity gives a limit cycle.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "250 MHz/V means millivolts of noise are large frequency steps.",
+     "kind": "concept"
     },
     {
      "id": "l6",
@@ -507,7 +569,9 @@
      "prompt": "An in-loop error signal near zero proves the laser is stable relative to the comb at all Fourier frequencies.",
      "answer": false,
      "explain": "The loop suppresses only what it senses, inside its bandwidth. Sensor noise is written onto the laser. Verify out of loop.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "A loop only fixes what its own sensor sees.",
+     "kind": "concept"
     },
     {
      "id": "l7",
@@ -521,7 +585,9 @@
      ],
      "answer": 0,
      "explain": "Near the UGF, $|1+G|$ can drop below 1 and noise is amplified.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "What happens to $|1+G|$ near the unity-gain frequency with little phase margin?",
+     "kind": "concept"
     },
     {
      "id": "l8",
@@ -531,7 +597,9 @@
      "unit": "Hz",
      "explain": "$250\\times10^6\\ \\text{Hz/V}\\times10^{-3}\\ \\text{V}$. A 10:1 divider would cut it to 25 kHz.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Multiply the tuning coefficient by the voltage noise.",
+     "kind": "math"
     },
     {
      "id": "l9",
@@ -545,7 +613,9 @@
      ],
      "answer": 0,
      "explain": "Fast actuator for bandwidth, slow actuator for range.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Fast actuators have small range; slow actuators have large range.",
+     "kind": "concept"
     },
     {
      "id": "l10",
@@ -559,7 +629,9 @@
      ],
      "answer": 0,
      "explain": "A PFD greatly extends the capture range.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "One is about acquiring lock, the other about keeping it.",
+     "kind": "concept"
     },
     {
      "id": "l11",
@@ -569,7 +641,9 @@
      "unit": "",
      "explain": "$e^{-\\sigma_\\varphi^2}=e^{-0.09}\\approx0.914$.",
      "difficulty": 3,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Carrier fraction $=e^{-\\sigma_\\varphi^2}$.",
+     "kind": "math"
     },
     {
      "id": "l12",
@@ -583,7 +657,9 @@
      ],
      "answer": 0,
      "explain": "Count beat cycles against the reference over the same gate to detect them.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "The phase error can only be measured modulo one full cycle.",
+     "kind": "concept"
     },
     {
      "id": "l-o1",
@@ -602,7 +678,8 @@
       "Why is the light before the AOM not locked?",
       "What sets the DDS offset value?"
      ],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: Signal path: laser → AOM → coupler w/ filtered comb → PD"
     },
     {
      "id": "l-o2",
@@ -619,7 +696,8 @@
      "followups": [
       "What happens to the interferometer phase during a hand-off step?"
      ],
-     "difficulty": 3
+     "difficulty": 3,
+     "hint": "Aim for about 5 points. Start with: Drift (200–300 MHz) ≫ AOM range (±50 MHz)"
     },
     {
      "id": "l-o3",
@@ -633,7 +711,8 @@
       "Residual phase-noise spectrum, σ_φ, servo bump"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 4 points. Start with: In-loop error ≠ proof"
     },
     {
      "id": "l-o4",
@@ -647,7 +726,8 @@
       "Trade range for resolution; retune PI"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 4 points. Start with: Limit cycle: gain + nonlinearity / low phase margin"
     }
    ]
   },
@@ -679,7 +759,9 @@
      "unit": "mrad",
      "explain": "$2\\theta_B\\approx\\lambda f/v=1.55\\times10^{-6}\\cdot8\\times10^7/4200$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$2\\theta_B\\approx\\lambda f/v$. Keep SI units.",
+     "kind": "math"
     },
     {
      "id": "a2",
@@ -693,7 +775,9 @@
      ],
      "answer": 0,
      "explain": "Energy conservation in photon + phonon absorption.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Energy conservation: a photon absorbs one phonon.",
+     "kind": "concept"
     },
     {
      "id": "a3",
@@ -707,7 +791,9 @@
      ],
      "answer": 0,
      "explain": "The sin² form oscillates. Past the first maximum, light is driven back into the 0 order.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Efficiency follows $\\sin^2(\\tfrac{\\pi}{2}\\sqrt{P/P_\\text{sat}})$. What does sine do past 90°?",
+     "kind": "concept"
     },
     {
      "id": "a4",
@@ -717,7 +803,9 @@
      "unit": "",
      "explain": "$\\sin^2(\\tfrac{\\pi}{2}\\cdot\\tfrac12)=\\sin^2(\\pi/4)=0.5$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Put $P/P_\\text{sat}=1/4$ into $\\sin^2(\\tfrac{\\pi}{2}\\sqrt{P/P_\\text{sat}})$.",
+     "kind": "math"
     },
     {
      "id": "a5",
@@ -727,7 +815,9 @@
      "unit": "ns",
      "explain": "$d/v=5\\times10^{-4}/4200\\approx119\\ \\text{ns}$. This sets the rise time and limits the actuator bandwidth.",
      "difficulty": 2,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "Time for sound to cross the beam: $d/v$.",
+     "kind": "math"
     },
     {
      "id": "a6",
@@ -741,7 +831,9 @@
      ],
      "answer": 0,
      "explain": "The retro-reflected beam retraces its path regardless of $\\theta_B$.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "What happens to the beam angle when the beam is retro-reflected through the same AOM?",
+     "kind": "concept"
     },
     {
      "id": "a7",
@@ -749,7 +841,9 @@
      "prompt": "Phase noise of the AOM's RF driver is transferred one-for-one onto the diffracted optical field.",
      "answer": true,
      "explain": "$E_{+1}\\propto e^{i\\phi_\\text{RF}(t)}$. That's why a clean DDS/reference matters, and why it's a good actuator.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "The diffracted field picks up the RF wave's phase.",
+     "kind": "concept"
     },
     {
      "id": "a8",
@@ -763,7 +857,9 @@
      ],
      "answer": 0,
      "explain": "Bandwidth is set by angular acceptance versus beam divergence and by fiber coupling.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Changing $f$ changes $\\theta_B$. Where does the output beam go?",
+     "kind": "concept"
     },
     {
      "id": "a9",
@@ -773,7 +869,9 @@
      "unit": "µm",
      "explain": "$\\Lambda=v/f$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$\\Lambda=v/f$.",
+     "kind": "math"
     },
     {
      "id": "a10",
@@ -787,7 +885,9 @@
      ],
      "answer": 0,
      "explain": "Heterodyne interferometry.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Heterodyne vs homodyne: where would the phase signal sit?",
+     "kind": "concept"
     },
     {
      "id": "a11",
@@ -797,7 +897,9 @@
      "unit": "MHz",
      "explain": "Each pass adds f.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Each pass adds the RF frequency once.",
+     "kind": "math"
     },
     {
      "id": "a12",
@@ -811,7 +913,9 @@
      ],
      "answer": 0,
      "explain": "$Q=2\\pi\\lambda Lf^2/(nv^2)$. A long interaction length and high frequency put you in the Bragg regime.",
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Large $Q$ means a thick grating, like a volume hologram.",
+     "kind": "concept"
     },
     {
      "id": "a-o1",
@@ -830,7 +934,8 @@
       "Why exactly f and not something depending on angle?",
       "What happens to the shift in a double pass?"
      ],
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Aim for about 6 points. Start with: Moving acoustic grating Λ = v/f"
     },
     {
      "id": "a-o2",
@@ -846,7 +951,8 @@
       "Driver FM capability & phase noise"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: External to laser: no mode hops/AM"
     },
     {
      "id": "a-o3",
@@ -860,7 +966,8 @@
       "Residual from delay mismatch"
      ],
      "followups": [],
-     "difficulty": 3
+     "difficulty": 3,
+     "hint": "Aim for about 4 points. Start with: Driver phase adds directly to beat phase"
     }
    ]
   },
@@ -892,7 +999,9 @@
      "unit": "V",
      "explain": "$V=\\sqrt{PR}=\\sqrt{10^{-3}\\cdot50}$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$V=\\sqrt{PR}$ with $P=1$ mW.",
+     "kind": "math"
     },
     {
      "id": "r2",
@@ -902,7 +1011,9 @@
      "unit": "W",
      "explain": "10^(20/10) mW = 100 mW.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Every 10 dB is a factor of 10, starting from 1 mW.",
+     "kind": "math"
     },
     {
      "id": "r3",
@@ -912,7 +1023,9 @@
      "unit": "dBm",
      "explain": "$-174+10\\log_{10}(10^5)=-124$.",
      "difficulty": 2,
-     "atol": 0.5
+     "atol": 0.5,
+     "hint": "Start at $-174$ dBm/Hz and add $10\\log_{10}(\\text{RBW})$.",
+     "kind": "math"
     },
     {
      "id": "r4",
@@ -922,7 +1035,9 @@
      "unit": "",
      "explain": "$(1.2)/(0.8)$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$\\text{VSWR}=(1+|\\Gamma|)/(1-|\\Gamma|)$.",
+     "kind": "math"
     },
     {
      "id": "r5",
@@ -932,7 +1047,9 @@
      "unit": "dB",
      "explain": "$-20\\log_{10}0.2$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$\\text{RL}=-20\\log_{10}|\\Gamma|$.",
+     "kind": "math"
     },
     {
      "id": "r6",
@@ -942,7 +1059,9 @@
      "unit": "dB",
      "explain": "$F=1.585+(10-1)/100=1.675\\Rightarrow 2.24\\ \\text{dB}$.",
      "difficulty": 3,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Convert dB to linear first: $F=F_1+(F_2-1)/G_1$, then back to dB.",
+     "kind": "math"
     },
     {
      "id": "r7",
@@ -956,7 +1075,9 @@
      ],
      "answer": 0,
      "explain": "Product of cosines.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "$\\cos a\\cos b=\\tfrac12[\\cos(a-b)+\\cos(a+b)]$.",
+     "kind": "concept"
     },
     {
      "id": "r8",
@@ -966,7 +1087,9 @@
      "unit": "",
      "explain": "$25\\times10^6/10^9\\times2^{32}=107{,}374{,}182.4$.",
      "difficulty": 2,
-     "atol": 1
+     "atol": 1,
+     "hint": "$\\text{FTW}=f_\\text{out}\\cdot2^{N}/f_\\text{clk}$.",
+     "kind": "math"
     },
     {
      "id": "r9",
@@ -976,7 +1099,9 @@
      "unit": "Hz",
      "explain": "$10^9/2^{32}$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Resolution $=f_\\text{clk}/2^N$.",
+     "kind": "math"
     },
     {
      "id": "r10",
@@ -986,7 +1111,9 @@
      "unit": "°",
      "explain": "$360\\times30\\times10^6\\times5\\times10^{-9}$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Phase $=360^\\circ f\\tau$, with $\\tau=5$ ns.",
+     "kind": "math"
     },
     {
      "id": "r11",
@@ -1000,7 +1127,9 @@
      ],
      "answer": 0,
      "explain": "The pad dissipates nearly all the power.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "A 20 dB pad absorbs 99% of what goes in.",
+     "kind": "concept"
     },
     {
      "id": "r12",
@@ -1010,7 +1139,9 @@
      "unit": "dB",
      "explain": "$10\\log(10^3/10^5)$. A CW tone's level stays the same.",
      "difficulty": 2,
-     "atol": 0.5
+     "atol": 0.5,
+     "hint": "Noise floor scales with $10\\log_{10}$ of the RBW ratio.",
+     "kind": "math"
     },
     {
      "id": "r13",
@@ -1024,7 +1155,9 @@
      ],
      "answer": 0,
      "explain": "Each covers the other's weakness across averaging time.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Which one is better over seconds, and which over days?",
+     "kind": "concept"
     },
     {
      "id": "r-o1",
@@ -1039,7 +1172,8 @@
       "LO drive, conversion loss, image, isolation"
      ],
      "followups": [],
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Aim for about 5 points. Start with: Multiplication via switching diode ring"
     },
     {
      "id": "r-o2",
@@ -1055,7 +1189,8 @@
       "Levels: above noise, below P1dB, fill ADC"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: Balanced PD/TIA"
     }
    ]
   },
@@ -1087,7 +1222,9 @@
      "unit": "dB",
      "explain": "$S_\\varphi=2\\mathcal L\\Rightarrow +3$ dB.",
      "difficulty": 2,
-     "atol": 0.2
+     "atol": 0.2,
+     "hint": "$S_\\varphi=2\\mathcal L$. What is a factor of 2 in dB?",
+     "kind": "math"
     },
     {
      "id": "p2",
@@ -1097,7 +1234,9 @@
      "unit": "dBc/Hz",
      "explain": "$+20\\log_{10}10=+20$ dB.",
      "difficulty": 1,
-     "atol": 0.5
+     "atol": 0.5,
+     "hint": "Multiplying by $N$ adds $20\\log_{10}N$.",
+     "kind": "math"
     },
     {
      "id": "p3",
@@ -1107,7 +1246,9 @@
      "unit": "Hz²/Hz",
      "explain": "$S_\\nu=f^2S_\\varphi=10^6\\cdot10^{-6}$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$S_\\nu=f^2S_\\varphi$.",
+     "kind": "math"
     },
     {
      "id": "p4",
@@ -1121,7 +1262,9 @@
      ],
      "answer": 0,
      "explain": "White FM averages down like a random walk in phase.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Which noise makes the phase a random walk?",
+     "kind": "concept"
     },
     {
      "id": "p5",
@@ -1135,7 +1278,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Some noise types have a variance that grows with record length.",
+     "kind": "concept"
     },
     {
      "id": "p6",
@@ -1145,7 +1290,9 @@
      "unit": "Hz",
      "explain": "$\\Delta\\nu=\\pi h_0$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Lorentzian FWHM $=\\pi h_0$.",
+     "kind": "math"
     },
     {
      "id": "p7",
@@ -1155,7 +1302,9 @@
      "unit": "ps",
      "explain": "$\\sigma_\\varphi/(2\\pi\\nu_0)=0.01/(6.28\\times10^8)=1.59\\times10^{-11}$ s.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$t_\\text{rms}=\\sigma_\\varphi/(2\\pi\\nu_0)$.",
+     "kind": "math"
     },
     {
      "id": "p8",
@@ -1169,7 +1318,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "You want an instantaneous phase from a real signal.",
+     "kind": "concept"
     },
     {
      "id": "p9",
@@ -1183,7 +1334,9 @@
      ],
      "answer": 0,
      "explain": "Otherwise the ramp dominates the PSD as a huge $1/f^2$ leakage.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "A steady carrier makes the phase grow linearly forever.",
+     "kind": "concept"
     },
     {
      "id": "p10",
@@ -1191,7 +1344,9 @@
      "prompt": "A spectrum-analyzer trace of a beat note near the carrier shows only phase noise.",
      "answer": false,
      "explain": "It shows AM and PM sidebands together. Only a phase detector or IQ method separates them.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Can a power spectrum tell amplitude sidebands from phase sidebands?",
+     "kind": "concept"
     },
     {
      "id": "p11",
@@ -1201,7 +1356,9 @@
      "unit": "kHz",
      "explain": "Lorentzian widths add.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Lorentzian widths of independent sources add.",
+     "kind": "math"
     },
     {
      "id": "p12",
@@ -1211,7 +1368,9 @@
      "unit": "Hz",
      "explain": "$f_s/N=10^6/65536$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Bin spacing $=f_s/N$.",
+     "kind": "math"
     },
     {
      "id": "p13",
@@ -1221,7 +1380,9 @@
      "unit": "",
      "explain": "$10^3/1.934\\times10^{14}$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$y=\\delta\\nu/\\nu_0$.",
+     "kind": "math"
     },
     {
      "id": "p14",
@@ -1235,7 +1396,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Flat ADEV means averaging longer no longer helps.",
+     "kind": "concept"
     },
     {
      "id": "p-o1",
@@ -1254,7 +1417,8 @@
      "followups": [
       "How would you tell whether a spur comes from the laser or the digitizer?"
      ],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 7 points. Start with: S_φ definition and units"
     },
     {
      "id": "p-o2",
@@ -1269,7 +1433,8 @@
       "Overlapping / modified ADEV"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 5 points. Start with: Two-sample variance definition"
     },
     {
      "id": "p-o3",
@@ -1284,7 +1449,8 @@
       "Locked: coherent carrier + pedestal"
      ],
      "followups": [],
-     "difficulty": 3
+     "difficulty": 3,
+     "hint": "Aim for about 5 points. Start with: Lineshape = FT of autocorrelation"
     }
    ]
   },
@@ -1320,7 +1486,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "atan(Q/I) can't tell $(1,1)$ from $(-1,-1)$.",
+     "kind": "concept"
     },
     {
      "id": "i2",
@@ -1330,7 +1498,9 @@
      "unit": "rad",
      "explain": "$\\text{atan2}(-0.3,0.3)=-\\pi/4$.",
      "difficulty": 1,
-     "atol": 0.01
+     "atol": 0.01,
+     "hint": "Which quadrant is $(+,-)$ in?",
+     "kind": "math"
     },
     {
      "id": "i3",
@@ -1344,7 +1514,9 @@
      ],
      "answer": 0,
      "explain": "The circle's center is displaced.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "An offset moves the circle's center. How often does a point pass near it per turn?",
+     "kind": "concept"
     },
     {
      "id": "i4",
@@ -1358,7 +1530,9 @@
      ],
      "answer": 0,
      "explain": "Ellipticity is symmetric under φ → φ + π.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "An ellipse looks the same after a half turn.",
+     "kind": "concept"
     },
     {
      "id": "i5",
@@ -1368,7 +1542,9 @@
      "unit": "nm",
      "explain": "$\\lambda\\delta\\varphi/2\\pi=1550\\times10^{-3}/6.283$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$\\delta\\text{OPL}=\\lambda\\,\\delta\\varphi/2\\pi$.",
+     "kind": "math"
     },
     {
      "id": "i6",
@@ -1376,7 +1552,9 @@
      "prompt": "Correct phase unwrapping needs samples close enough that the true phase changes by less than π between samples.",
      "answer": true,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "atan2 only returns values in $(-\\pi,\\pi]$.",
+     "kind": "concept"
     },
     {
      "id": "i7",
@@ -1386,7 +1564,9 @@
      "unit": "Sa/s",
      "explain": "$f_s>1000/\\pi$.",
      "difficulty": 2,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "Require $\\Delta\\varphi<\\pi$ per sample: $f_s>\\dot\\varphi/\\pi$.",
+     "kind": "math"
     },
     {
      "id": "i8",
@@ -1400,7 +1580,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "What happens to noise that appears in both the signal and the reference?",
+     "kind": "concept"
     },
     {
      "id": "i9",
@@ -1414,7 +1596,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "To fit an ellipse you need points all the way around it.",
+     "kind": "concept"
     },
     {
      "id": "i10",
@@ -1424,7 +1608,9 @@
      "unit": "mrad",
      "explain": "Error $\\approx\\delta\\cos^2\\varphi=\\tfrac{\\delta}{2}(1+\\cos2\\varphi)$, so the amplitude is $\\delta/2=0.5°$.",
      "difficulty": 3,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "The error is $\\approx\\delta\\cos^2\\varphi$. Write it with $\\cos2\\varphi$.",
+     "kind": "math"
     },
     {
      "id": "i11",
@@ -1434,7 +1620,9 @@
      "unit": "mrad",
      "explain": "$(g-1)/2=0.01$ rad.",
      "difficulty": 3,
-     "tol": 0.05
+     "tol": 0.05,
+     "hint": "Error amplitude $\\approx(g-1)/2$ radians.",
+     "kind": "math"
     },
     {
      "id": "i12",
@@ -1448,7 +1636,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "What lives near DC in electronics?",
+     "kind": "concept"
     },
     {
      "id": "i-o1",
@@ -1463,7 +1653,8 @@
       "Convert φ to OPL / index"
      ],
      "followups": [],
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Aim for about 5 points. Start with: 80 MHz beat from AOM"
     },
     {
      "id": "i-o2",
@@ -1478,7 +1669,8 @@
       "Check constant radius; optical leakage separate"
      ],
      "followups": [],
-     "difficulty": 3
+     "difficulty": 3,
+     "hint": "Aim for about 5 points. Start with: Ellipse from offset, gain, quadrature"
     },
     {
      "id": "i-o3",
@@ -1492,7 +1684,8 @@
       "Costs: AOM in arm, leakage, electronics"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 4 points. Start with: Homodyne: DC drift, 1/f, intensity ↔ phase confusion"
     }
    ]
   },
@@ -1524,7 +1717,9 @@
      "unit": "",
      "explain": "$2\\sqrt{0.25}/1.25=0.8$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$V=2\\sqrt{P_1P_2}/(P_1+P_2)$.",
+     "kind": "math"
     },
     {
      "id": "m2",
@@ -1538,7 +1733,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "The total output power can't depend on the phase.",
+     "kind": "concept"
     },
     {
      "id": "m3",
@@ -1552,7 +1749,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Subtract the two outputs. What cancels and what adds?",
+     "kind": "concept"
     },
     {
      "id": "m4",
@@ -1562,7 +1761,9 @@
      "unit": "rad",
      "explain": "$2\\pi(4.44\\times10^{-3}/c)(10^6)$.",
      "difficulty": 2,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "$\\delta\\varphi=2\\pi\\tau\\,\\delta\\nu$ with $\\tau=\\Delta\\text{OPL}/c$.",
+     "kind": "math"
     },
     {
      "id": "m5",
@@ -1572,7 +1773,9 @@
      "unit": "",
      "explain": "$\\delta n=(n-1)\\delta\\nu/\\nu$.",
      "difficulty": 3,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "$\\delta n/(n-1)=\\delta\\nu/\\nu$.",
+     "kind": "math"
     },
     {
      "id": "m6",
@@ -1582,7 +1785,9 @@
      "unit": "m",
      "explain": "$c/(\\pi\\Delta\\nu)$.",
      "difficulty": 2,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "$L_c\\approx c/(\\pi\\Delta\\nu)$.",
+     "kind": "math"
     },
     {
      "id": "m7",
@@ -1590,7 +1795,9 @@
      "prompt": "Balanced detection removes laser frequency noise from an unequal-arm MZI.",
      "answer": false,
      "explain": "Frequency noise is real differential phase, so it isn't common mode.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Is frequency noise common to both arms, or a real phase difference?",
+     "kind": "concept"
     },
     {
      "id": "m8",
@@ -1604,7 +1811,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Anything that spoils the overlap of the two fields counts.",
+     "kind": "concept"
     },
     {
      "id": "m9",
@@ -1614,7 +1823,9 @@
      "unit": "",
      "explain": "$((0.444)/(2.444))^2$.",
      "difficulty": 2,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "$R=((n-1)/(n+1))^2$.",
+     "kind": "math"
     },
     {
      "id": "m10",
@@ -1624,7 +1835,9 @@
      "unit": "rad/K",
      "explain": "$2\\pi\\times10^{-7}/1.55\\times10^{-6}$.",
      "difficulty": 2,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "$d\\varphi/dT=2\\pi\\,(d\\text{OPL}/dT)/\\lambda$.",
+     "kind": "math"
     },
     {
      "id": "m11",
@@ -1634,7 +1847,9 @@
      "unit": "nm",
      "explain": "$\\approx L(n-1)\\theta^2/2n$.",
      "difficulty": 3,
-     "tol": 0.04
+     "tol": 0.04,
+     "hint": "Extra path $\\approx L(n-1)\\theta^2/2n$, with $\\theta$ in radians.",
+     "kind": "math"
     },
     {
      "id": "m12",
@@ -1648,7 +1863,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "How do you measure the interferometer without the sample, under the same conditions?",
+     "kind": "concept"
     },
     {
      "id": "m-o1",
@@ -1663,7 +1880,8 @@
       "Doesn't cancel frequency noise; CMRR matching"
      ],
      "followups": [],
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Aim for about 5 points. Start with: Coherent sum, relative phase"
     },
     {
      "id": "m-o2",
@@ -1678,7 +1896,8 @@
       "Locking also enables calibrated frequency scans"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 5 points. Start with: Sample makes OPL unequal: (n−1)L"
     },
     {
      "id": "m-o3",
@@ -1698,7 +1917,8 @@
      "followups": [
       "Which of these do you expect to dominate, and why?"
      ],
-     "difficulty": 3
+     "difficulty": 3,
+     "hint": "Aim for about 8 points. Start with: Mount/arm contraction → reference run"
     }
    ]
   },
@@ -1730,7 +1950,9 @@
      "unit": "A/W",
      "explain": "$0.8\\times1.55/1.24$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$\\mathcal R=\\eta\\,\\lambda[\\mu\\text{m}]/1.24$.",
+     "kind": "math"
     },
     {
      "id": "d2",
@@ -1740,7 +1962,9 @@
      "unit": "eV",
      "explain": "$1.24/1.55$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$E[\\text{eV}]=1.24/\\lambda[\\mu\\text{m}]$.",
+     "kind": "math"
     },
     {
      "id": "d3",
@@ -1750,7 +1974,9 @@
      "unit": "pA/√Hz",
      "explain": "$\\sqrt{2\\cdot1.6\\times10^{-19}\\cdot10^{-3}}$.",
      "difficulty": 2,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "$i_n=\\sqrt{2qI}$.",
+     "kind": "math"
     },
     {
      "id": "d4",
@@ -1760,7 +1986,9 @@
      "unit": "pA/√Hz",
      "explain": "$\\sqrt{4kT/R}$.",
      "difficulty": 2,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "$i_n=\\sqrt{4kT/R}$.",
+     "kind": "math"
     },
     {
      "id": "d5",
@@ -1770,7 +1998,9 @@
      "unit": "mA",
      "explain": "$I=2kT/(qR)=2(0.02585)/50$.",
      "difficulty": 3,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "Set $2qI=4kT/R$ and solve for $I$.",
+     "kind": "math"
     },
     {
      "id": "d6",
@@ -1780,7 +2010,9 @@
      "unit": "GHz",
      "explain": "$1/(2\\pi RC)$.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$f_{3\\text{dB}}=1/(2\\pi RC)$.",
+     "kind": "math"
     },
     {
      "id": "d7",
@@ -1790,7 +2022,9 @@
      "unit": "µA",
      "explain": "$2\\mathcal R\\sqrt{P_1P_2}=2\\sqrt{10^{-8}}$ A.",
      "difficulty": 2,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Beat amplitude $=2\\mathcal R\\sqrt{P_1P_2}$.",
+     "kind": "math"
     },
     {
      "id": "d8",
@@ -1804,7 +2038,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Compare each material's bandgap with a 0.8 eV photon.",
+     "kind": "concept"
     },
     {
      "id": "d9",
@@ -1818,7 +2054,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Which noise grows with LO power, and which doesn't?",
+     "kind": "concept"
     },
     {
      "id": "d10",
@@ -1826,7 +2064,9 @@
      "prompt": "In the shot-noise limit, noise current grows as the square root of the photocurrent.",
      "answer": true,
      "explain": "$i_n=\\sqrt{2qIB}$.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Look at the shot-noise formula.",
+     "kind": "concept"
     },
     {
      "id": "d11",
@@ -1836,7 +2076,9 @@
      "unit": "pW/√Hz",
      "explain": "NEP = i_n/R.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "NEP $=i_n/\\mathcal R$.",
+     "kind": "math"
     },
     {
      "id": "d12",
@@ -1850,7 +2092,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Are the two diodes' photon arrivals correlated?",
+     "kind": "concept"
     },
     {
      "id": "d-o1",
@@ -1866,7 +2110,8 @@
       "Compare to predicted shot level"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: RIN vs balancing/CMRR"
     },
     {
      "id": "d-o2",
@@ -1881,7 +2126,8 @@
       "Bandwidth selects products"
      ],
      "followups": [],
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Aim for about 5 points. Start with: η = electrons per photon"
     }
    ]
   },
@@ -1913,7 +2159,9 @@
      "unit": "",
      "explain": "$n_g=n-\\lambda\\,dn/d\\lambda=1.444+1.55(0.0119)$.",
      "difficulty": 2,
-     "atol": 0.0005
+     "atol": 0.0005,
+     "hint": "$n_g=n-\\lambda\\,dn/d\\lambda$. Mind the sign of $dn/d\\lambda$.",
+     "kind": "math"
     },
     {
      "id": "x2",
@@ -1927,7 +2175,9 @@
      ],
      "answer": 0,
      "explain": "$\\varphi=2\\pi\\nu(n-1)L/c\\Rightarrow d\\varphi/d\\nu=2\\pi(n+\\nu\\,dn/d\\nu-1)L/c$.",
-     "difficulty": 3
+     "difficulty": 3,
+     "hint": "Differentiate $\\varphi=2\\pi\\nu(n-1)L/c$ with respect to $\\nu$, remembering $n$ depends on $\\nu$.",
+     "kind": "concept"
     },
     {
      "id": "x3",
@@ -1937,7 +2187,9 @@
      "unit": "K⁻¹",
      "explain": "$\\lambda/(2\\pi L)\\cdot0.40-0.444\\cdot0.5\\times10^{-6}=9.87\\times10^{-6}-0.22\\times10^{-6}$.",
      "difficulty": 3,
-     "tol": 0.01
+     "tol": 0.01,
+     "hint": "$dn/dT=\\frac{\\lambda}{2\\pi L}\\frac{d\\varphi}{dT}-(n-1)\\alpha$.",
+     "kind": "math"
     },
     {
      "id": "x4",
@@ -1951,7 +2203,9 @@
      ],
      "answer": 0,
      "explain": "See Lorentz–Lorenz / Prod'homme.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Think about Lorentz–Lorenz: density times polarizability.",
+     "kind": "concept"
     },
     {
      "id": "x5",
@@ -1961,7 +2215,9 @@
      "unit": "GHz",
      "explain": "$c/(2n_gL)$.",
      "difficulty": 2,
-     "tol": 0.01
+     "tol": 0.01,
+     "hint": "$\\text{FSR}=c/(2n_gL)$.",
+     "kind": "math"
     },
     {
      "id": "x6",
@@ -1971,7 +2227,9 @@
      "unit": "mm",
      "explain": "Subtract.",
      "difficulty": 2,
-     "atol": 5e-05
+     "atol": 5e-05,
+     "hint": "Subtract the two products.",
+     "kind": "math"
     },
     {
      "id": "x7",
@@ -1979,7 +2237,9 @@
      "prompt": "For fused silica near room temperature, the $(n-1)\\alpha$ expansion term is a small correction compared with dn/dT.",
      "answer": true,
      "explain": "$\\sim0.2\\times10^{-6}$ vs $\\sim10^{-5}$ K⁻¹.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Compare $0.444\\times0.5\\times10^{-6}$ with $\\sim10^{-5}$.",
+     "kind": "concept"
     },
     {
      "id": "x8",
@@ -1993,7 +2253,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Phase is periodic.",
+     "kind": "concept"
     },
     {
      "id": "x9",
@@ -2003,7 +2265,9 @@
      "unit": "",
      "explain": "$\\delta n=(n-1)\\delta L/L$.",
      "difficulty": 2,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "$\\delta n=(n-1)\\,\\delta L/L$.",
+     "kind": "math"
     },
     {
      "id": "x10",
@@ -2017,7 +2281,9 @@
      ],
      "answer": 0,
      "explain": "Kramers–Kronig is the causality one.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "It relates $n$ to $N\\alpha_p$.",
+     "kind": "concept"
     },
     {
      "id": "x11",
@@ -2031,7 +2297,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Why are IR instruments cooled, and what do lens designers need?",
+     "kind": "concept"
     },
     {
      "id": "x12",
@@ -2045,7 +2313,9 @@
      ],
      "answer": 0,
      "explain": "Interferometry wins on relative precision; prisms on directness of absolute n.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Which method has a fringe-order problem?",
+     "kind": "concept"
     },
     {
      "id": "x-o1",
@@ -2061,7 +2331,8 @@
       "Continuous unwrap; reference run"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: φ = 2πν(n−1)L/c in vacuum"
     },
     {
      "id": "x-o2",
@@ -2080,7 +2351,8 @@
       "What's your expected absolute index uncertainty, and what dominates it?",
       "Inserting/removing the sample with the stage: how do you avoid losing count?"
      ],
-     "difficulty": 3
+     "difficulty": 3,
+     "hint": "Aim for about 6 points. Start with: Phase known mod 2π → integer N"
     },
     {
      "id": "x-o3",
@@ -2096,7 +2368,8 @@
       "Decreases at low T"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: Lorentz–Lorenz: n ↔ N α_p"
     },
     {
      "id": "x-o4",
@@ -2111,7 +2384,8 @@
       "Traceable measurement improves designs"
      ],
      "followups": [],
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Aim for about 5 points. Start with: Cryogenic IR instruments (thermal background)"
     },
     {
      "id": "x-o5",
@@ -2127,7 +2401,8 @@
       "Complementary; cross-validate"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: Min deviation formula; absolute n directly"
     }
    ]
   },
@@ -2153,7 +2428,9 @@
      "unit": "K",
      "explain": "$0.5/\\sqrt3$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Rectangular distribution: $u=a/\\sqrt3$.",
+     "kind": "math"
     },
     {
      "id": "u2",
@@ -2163,7 +2440,9 @@
      "unit": "%",
      "explain": "$\\sqrt{1+4+4}$.",
      "difficulty": 1,
-     "tol": 0.01
+     "tol": 0.01,
+     "hint": "Add in quadrature.",
+     "kind": "math"
     },
     {
      "id": "u3",
@@ -2173,7 +2452,9 @@
      "unit": "",
      "explain": "$s/\\sqrt9$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$s/\\sqrt N$.",
+     "kind": "math"
     },
     {
      "id": "u4",
@@ -2187,7 +2468,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "A chain back to SI units.",
+     "kind": "concept"
     },
     {
      "id": "u5",
@@ -2197,7 +2480,9 @@
      "unit": "%",
      "explain": "$\\sqrt2\\cdot0.07/10\\approx1\\%$.",
      "difficulty": 2,
-     "tol": 0.05
+     "tol": 0.05,
+     "hint": "Two endpoints in quadrature give $\\sqrt2\\,u$; divide by $\\Delta T$.",
+     "kind": "math"
     },
     {
      "id": "u6",
@@ -2211,7 +2496,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "The sensor and the sample aren't the same object.",
+     "kind": "concept"
     },
     {
      "id": "u7",
@@ -2219,7 +2506,9 @@
      "prompt": "Locking the laser to a GPS-referenced comb makes its optical frequency traceable to the SI second.",
      "answer": true,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Follow the chain from your laser back to the definition of the second.",
+     "kind": "concept"
     },
     {
      "id": "u8",
@@ -2233,7 +2522,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Take $\\partial/\\partial\\alpha$ of the formula.",
+     "kind": "concept"
     },
     {
      "id": "u9",
@@ -2243,7 +2534,9 @@
      "unit": "K",
      "explain": "It shifts with ambient pressure, so record the barometric pressure.",
      "difficulty": 1,
-     "atol": 0.1
+     "atol": 0.1,
+     "hint": "A little above 77 K.",
+     "kind": "math"
     },
     {
      "id": "u-o1",
@@ -2262,7 +2555,8 @@
      "followups": [
       "How would you reduce the dominant term?"
      ],
-     "difficulty": 3
+     "difficulty": 3,
+     "hint": "Aim for about 7 points. Start with: Write the model"
     },
     {
      "id": "u-o2",
@@ -2278,7 +2572,8 @@
       "Fixed-point checks"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: Sensor placement/contact"
     }
    ]
   },
@@ -2304,7 +2599,9 @@
      "unit": "nm",
      "explain": "$c/\\nu=299792458/1.934\\times10^{14}$.",
      "difficulty": 1,
-     "atol": 0.01
+     "atol": 0.01,
+     "hint": "$\\lambda=c/\\nu$.",
+     "kind": "math"
     },
     {
      "id": "f2",
@@ -2314,7 +2611,9 @@
      "unit": "",
      "explain": "10^(−60/10).",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$10^{-\\text{RL}/10}$.",
+     "kind": "math"
     },
     {
      "id": "f3",
@@ -2328,7 +2627,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "An 8° angled end face sends reflections where?",
+     "kind": "concept"
     },
     {
      "id": "f4",
@@ -2338,7 +2639,9 @@
      "unit": "rad",
      "explain": "",
      "difficulty": 2,
-     "tol": 0.05
+     "tol": 0.05,
+     "hint": "Coefficient × length × temperature change.",
+     "kind": "math"
     },
     {
      "id": "f5",
@@ -2352,7 +2655,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Ordinary fiber isn't polarization-maintaining.",
+     "kind": "concept"
     },
     {
      "id": "f6",
@@ -2362,7 +2667,9 @@
      "unit": "mW",
      "explain": "$10\\times10^{-4/10}$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Add the dB losses, then convert to a ratio.",
+     "kind": "math"
     },
     {
      "id": "f7",
@@ -2370,7 +2677,9 @@
      "prompt": "SMF-28 is single-mode at 1550 nm.",
      "answer": true,
      "explain": "Cutoff about 1260 nm.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Compare 1550 nm with the cutoff wavelength.",
+     "kind": "concept"
     },
     {
      "id": "f8",
@@ -2384,7 +2693,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Which light is shared by both arms?",
+     "kind": "concept"
     },
     {
      "id": "f-o1",
@@ -2399,7 +2710,8 @@
       "Input polarization drift still affects visibility"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 5 points. Start with: Only non-common paths matter"
     }
    ]
   },
@@ -2429,7 +2741,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Which material has a tiny thermal expansion coefficient?",
+     "kind": "concept"
     },
     {
      "id": "k2",
@@ -2439,7 +2753,9 @@
      "unit": "×",
      "explain": "$(300/77)^4$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "Radiated power goes as $T^4$.",
+     "kind": "math"
     },
     {
      "id": "k3",
@@ -2453,7 +2769,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Air causes two problems: heat transfer and ice.",
+     "kind": "concept"
     },
     {
      "id": "k4",
@@ -2463,7 +2781,9 @@
      "unit": "s",
      "explain": "$\\tau=C/G$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$\\tau=C/G$.",
+     "kind": "math"
     },
     {
      "id": "k5",
@@ -2477,7 +2797,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Look for sensors that are calibratable and read with 4 wires.",
+     "kind": "concept"
     },
     {
      "id": "k6",
@@ -2485,7 +2807,9 @@
      "prompt": "Standard room-temperature lubricants remain fine for a motorized stage at 77 K.",
      "answer": false,
      "explain": "They stiffen or freeze. Use dry or cryo-rated lubrication.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "What happens to grease at 77 K?",
+     "kind": "concept"
     },
     {
      "id": "k7",
@@ -2499,7 +2823,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "What would a window add to the optical path?",
+     "kind": "concept"
     },
     {
      "id": "k-o1",
@@ -2514,7 +2840,8 @@
       "Need no-sample reference run"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 5 points. Start with: Window dn/dT and expansion → fake phase"
     },
     {
      "id": "k-o2",
@@ -2529,7 +2856,8 @@
       "Fixed point & literature check"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 5 points. Start with: LN₂, slow ramps/setpoints"
     }
    ]
   },
@@ -2555,7 +2883,9 @@
      "unit": "dB",
      "explain": "$6.02(8)+1.76$.",
      "difficulty": 1,
-     "tol": 0.01
+     "tol": 0.01,
+     "hint": "$6.02N+1.76$ dB.",
+     "kind": "math"
     },
     {
      "id": "s2",
@@ -2565,7 +2895,9 @@
      "unit": "MHz",
      "explain": "$|80-2\\cdot50|=20$.",
      "difficulty": 2,
-     "atol": 0.1
+     "atol": 0.1,
+     "hint": "Fold: $|f-kf_s|$ for the $k$ that lands in $[0,f_s/2]$.",
+     "kind": "math"
     },
     {
      "id": "s3",
@@ -2575,7 +2907,9 @@
      "unit": "Hz",
      "explain": "fs/N.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "$f_s/N$.",
+     "kind": "math"
     },
     {
      "id": "s4",
@@ -2585,7 +2919,9 @@
      "unit": "dB",
      "explain": "$10\\log_{10}(10^8/2\\times10^3)$.",
      "difficulty": 2,
-     "tol": 0.01
+     "tol": 0.01,
+     "hint": "$10\\log_{10}(f_s/2B)$.",
+     "kind": "math"
     },
     {
      "id": "s5",
@@ -2599,7 +2935,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "A record that doesn't contain whole cycles has sharp edges.",
+     "kind": "concept"
     },
     {
      "id": "s6",
@@ -2613,7 +2951,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "The scope's clock defines its time axis.",
+     "kind": "concept"
     },
     {
      "id": "s7",
@@ -2623,7 +2963,9 @@
      "unit": "Hz",
      "explain": "$25\\times10^6\\times10^{-5}$.",
      "difficulty": 1,
-     "tol": 0.02
+     "tol": 0.02,
+     "hint": "10 ppm of 25 MHz.",
+     "kind": "math"
     },
     {
      "id": "s8",
@@ -2631,7 +2973,9 @@
      "prompt": "Welch averaging improves frequency resolution.",
      "answer": false,
      "explain": "It reduces variance. Resolution is set by segment length, which gets shorter.",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Shorter segments give wider bins.",
+     "kind": "concept"
     },
     {
      "id": "s9",
@@ -2641,7 +2985,9 @@
      "unit": "bits",
      "explain": "$(44-1.76)/6.02$.",
      "difficulty": 2,
-     "tol": 0.01
+     "tol": 0.01,
+     "hint": "$(\\text{SINAD}-1.76)/6.02$.",
+     "kind": "math"
     },
     {
      "id": "s-o1",
@@ -2657,7 +3003,8 @@
       "Raw data + metadata"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: Baseband I/Q digitized, LPF anti-alias"
     }
    ]
   },
@@ -2687,7 +3034,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "What does a free-running laser's frequency do over an hour?",
+     "kind": "concept"
     },
     {
      "id": "g2",
@@ -2701,7 +3050,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "In and out of the beam.",
+     "kind": "concept"
     },
     {
      "id": "g3",
@@ -2715,7 +3066,9 @@
      ],
      "answer": 0,
      "explain": "",
-     "difficulty": 1
+     "difficulty": 1,
+     "hint": "Where are the HCN lines relative to the Ch.34 passband?",
+     "kind": "concept"
     },
     {
      "id": "g4",
@@ -2725,7 +3078,9 @@
      "unit": "",
      "explain": "$\\delta n=\\lambda\\delta\\varphi/(2\\pi L)$.",
      "difficulty": 2,
-     "tol": 0.03
+     "tol": 0.03,
+     "hint": "$\\delta n=\\lambda\\,\\delta\\varphi/(2\\pi L)$.",
+     "kind": "math"
     },
     {
      "id": "g-o1",
@@ -2744,7 +3099,8 @@
       "What precision do you expect at 77 K?",
       "What's the biggest risk to the project?"
      ],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: Goal + motivation (cryogenic IR optics)"
     },
     {
      "id": "g-o2",
@@ -2759,7 +3115,8 @@
       "Ranked with tests"
      ],
      "followups": [],
-     "difficulty": 3
+     "difficulty": 3,
+     "hint": "Aim for about 5 points. Start with: Lock range vs drift → offload loop"
     },
     {
      "id": "g-o3",
@@ -2774,7 +3131,8 @@
       "HCN still useful as a check"
      ],
      "followups": [],
-     "difficulty": 2
+     "difficulty": 2,
+     "hint": "Aim for about 5 points. Start with: HCN: discrete lines, outside Ch.34"
     },
     {
      "id": "g-o4",
@@ -2790,7 +3148,8 @@
       "RF phase noise transfer"
      ],
      "followups": [],
-     "difficulty": 3
+     "difficulty": 3,
+     "hint": "Aim for about 6 points. Start with: Shift = RF freq, GHz range, fast"
     }
    ]
   }

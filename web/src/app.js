@@ -38,8 +38,8 @@ const BADGES=[
  ['boss','👑','Boss slayer','Beat a unit boss'],
  ['boss5','🏰','Kingdom','Beat 5 unit bosses'],
  ['master','⭐','Mastery','Get 3 stars on a unit'],
- ['committee','🎓','Survived committee','Finish a committee session'],
- ['ace','🧑‍🔬','Committee ace','Nail every question in a committee session'],
+ ['math10','🧮','Number cruncher','Get 10 math questions right'],
+ ['nohint','🧠','No training wheels','Finish a 10-question set without hints, all correct'],
  ['c100','🎯','Century','100 correct answers'],
  ['c500','🛰️','Five hundred','500 correct answers'],
  ['lvl10','🚀','Level 10','Reach level 10'],
@@ -163,11 +163,14 @@ function saveFile(name,text){
 
 const P=(mid,qid)=>S.prog[mid+'/'+qid];
 function qState(mid,q){return P(mid,q.id)||{b:0,d:0,n:0,c:0}}
-function autoQs(u){return u.questions.filter(q=>q.type!=='oral')}
+const kindOf=q=>q.kind||(q.type==='numeric'?'math':'concept');
+function autoQs(u,kind){return u.questions.filter(q=>q.type!=='oral'&&(!kind||kindOf(q)===kind))}
 function oralQs(u){return u.questions.filter(q=>q.type==='oral')}
-function unitMastery(mid,u){const qs=u.questions;if(!qs.length)return 0;let s=0;for(const q of qs)s+=Math.min(qState(mid,q).b,5)/5;return s/qs.length}
+// Mastery: first correct answer = 70%, each later spaced-review success adds 10% (100% at box 4). Wrong last time = 20%. Unseen = 0. Oral questions are excluded.
+function qScore(st){if(!st||!st.n)return 0;const last=st.l!=null?st.l:(st.c>0?2:0);if(last===0)return .2;return Math.min(1,.6+.1*st.b)}
+function unitMastery(mid,u,kind){const qs=autoQs(u,kind);if(!qs.length)return kind?null:0;let s=0;for(const q of qs)s+=qScore(P(mid,q.id));return s/qs.length}
 function moduleMastery(m){if(!m.units.length)return 0;return m.units.reduce((a,u)=>a+unitMastery(m.id,u),0)/m.units.length}
-function stars(p){return p>=.9?3:p>=.65?2:p>=.35?1:0}
+function stars(p){return p>=.9?3:p>=.7?2:p>=.4?1:0}
 function lessonDone(mid,uid,lid){return !!S.lessons[mid+'/'+uid+'/'+lid]}
 function dueItems(filter){const d=today(),out=[];
   for(const mid of S.order){const m=S.modules[mid];if(!m)continue;for(const u of m.units)for(const q of u.questions){
@@ -211,12 +214,9 @@ SCREENS.home=()=>{
       <div style="flex:1"><div style="font-weight:800;font-size:1.2rem">${titleOf(L)}</div><div class="dim">${S.xp-lo} / ${hi-lo} XP to level ${L+1}</div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div></div>
       <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2a3a6a" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="${gp>=1?'#36d399':'#ffb547'}" stroke-width="4" stroke-dasharray="${(94.2*gp).toFixed(1)} 94.2" transform="rotate(-90 18 18)" stroke-linecap="round"/><text x="18" y="22" text-anchor="middle" font-size="11" fill="#e8ecff" font-weight="700">⚡</text></svg>
     </div>
-    <div class="chips"><span class="chip">🔥 ${streakAlive()} day${streakAlive()===1?'':'s'}</span><span class="chip">⚡ ${td}/${g} today</span><span class="chip">🏅 ${Object.keys(S.badges).length}/${BADGES.length}</span><span class="chip">👑 ${Object.keys(S.crowns).length}</span></div>
+    <div class="chips"><span class="chip">🔥 ${streakAlive()} day${streakAlive()===1?'':'s'}</span><span class="chip">⚡ ${td}/${g} today</span><span class="chip">🏅 ${BADGES.filter(b=>S.badges[b[0]]).length}/${BADGES.length}</span><span class="chip">👑 ${Object.keys(S.crowns).length}</span></div>
   </div>
-  <div class="grid2" style="margin-top:12px">
-    <button class="btn pri" data-go="review">🔁 Review${due?` (${due})`:''}</button>
-    <button class="btn gold" id="committee">🎓 Committee</button>
-  </div>
+  <div style="margin-top:12px"><button class="btn pri" data-go="review">🔁 Review${due?` (${due} due)`:''}</button></div>
   <h2>Modules</h2>
   ${mods||`<div class="card empty">No modules yet.<br>Import a <b>.json</b> module file to start learning.</div>`}
   <div class="grid2"><button class="btn" id="imp">📥 Import module</button><button class="btn" id="paste">📋 Paste JSON</button></div>
@@ -226,7 +226,6 @@ BIND.home=()=>{
   document.querySelectorAll('[data-mod]').forEach(c=>c.onclick=()=>go('module',{mid:c.dataset.mod}));
   $('#imp').onclick=()=>pickFile(null,importText);
   $('#paste').onclick=()=>go('paste');
-  $('#committee').onclick=()=>go('committeeIntro');
 };
 
 SCREENS.paste=()=>`${topbar('Paste module JSON')}<textarea id="pj" placeholder='{"format":"fringe-module", ...}'></textarea><div style="height:10px"></div><button class="btn pri" id="go">Import</button>`;
@@ -238,32 +237,36 @@ SCREENS.module=({mid})=>{
     return `<div class="card tap" data-u="${i}"><div class="unit"><div class="ic">${esc(u.icon||'🔹')}</div><div class="bd"><div class="nm">${esc(u.title)} ${S.crowns[mid+'/'+u.id]?'👑':''}</div>
     <div class="dim">${lr}/${u.lessons.length} lessons · ${u.questions.length} questions</div><div class="bar ok" style="margin-top:6px"><i style="width:${Math.round(p*100)}%"></i></div></div><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div></div></div>`}).join('');
   return `${topbar(esc(m.title))}<div class="card"><div class="muted">${mdi(m.description||'')}</div><div class="dim" style="margin-top:6px">v${esc(m.moduleVersion||'1')} ${m.author?'· '+esc(m.author):''}</div></div>
-  <div class="grid2"><button class="btn pri" id="mix">🎲 Mixed practice</button><button class="btn gold" id="mcom">🎓 Committee</button></div>${units}`;
+  <div class="grid2"><button class="btn pri" id="mixc">💡 Concepts mix</button><button class="btn pri" id="mixm">🧮 Math mix</button></div>${units}`;
 };
 BIND.module=({mid})=>{
   document.querySelectorAll('[data-u]').forEach(c=>c.onclick=()=>go('unit',{mid,ui:+c.dataset.u}));
-  $('#mix').onclick=()=>{const m=S.modules[mid];startPractice(mid,m.units,'Mixed practice · '+m.title)};
-  $('#mcom').onclick=()=>go('committeeIntro',{mid});
+  const m=S.modules[mid];$('#mixc').onclick=()=>startPractice(mid,m.units,'Concepts · '+m.title,'concept');
+  $('#mixm').onclick=()=>startPractice(mid,m.units,'Math · '+m.title,'math');
 };
 
 SCREENS.unit=({mid,ui})=>{
   const m=S.modules[mid],u=m.units[ui];const p=unitMastery(mid,u),allRead=u.lessons.every(l=>lessonDone(mid,u.id,l.id));
   const ls=u.lessons.map((l,li)=>`<div class="card tap" data-l="${li}"><div class="unit"><div class="ic">${lessonDone(mid,u.id,l.id)?'✅':'📄'}</div><div class="bd"><div class="nm">${esc(l.title)}</div>${l.minutes?`<div class="dim">${l.minutes} min</div>`:''}</div></div></div>`).join('');
-  const nOral=oralQs(u).length,nAuto=autoQs(u).length;
+  const nOral=oralQs(u).length,nAuto=autoQs(u).length,nC=autoQs(u,'concept').length,nM=autoQs(u,'math').length;
+  const pc=unitMastery(mid,u,'concept'),pm=unitMastery(mid,u,'math');
+  const sub=(l,v,n)=>n?`<div style="margin-top:8px"><div class="row dim"><span>${l}</span><span style="text-align:right">${Math.round(v*100)}%</span></div><div class="bar ok"><i style="width:${Math.round(v*100)}%"></i></div></div>`:'';
   return `${topbar(esc(u.icon||'')+' '+esc(u.title))}
   ${u.summary?`<div class="card muted">${mdi(u.summary)}</div>`:''}
   <div class="card"><div class="row"><div><div class="dim">Mastery</div><div style="font-weight:800;font-size:1.3rem">${Math.round(p*100)}% <span class="stars">${'★'.repeat(stars(p))}${'☆'.repeat(3-stars(p))}</span></div></div>
-  <div style="text-align:right">${S.crowns[mid+'/'+u.id]?'<span class="pill ok">👑 Boss beaten</span>':'<span class="pill">Boss not beaten</span>'}</div></div></div>
+  <div style="text-align:right">${S.crowns[mid+'/'+u.id]?'<span class="pill ok">👑 Boss beaten</span>':'<span class="pill">Boss not beaten</span>'}</div></div>
+  ${sub('💡 Concepts',pc,nC)}${sub('🧮 Math',pm,nM)}</div>
   <h2>Lessons</h2>${ls||'<div class="dim">No lessons in this unit.</div>'}
   <h2>Play</h2>
-  <button class="btn pri" id="prac" ${nAuto?'':'disabled'}>🎯 Practice (${Math.min(10,nAuto)} questions)</button><div style="height:8px"></div>
+  <div class="grid2"><button class="btn pri" id="pc" ${nC?'':'disabled'}>💡 Concepts (${nC})</button><button class="btn pri" id="pm" ${nM?'':'disabled'}>🧮 Math (${nM})</button></div><div style="height:8px"></div>
   <button class="btn" id="oral" ${nOral?'':'disabled'}>🗣️ Oral drill (${nOral})</button><div style="height:8px"></div>
-  <button class="btn gold" id="boss" ${allRead&&nAuto>=4?'':'disabled'}>👹 Boss battle ${allRead?'':'— finish all lessons to unlock'}</button>`;
+  <button class="btn gold" id="boss" ${allRead&&nAuto>=4?'':'disabled'}>👹 Boss battle ${allRead?'':'(finish the lessons to unlock)'}</button>`;
 };
 BIND.unit=({mid,ui})=>{
   const m=S.modules[mid],u=m.units[ui];
   document.querySelectorAll('[data-l]').forEach(c=>c.onclick=()=>go('lesson',{mid,ui,li:+c.dataset.l}));
-  $('#prac').onclick=()=>startPractice(mid,[u],u.title);
+  $('#pc').onclick=()=>startPractice(mid,[u],'Concepts · '+u.title,'concept');
+  $('#pm').onclick=()=>startPractice(mid,[u],'Math · '+u.title,'math');
   $('#oral').onclick=()=>startOral(mid,[u],'Oral drill · '+u.title,false);
   $('#boss').onclick=()=>startBoss(mid,u);
 };
@@ -286,14 +289,14 @@ BIND.lesson=({mid,ui,li})=>{
 
 /* ---------------- sessions ---------------- */
 let sess=null;
-function pickForPractice(mid,units,n){
+function pickForPractice(mid,units,n,kind){
   const d=today();const pool=[];
-  for(const u of units)for(const q of autoQs(u)){const st=qState(mid,q);
+  for(const u of units)for(const q of autoQs(u,kind)){const st=qState(mid,q);
     const pri=st.n===0?1:(st.d<=d?0:2+st.b+Math.random());pool.push({mid,u,q,pri:pri+Math.random()*.5})}
   pool.sort((a,b)=>a.pri-b.pri);return shuffle(pool.slice(0,n));
 }
 function newSess(kind,title,items,extra){sess=Object.assign({kind,title,items,i:0,combo:0,maxCombo:0,xp:0,right:0,wrong:0,answered:false,done:false,start:S.xp,grades:[]},extra||{});levelUps=[];pendingBadges=[];go('quiz')}
-function startPractice(mid,units,title){const it=pickForPractice(mid,units,10);if(!it.length)return toast('No questions here');newSess('practice',title,it)}
+function startPractice(mid,units,title,kind){const it=pickForPractice(mid,units,10,kind);if(!it.length)return toast('No questions here');newSess('practice',title,it,{pkind:kind})}
 function startReview(){const it=shuffle(dueItems(q=>q.type!=='oral')).slice(0,20);
   if(!it.length){go('reviewEmpty',{},route.name==='reviewEmpty');return}newSess('review','Review',it)}
 SCREENS.reviewEmpty=()=>`${topbar('Review')}<div class="card empty"><div class="big">🧘</div>Nothing is due right now.<br>Questions return here on a spaced schedule (1, 2, 4, 8, 16, 32 days) as you answer them correctly.</div>${nav('review')}`;
@@ -319,8 +322,8 @@ function startCommittee(mid){const mods=mid?[mid]:S.order.filter(i=>S.modules[i]
   if(!it.length)return toast('No oral questions available');newSess('committee','Committee',it,{cmid:mid})}
 BIND.committeeIntro=({mid})=>{$('#go').onclick=()=>startCommittee(mid)};
 
-function schedule(mid,q,quality){ // quality: 0 wrong,1 partial,2 right
-  const k=mid+'/'+q.id;const st=S.prog[k]||{b:0,d:0,n:0,c:0};st.n++;
+function schedule(mid,q,quality){ // quality: 0 wrong,1 partial/hinted,2 right
+  const k=mid+'/'+q.id;const st=S.prog[k]||{b:0,d:0,n:0,c:0};st.n++;st.l=quality;
   if(quality===2){st.b=Math.min(MAXBOX,st.b+1);st.c++}else if(quality===1){st.b=Math.max(1,st.b)}else st.b=1;
   st.d=today()+BOX_DAYS[st.b];S.prog[k]=st;
 }
@@ -342,7 +345,8 @@ SCREENS.quiz=()=>{
     <div class="keys"><button class="btn sm" data-ins="e">×10ⁿ (e)</button><button class="btn sm" data-ins="-">−</button><button class="btn sm" id="abc">ABC</button><button class="btn sm" id="calc">🧮 Calc</button></div>
     <div class="dim" style="margin:6px 2px">Type 1.94e6 for 1.94×10⁶ · tolerance ±${fmtTol(q)}</div><button class="btn pri" id="sub">Check</button>`;
   else if(q.type==='oral')body=`<div class="timer" id="clk">0:00</div><div class="dim center">Answer out loud, then reveal.</div><div style="height:10px"></div><button class="btn pri" id="rev">Reveal model answer</button>`;
-  return `${head}<div class="qcard" id="qc">${meta}<div class="prompt">${md(q.prompt)}</div></div><div id="ansArea">${body}</div><div id="fbArea"></div>`;
+  const hint=q.hint?`<div id="hintArea">${it.hinted?`<div class="hint">${md('💡 '+q.hint)}</div>`:`<button class="btn sm ghost" id="hintBtn" style="margin-top:4px">💡 Show hint <span class="dim">(half XP, no box advance)</span></button>`}</div>`:'';
+  return `${head}<div class="qcard" id="qc">${meta}<div class="prompt">${md(q.prompt)}</div>${hint}</div><div id="ansArea">${body}</div><div id="fbArea"></div>`;
 };
 function fmtTol(q){const t=q.tol!=null?q.tol:0.02;return q.atol!=null?q.atol+' abs':(t*100).toFixed(t<.01?1:0)+'%'}
 function parseNum(s){s=String(s).trim().replace(/\s/g,'').replace(/,/g,'').replace(/[−–]/g,'-').replace(/[×x\*]10\^?\(?(-?\d+)\)?/i,'e$1').replace(/\^/,'');
@@ -353,6 +357,7 @@ BIND.quiz=()=>{
   if(!sess)return;
   if(sess.done){bindSummary();return}
   const it=sess.items[sess.i],q=it.q;
+  const hb=$('#hintBtn');if(hb)hb.onclick=()=>{if(sess.answered)return;it.hinted=true;sess.hints=(sess.hints||0)+1;$('#hintArea').innerHTML=`<div class="hint">${md('💡 '+q.hint)}</div>`;sfx('tick')};
   if(q.type==='mcq'||q.type==='tf'){
     document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
       if(sess.answered)return;const c=+b.dataset.c;const ok=q.type==='mcq'?c===q.answer:(c===1)===q.answer;
@@ -391,13 +396,14 @@ BIND.quiz=()=>{
 };
 function finish(quality,detail,oral){
   sess.answered=true;const it=sess.items[sess.i],q=it.q;
-  schedule(it.mid,q,quality);S.stats.answered++;
+  schedule(it.mid,q,it.hinted&&quality===2?1:quality);S.stats.answered++;const hb=$('#hintBtn');if(hb)hb.remove();
+  if(quality===2&&kindOf(q)==='math'&&q.type!=='oral'){S.stats.math=(S.stats.math||0)+1;if(S.stats.math>=10)award('math10')}
   let gained=0;
   if(quality===2){sess.combo++;sess.right++;S.stats.correct++;award('first');if(S.stats.correct>=100)award('c100');if(S.stats.correct>=500)award('c500')}
   else{if(quality===0){sess.combo=0;sess.wrong++;if(sess.kind==='boss')sess.hearts--}}
   sess.maxCombo=Math.max(sess.maxCombo,sess.combo);S.stats.bestCombo=Math.max(S.stats.bestCombo,sess.combo);
   if(sess.combo>=10)award('combo10');if(sess.combo>=25)award('combo25');
-  const mult=1+0.1*Math.min(sess.combo,10);gained=Math.round(gradeXP(q,quality)*(quality===2?mult:1));
+  const mult=1+0.1*Math.min(sess.combo,10);gained=Math.round(gradeXP(q,quality)*(quality===2?mult:1)*(it.hinted?.5:1));
   if(gained){sess.xp+=gained;addXP(gained);floatText('+'+gained+' XP')}
   save();
   if(quality===2){sfx('ok');buzz(15)}else if(quality===0){sfx('bad');buzz(120);const c=$('#qc');c&&c.classList.add('shake')}
@@ -414,7 +420,7 @@ function endSess(){
   sess.done=true;const n=sess.items.length;
   if(sess.kind==='boss'){sess.won=sess.hearts>0&&sess.right>=Math.ceil(.75*Math.min(sess.i,n));
     if(sess.won){if(!S.crowns[sess.bossKey]){S.crowns[sess.bossKey]=Date.now();S.stats.bosses++}addXP(150);sess.xp+=150;award('boss');if(S.stats.bosses>=5)award('boss5')}}
-  if(sess.kind==='practice'&&sess.right===n&&n>=5){award('perfect');S.stats.perfect++}
+  if(sess.kind==='practice'&&sess.right===n&&n>=5){award('perfect');S.stats.perfect++;if(n>=10&&!sess.hints)award('nohint')}
   if(sess.kind==='committee'){S.stats.committee++;award('committee');const bonus=50+25*sess.grades.filter(g=>g===2).length;addXP(bonus);sess.xp+=bonus;
     if(sess.grades.length>=3&&sess.grades.every(g=>g===2))award('ace')}
   for(const mid of S.order){const m=S.modules[mid];if(m)for(const u of m.units)if(stars(unitMastery(mid,u))===3)award('master')}
@@ -434,7 +440,7 @@ function bindSummary(){
   $('#home').onclick=()=>{const k=sess.kind;sess=null;hist.length?back():go('home',{},true)};
   $('#again').onclick=()=>{const s=sess;const mid=s.items[0].mid;const units=[...new Set(s.items.map(x=>x.u))];
     if(s.kind==='boss')startBoss(mid,units[0]);else if(s.kind==='review')startReview();else if(s.kind==='committee')startCommittee(s.cmid)
-    else if(s.kind==='oral')startOral(mid,units,s.title,false);else startPractice(mid,units,s.title)};
+    else if(s.kind==='oral')startOral(mid,units,s.title,false);else startPractice(mid,units,s.title,s.pkind)};
 }
 
 
@@ -535,13 +541,13 @@ const SPEC=`A module is one JSON file. Import it from **Home → Import module**
 
 **Lessons** have \`id\`, \`title\`, \`minutes\` and \`body\`. The body is Markdown (headings, lists, tables, \`>\` callouts) with LaTeX: \`$...$\` inline and \`$$...$$\` display. Embed a built-in simulator with \`[[widget:comb]]\`, \`[[widget:aom]]\`, \`[[widget:mzi]]\` or \`[[widget:iq]]\`.
 
-**Questions** all have \`id\`, \`type\`, \`prompt\`, and optional \`difficulty\` (1–3), \`explain\` and \`tags\`:
+**Questions** all have \`id\`, \`type\`, \`prompt\`, and optional \`difficulty\` (1–3), \`explain\`, \`hint\`, \`tags\` and \`kind\` (\`"concept"\` or \`"math"\`; if left out, numeric questions count as math and the rest as concepts):
 - \`mcq\`: \`choices[]\` plus \`answer\` (0-based index)
 - \`tf\`: \`answer\` true or false
 - \`numeric\`: \`answer\` number, \`unit\`, plus \`tol\` (relative, default 0.02) or \`atol\` (absolute)
-- \`oral\`: \`model\` answer, \`keypoints[]\`, \`followups[]\`. These are self-graded and are used in Committee mode.
+- \`oral\`: \`model\` answer, \`keypoints[]\`, \`followups[]\`. These are self-graded in each unit's Oral drill and don't count toward mastery.
 
-Correct answers move a question up a spaced-repetition box (it comes back after 1, 2, 4, 8, 16, then 32 days). A wrong answer drops it back to box 1.`;
+Correct answers move a question up a spaced-repetition box (it comes back after 1, 2, 4, 8, 16, then 32 days). A wrong answer drops it back to box 1. A correct answer after a hint keeps its box. Mastery counts a question at 70% after the first correct answer, plus 10% for each later correct review, reaching 100% after three.`;
 
 /* ---------------- widgets ---------------- */
 function mkCanvas(el,h){const c=document.createElement('canvas');const w=Math.min(700,el.clientWidth||340);const dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';el.appendChild(c);const g=c.getContext('2d');g.scale(dpr,dpr);return {c,g,w,h}}
