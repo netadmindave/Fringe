@@ -65,11 +65,14 @@ for course,(ctitle,cicon,groups) in PLAN.items():
     missing=[n for n in cards if used[(course,n)]==0];dup=[k for k,v in used.items() if v>1]
     assert not missing and not dup,(course,missing,dup)
 extra=os.path.join(D,'problems.json')
-if os.path.exists(extra): units+=json.load(open(extra))
+images={}
+if os.path.exists(extra):
+    ex=json.load(open(extra));units+=ex['units'];images=ex.get('images',{})
 mod=dict(format='fringe-module',formatVersion=1,id='creol-qual-review',title='CREOL Qual Review',icon='🎓',color='#ffb547',
  moduleVersion=os.environ.get('QV','1.0.0'),author='Built from the OSE 5312 / 6111 / 5115 / 6211 question banks and past exams',
- description=r"Review for the CREOL Optics PhD qualifying exam: light–matter interaction (5312), wave propagation (6111), interference/diffraction/coherence (5115/6115) and imaging systems (6211). Every source answer was rewritten with the missing equations restored; cards marked ⚠️ fix an error in the original.",
+ description=r"Review for the CREOL Optics PhD qualifying exam: light–matter interaction (5312), wave propagation (6111), interference/diffraction/coherence (5115/6115) and imaging systems (6211). Every source answer was rewritten with the missing equations restored; cards marked ⚠️ fix an error in the original. Includes 64 fully worked problems from 8 past exams (2017–2021) with figures.",
  units=units)
+if images: mod['images']=images
 out=os.path.join(D,'..','creol-qual-review.fringe.json')
 with open(out,'w') as f: json.dump(mod,f,ensure_ascii=False,indent=1)
 t=collections.Counter(q['type'] for u in units for q in u['questions'])
