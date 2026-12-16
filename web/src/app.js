@@ -139,9 +139,10 @@ function validate(m){
     u.questions.forEach((q,qi)=>{
       if(!q.id)q.id=u.id+'-q'+qi;
       if(ids.has(q.id))throw Error('Duplicate question id '+q.id);ids.add(q.id);
-      if(!['mcq','tf','numeric','oral'].includes(q.type))throw Error(`Question ${q.id}: unknown type "${q.type}"`);
+      if(!['mcq','tf','numeric','oral','card'].includes(q.type))throw Error(`Question ${q.id}: unknown type "${q.type}"`);
       if(q.type==='mcq'&&(!Array.isArray(q.choices)||typeof q.answer!=='number'))throw Error(`Question ${q.id}: mcq needs choices[] and answer index`);
       if(q.type==='numeric'&&typeof q.answer!=='number')throw Error(`Question ${q.id}: numeric needs numeric answer`);
+      if(q.type==='card'&&typeof q.answer!=='string')throw Error(`Question ${q.id}: card needs answer text`);
       if(q.type==='tf'&&typeof q.answer!=='boolean')throw Error(`Question ${q.id}: tf needs boolean answer`);
     });
   });
@@ -235,14 +236,15 @@ SCREENS.module=({mid})=>{
   const m=S.modules[mid];if(!m)return SCREENS.home();
   const units=m.units.map((u,i)=>{const p=unitMastery(mid,u),st=stars(p),lr=u.lessons.filter(l=>lessonDone(mid,u.id,l.id)).length;
     return `<div class="card tap" data-u="${i}"><div class="unit"><div class="ic">${esc(u.icon||'🔹')}</div><div class="bd"><div class="nm">${esc(u.title)} ${S.crowns[mid+'/'+u.id]?'👑':''}</div>
-    <div class="dim">${lr}/${u.lessons.length} lessons · ${u.questions.length} questions</div><div class="bar ok" style="margin-top:6px"><i style="width:${Math.round(p*100)}%"></i></div></div><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div></div></div>`}).join('');
+    <div class="dim">${u.lessons.length?`${lr}/${u.lessons.length} lessons · `:''}${u.questions.length} ${u.questions.every(q=>q.type==='card')?'cards':'questions'}</div><div class="bar ok" style="margin-top:6px"><i style="width:${Math.round(p*100)}%"></i></div></div><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div></div></div>`}).join('');
   return `${topbar(esc(m.title))}<div class="card"><div class="muted">${mdi(m.description||'')}</div><div class="dim" style="margin-top:6px">v${esc(m.moduleVersion||'1')} ${m.author?'· '+esc(m.author):''}</div></div>
-  <div class="grid2"><button class="btn pri" id="mixc">💡 Concepts mix</button><button class="btn pri" id="mixm">🧮 Math mix</button></div>${units}`;
+  ${(()=>{const hc=m.units.some(u=>autoQs(u,'concept').length),hm=m.units.some(u=>autoQs(u,'math').length);
+    return `<div class="${hc&&hm?'grid2':''}">${hc?'<button class="btn pri" id="mixc">💡 Concepts mix</button>':''}${hm?'<button class="btn pri" id="mixm">🧮 Math mix</button>':''}</div>`})()}${units}`;
 };
 BIND.module=({mid})=>{
   document.querySelectorAll('[data-u]').forEach(c=>c.onclick=()=>go('unit',{mid,ui:+c.dataset.u}));
-  const m=S.modules[mid];$('#mixc').onclick=()=>startPractice(mid,m.units,'Concepts · '+m.title,'concept');
-  $('#mixm').onclick=()=>startPractice(mid,m.units,'Math · '+m.title,'math');
+  const m=S.modules[mid];if($('#mixc'))$('#mixc').onclick=()=>startPractice(mid,m.units,'Concepts · '+m.title,'concept');
+  if($('#mixm'))$('#mixm').onclick=()=>startPractice(mid,m.units,'Math · '+m.title,'math');
 };
 
 SCREENS.unit=({mid,ui})=>{
@@ -256,19 +258,19 @@ SCREENS.unit=({mid,ui})=>{
   <div class="card"><div class="row"><div><div class="dim">Mastery</div><div style="font-weight:800;font-size:1.3rem">${Math.round(p*100)}% <span class="stars">${'★'.repeat(stars(p))}${'☆'.repeat(3-stars(p))}</span></div></div>
   <div style="text-align:right">${S.crowns[mid+'/'+u.id]?'<span class="pill ok">👑 Boss beaten</span>':'<span class="pill">Boss not beaten</span>'}</div></div>
   ${sub('💡 Concepts',pc,nC)}${sub('🧮 Math',pm,nM)}</div>
-  <h2>Lessons</h2>${ls||'<div class="dim">No lessons in this unit.</div>'}
+  ${ls?`<h2>Lessons</h2>${ls}`:''}
   <h2>Play</h2>
-  <div class="grid2"><button class="btn pri" id="pc" ${nC?'':'disabled'}>💡 Concepts (${nC})</button><button class="btn pri" id="pm" ${nM?'':'disabled'}>🧮 Math (${nM})</button></div><div style="height:8px"></div>
-  <button class="btn" id="oral" ${nOral?'':'disabled'}>🗣️ Oral drill (${nOral})</button><div style="height:8px"></div>
-  <button class="btn gold" id="boss" ${allRead&&nAuto>=4?'':'disabled'}>👹 Boss battle ${allRead?'':'(finish the lessons to unlock)'}</button>`;
+  <div class="${nC&&nM?'grid2':''}">${nC?`<button class="btn pri" id="pc">💡 ${u.questions.some(q=>q.type==='card')?'Flashcards':'Concepts'} (${nC})</button>`:''}${nM?`<button class="btn pri" id="pm">🧮 Math (${nM})</button>`:''}</div><div style="height:8px"></div>
+  ${nOral?`<button class="btn" id="oral">${oralQs(u).every(q=>q.problem)?'📝 Past exam problems':'🗣️ Oral drill'} (${nOral})</button><div style="height:8px"></div>`:''}
+  ${nAuto>=4?`<button class="btn gold" id="boss" ${allRead?'':'disabled'}>👹 Boss battle ${allRead?'':'(finish the lessons to unlock)'}</button>`:''}`;
 };
 BIND.unit=({mid,ui})=>{
   const m=S.modules[mid],u=m.units[ui];
   document.querySelectorAll('[data-l]').forEach(c=>c.onclick=()=>go('lesson',{mid,ui,li:+c.dataset.l}));
-  $('#pc').onclick=()=>startPractice(mid,[u],'Concepts · '+u.title,'concept');
-  $('#pm').onclick=()=>startPractice(mid,[u],'Math · '+u.title,'math');
-  $('#oral').onclick=()=>startOral(mid,[u],'Oral drill · '+u.title,false);
-  $('#boss').onclick=()=>startBoss(mid,u);
+  if($('#pc'))$('#pc').onclick=()=>startPractice(mid,[u],'Concepts · '+u.title,'concept');
+  if($('#pm'))$('#pm').onclick=()=>startPractice(mid,[u],'Math · '+u.title,'math');
+  if($('#oral'))$('#oral').onclick=()=>startOral(mid,[u],'Oral drill · '+u.title,false);
+  if($('#boss'))$('#boss').onclick=()=>startBoss(mid,u);
 };
 
 SCREENS.lesson=({mid,ui,li})=>{
@@ -327,7 +329,7 @@ function schedule(mid,q,quality){ // quality: 0 wrong,1 partial/hinted,2 right
   if(quality===2){st.b=Math.min(MAXBOX,st.b+1);st.c++}else if(quality===1){st.b=Math.max(1,st.b)}else st.b=1;
   st.d=today()+BOX_DAYS[st.b];S.prog[k]=st;
 }
-function gradeXP(q,quality){const d=q.difficulty||1;const base=q.type==='numeric'?15:q.type==='oral'?20:10;
+function gradeXP(q,quality){const d=q.difficulty||1;const base=q.type==='numeric'?15:q.type==='oral'?20:q.type==='card'?8:10;
   return quality===2?base*d:quality===1?Math.round(base*d*.4):0}
 
 SCREENS.quiz=()=>{
@@ -344,6 +346,7 @@ SCREENS.quiz=()=>{
   else if(q.type==='numeric')body=`<div class="row"><input class="num" id="ans" inputmode="decimal" autocomplete="off" placeholder="Your answer">${q.unit?`<div style="flex:0 0 auto;font-weight:700" class="muted">${mdi(q.unit)}</div>`:''}</div>
     <div class="keys"><button class="btn sm" data-ins="e">×10ⁿ (e)</button><button class="btn sm" data-ins="-">−</button><button class="btn sm" id="abc">ABC</button><button class="btn sm" id="calc">🧮 Calc</button></div>
     <div class="dim" style="margin:6px 2px">Type 1.94e6 for 1.94×10⁶ · tolerance ±${fmtTol(q)}</div><button class="btn pri" id="sub">Check</button>`;
+  else if(q.type==='card')body=`<div class="dim center">Think of your answer, then flip the card.</div><div style="height:10px"></div><button class="btn pri" id="flip">🔄 Show answer</button>`;
   else if(q.type==='oral')body=`<div class="timer" id="clk">0:00</div><div class="dim center">Answer out loud, then reveal.</div><div style="height:10px"></div><button class="btn pri" id="rev">Reveal model answer</button>`;
   const hint=q.hint?`<div id="hintArea">${it.hinted?`<div class="hint">${md('💡 '+q.hint)}</div>`:`<button class="btn sm ghost" id="hintBtn" style="margin-top:4px">💡 Show hint <span class="dim">(half XP, no box advance)</span></button>`}</div>`:'';
   return `${head}<div class="qcard" id="qc">${meta}<div class="prompt">${md(q.prompt)}</div>${hint}</div><div id="ansArea">${body}</div><div id="fbArea"></div>`;
@@ -379,6 +382,12 @@ BIND.quiz=()=>{
     const abc=$('#abc');keep(abc);
     abc.onclick=()=>{const txt=inp.inputMode!=='text';inp.inputMode=txt?'text':'decimal';abc.textContent=txt?'123':'ABC';inp.blur();setTimeout(()=>inp.focus(),80)};
     $('#calc').onclick=()=>{inp.blur();openCalc(v=>{if(!inp.disabled){inp.value=v}})};
+  }else if(q.type==='card'){
+    $('#flip').onclick=()=>{
+      $('#ansArea').innerHTML=`<div class="sol"><div class="solh">📝 Answer</div><div class="lesson">${md(q.answer)}</div>${q.fix?`<div class="fixn">⚠️ <b>Corrected from the source:</b> ${mdi(q.fix)}</div>`:''}</div>
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" style="background:#ff5c7a33" data-g="0">😬 Didn't know</button><button class="btn sm" style="background:#ffb54733" data-g="1">🤔 Shaky</button><button class="btn sm" style="background:#36d39933" data-g="2">😎 Knew it</button></div>`;
+      document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-g]').forEach(x=>x.disabled=true);finish(+b.dataset.g,'',true)});
+    };
   }else if(q.type==='oral'){
     const t0=Date.now();const clk=$('#clk');timers.push(setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);clk.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
       if(s===120){clk.style.color='var(--warn)';sfx('tick')}},500));
@@ -547,6 +556,7 @@ const SPEC=`A module is one JSON file. Import it from **Home → Import module**
 - \`tf\`: \`answer\` true or false
 - \`numeric\`: \`answer\` number, \`unit\`, plus \`tol\` (relative, default 0.02) or \`atol\` (absolute)
 - Optional \`solution\`: a detailed worked solution (Markdown + LaTeX), shown after the answer in place of \`explain\`.
+- \`card\`: flashcard with \`answer\` (Markdown + LaTeX) and optional \`fix\` note; self-graded Didn't know / Shaky / Knew it, counts as a concept question.
 - \`oral\`: \`model\` answer, \`keypoints[]\`, \`followups[]\`. These are self-graded in each unit's Oral drill and don't count toward mastery.
 
 Correct answers move a question up a spaced-repetition box (it comes back after 1, 2, 4, 8, 16, then 32 days). A wrong answer drops it back to box 1. A correct answer after a hint keeps its box. Mastery counts a question at 70% after the first correct answer, plus 10% for each later correct review, reaching 100% after three.`;
