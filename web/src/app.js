@@ -363,7 +363,7 @@ BIND.quiz=()=>{
       if(sess.answered)return;const c=+b.dataset.c;const ok=q.type==='mcq'?c===q.answer:(c===1)===q.answer;
       document.querySelectorAll('.choice').forEach(x=>{const xc=+x.dataset.c;const right=q.type==='mcq'?xc===q.answer:(xc===1)===q.answer;
         if(right)x.classList.add('right');else if(x===b)x.classList.add('wrong');else x.classList.add('dimc')});
-      finish(ok?2:0,ok?'':(q.type==='mcq'?'Answer: '+mdi(q.choices[q.answer]):'The statement is '+(q.answer?'true':'false')+'.'));
+      finish(ok?2:0,ok?'':(q.type==='mcq'?'**Answer:** '+q.choices[q.answer]:'The statement is **'+(q.answer?'true':'false')+'**.'));
     });
   }else if(q.type==='numeric'){
     const inp=$('#ans');setTimeout(()=>inp.focus(),50);
@@ -410,7 +410,8 @@ function finish(quality,detail,oral){
   const head=quality===2?(sess.combo>=3?`Correct! 🔥 ${sess.combo} combo`:'Correct!'):quality===1?'Partial credit':'Not quite';
   const cls=quality===2?'ok':quality===1?'neu':'bad';
   const last=sess.i+1>=sess.items.length||(sess.kind==='boss'&&sess.hearts<=0);
-  const fb=oral?`<div class="fb ${cls}"><h3>${head}</h3></div>`:`<div class="fb ${cls}"><h3>${head}</h3>${detail?`<div>${md(detail)}</div>`:''}${q.explain?`<div class="lesson" style="margin-top:6px">${md(q.explain)}</div>`:''}</div>`;
+  const sol=q.solution||q.explain;
+  const fb=oral?`<div class="fb ${cls}"><h3>${head}</h3></div>`:`<div class="fb ${cls}"><h3>${head}</h3>${detail?`<div>${md(detail)}</div>`:''}</div>${sol?`<div class="sol"><div class="solh">📝 Solution</div><div class="lesson">${md(sol)}</div></div>`:''}`;
   $('#fbArea').innerHTML=fb+`<button class="btn pri" id="cont">${last?'Finish':'Continue'}</button>`;
   const qh=$('.qhead');if(qh){qh.querySelector('.combo').textContent=sess.combo>=2?'🔥'+sess.combo:'';const h=qh.querySelector('.hearts');if(h)h.textContent='❤'.repeat(Math.max(0,sess.hearts))+'♡'.repeat(3-Math.max(0,sess.hearts))}
   $('#cont').onclick=()=>{sess.i++;sess.answered=false;if(last)endSess();render();scrollTo(0,0)};
@@ -545,6 +546,7 @@ const SPEC=`A module is one JSON file. Import it from **Home → Import module**
 - \`mcq\`: \`choices[]\` plus \`answer\` (0-based index)
 - \`tf\`: \`answer\` true or false
 - \`numeric\`: \`answer\` number, \`unit\`, plus \`tol\` (relative, default 0.02) or \`atol\` (absolute)
+- Optional \`solution\`: a detailed worked solution (Markdown + LaTeX), shown after the answer in place of \`explain\`.
 - \`oral\`: \`model\` answer, \`keypoints[]\`, \`followups[]\`. These are self-graded in each unit's Oral drill and don't count toward mastery.
 
 Correct answers move a question up a spaced-repetition box (it comes back after 1, 2, 4, 8, 16, then 32 days). A wrong answer drops it back to box 1. A correct answer after a hint keeps its box. Mastery counts a question at 70% after the first correct answer, plus 10% for each later correct review, reaching 100% after three.`;

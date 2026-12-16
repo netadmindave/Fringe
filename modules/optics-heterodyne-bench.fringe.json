@@ -5,7 +5,7 @@
  "title": "Optics for the dn/dT Bench",
  "icon": "🔬",
  "color": "#3fd0ff",
- "moduleVersion": "1.1.0",
+ "moduleVersion": "1.2.0",
  "author": "Built for Dave · CREOL",
  "description": "Frequency combs, beat notes, laser locking, AOMs, RF, phase noise, IQ, Mach–Zehnder interferometry, photodetection, refractive index and dn/dT, uncertainty, fiber, cryogenics, DSP, and the end-to-end committee story, all tied to your GPS-referenced comb + cryogenic heterodyne MZI experiment.",
  "units": [
@@ -43,6 +43,7 @@
      "explain": "Teeth are spaced by $f_\\text{rep}$, and the whole comb is offset from zero by $f_\\text{ceo}$.",
      "difficulty": 1,
      "hint": "Teeth are equally spaced, and the whole comb is shifted away from zero.",
+     "solution": "**Reasoning.** A mode-locked laser's spectrum is a set of lines spaced by the pulse repetition rate $f_\\text{rep}$. The carrier–envelope phase slip shifts every line by the same offset $f_\\text{ceo}$. So line $n$ sits at\n$$f_n=n\\,f_\\text{rep}+f_\\text{ceo}.$$\n**Why not the others.** Swapping $f_\\text{rep}$ and $f_\\text{ceo}$ would make the spacing $f_\\text{ceo}$, which is wrong. $f_\\text{rep}/n$ would crowd lines together toward zero, not space them evenly. $c/(nf_\\text{rep})$ is a wavelength, not a frequency.",
      "kind": "concept"
     },
     {
@@ -55,6 +56,7 @@
      "difficulty": 1,
      "tol": 0.001,
      "hint": "Subtract $f_\\text{ceo}$ from 193.4 THz, then divide by $f_\\text{rep}$.",
+     "solution": "**Given:** $\\nu\\approx193.4\\ \\text{THz}$, $f_\\text{rep}=100\\ \\text{MHz}$, $f_\\text{ceo}=20\\ \\text{MHz}$.\n\n**Formula:** solve $f_n=nf_\\text{rep}+f_\\text{ceo}$ for $n$ and round to the nearest integer:\n$$n=\\frac{\\nu-f_\\text{ceo}}{f_\\text{rep}}$$\n**Substitute:**\n$$n=\\frac{193.4\\times10^{12}-2\\times10^{7}}{1\\times10^{8}}=1{,}934{,}000-0.2\\approx1{,}934{,}000$$\n**Result:** $n\\approx1.934\\times10^{6}$. The offset changes $n$ by only 0.2 of a tooth here, so it doesn't change the rounding.",
      "kind": "math"
     },
     {
@@ -71,6 +73,7 @@
      "explain": "The slip per pulse, $\\Delta\\varphi_\\text{ce}$, shows up as a common frequency offset $f_\\text{ceo}=f_\\text{rep}\\Delta\\varphi_\\text{ce}/2\\pi$.",
      "difficulty": 1,
      "hint": "Think about two different velocities inside a dispersive cavity.",
+     "solution": "**Reasoning.** In the cavity, the pulse envelope travels at the group velocity $v_g$ and the carrier at the phase velocity $v_\\phi$. Dispersion makes them differ, so after each round trip the carrier peaks have slipped by $\\Delta\\varphi_\\text{ce}$ relative to the envelope. A phase that advances by a fixed amount per pulse is a frequency offset: $f_\\text{ceo}=f_\\text{rep}\\,\\Delta\\varphi_\\text{ce}/2\\pi$.\n\n**Why not the others.** Pump frequency noise, cavity drift and spontaneous emission add noise or drift to the comb, but they aren't why a constant offset exists.",
      "kind": "concept"
     },
     {
@@ -83,6 +86,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "$\\Delta\\varphi_\\text{ce}=2\\pi f_\\text{ceo}/f_\\text{rep}$.",
+     "solution": "**Given:** $f_\\text{ceo}=25\\ \\text{MHz}$, $f_\\text{rep}=100\\ \\text{MHz}$.\n\n**Formula:**\n$$\\Delta\\varphi_\\text{ce}=2\\pi\\,\\frac{f_\\text{ceo}}{f_\\text{rep}}$$\n**Substitute:**\n$$\\Delta\\varphi_\\text{ce}=2\\pi\\cdot\\frac{25}{100}=\\frac{\\pi}{2}\\approx1.571\\ \\text{rad}$$\n**Meaning:** the carrier slips a quarter cycle under the envelope per pulse, so the pulse shape repeats every 4 pulses.",
      "kind": "math"
     },
     {
@@ -99,6 +103,7 @@
      "explain": "$2f_n-f_{2n}=f_\\text{ceo}$ only works if light exists at both $f_n$ and $2f_n$.",
      "difficulty": 1,
      "hint": "The f-2f trick compares a doubled tooth with another real tooth.",
+     "solution": "**Reasoning.** Double tooth $n$ from the red end and beat it against tooth $2n$ at the blue end:\n$$2f_n-f_{2n}=2(nf_\\text{rep}+f_\\text{ceo})-(2nf_\\text{rep}+f_\\text{ceo})=f_\\text{ceo}.$$\nBoth $f_n$ and $f_{2n}\\approx2f_n$ must be present in the spectrum, so it must span a factor of 2 in frequency: an octave.\n\n**Why not the others.** $f_\\text{rep}$ is detected directly on a photodiode. Jitter and GPS locking have nothing to do with spectral width.",
      "kind": "concept"
     },
     {
@@ -111,6 +116,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "$\\delta f_n=n\\,\\delta f_\\text{rep}$, and $n\\approx\\nu/f_\\text{rep}$.",
+     "solution": "**Given:** $\\delta f_\\text{rep}=1\\ \\text{Hz}$, $f_\\text{ceo}$ fixed, $\\nu\\approx194\\ \\text{THz}$, $f_\\text{rep}=100\\ \\text{MHz}$.\n\n**Formula:** with $f_\\text{ceo}$ fixed, $\\delta f_n=n\\,\\delta f_\\text{rep}$, where $n\\approx\\nu/f_\\text{rep}$.\n\n**Substitute:**\n$$n\\approx\\frac{194\\times10^{12}}{10^{8}}=1.94\\times10^{6},\\qquad \\delta f_n=1.94\\times10^{6}\\times1\\ \\text{Hz}=1.94\\ \\text{MHz}$$\n**Meaning:** a 1 Hz change in $f_\\text{rep}$ moves an optical tooth by almost 2 MHz. This lever arm is used to find the beat's sign and the tooth number.",
      "kind": "math"
     },
     {
@@ -121,6 +127,7 @@
      "explain": "The comb transfers the reference's fractional accuracy to the optical domain; it can't exceed it.",
      "difficulty": 1,
      "hint": "Can a copy be better than the original?",
+     "solution": "**Answer: false.** The comb is a gear ratio between RF and optical frequencies: $f_n=nf_\\text{rep}+f_\\text{ceo}$, with both locked to the reference. Fractional errors carry over unchanged: $\\delta f_n/f_n\\approx\\delta f_\\text{ref}/f_\\text{ref}$. So the comb can never be more accurate than its reference. It can at best match it, and any added comb noise only makes things worse.",
      "kind": "concept"
     },
     {
@@ -133,6 +140,7 @@
      "difficulty": 2,
      "tol": 0.01,
      "hint": "Phase noise multiplies as $20\\log_{10}N$, with $N=\\nu/f_\\text{rep}$.",
+     "solution": "**Given:** $f_\\text{rep}=100\\ \\text{MHz}$, tooth at $193.4\\ \\text{THz}$.\n\n**Formula:** multiplying a frequency by $N$ multiplies the phase fluctuations by $N$, so the phase-noise PSD grows by $N^2$:\n$$\\Delta\\mathcal L=20\\log_{10}N,\\qquad N=\\frac{193.4\\times10^{12}}{10^{8}}=1.934\\times10^{6}$$\n**Substitute:**\n$$20\\log_{10}(1.934\\times10^{6})=20(6.2865)\\approx125.7\\ \\text{dB}$$\n**Meaning:** inside the lock bandwidth, the RF reference's phase noise appears on the optical tooth about 126 dB higher.",
      "kind": "math"
     },
     {
@@ -145,6 +153,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "Filter width divided by tooth spacing.",
+     "solution": "**Formula:** number of teeth $=$ passband width $/$ tooth spacing.\n$$N=\\frac{100\\times10^{9}\\ \\text{Hz}}{100\\times10^{6}\\ \\text{Hz}}=1000$$\n**Meaning:** about 1000 teeth reach the beat photodiode, out of the roughly $10^5$ or more in the full spectrum.",
      "kind": "math"
     },
     {
@@ -157,6 +166,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "$\\Delta\\lambda=\\lambda^2\\Delta\\nu/c$.",
+     "solution": "**Given:** $\\Delta\\nu=100\\ \\text{MHz}$, $\\lambda=1550\\ \\text{nm}$.\n\n**Formula:** from $\\lambda=c/\\nu$, $|d\\lambda|=\\lambda^2\\,d\\nu/c$:\n$$\\Delta\\lambda=\\frac{\\lambda^2\\Delta\\nu}{c}$$\n**Substitute:**\n$$\\Delta\\lambda=\\frac{(1.55\\times10^{-6})^2(1\\times10^{8})}{3\\times10^{8}}=\\frac{2.4025\\times10^{-12}\\times10^{8}}{3\\times10^{8}}=8.01\\times10^{-13}\\ \\text{m}$$\n**Result:** $\\approx0.80\\ \\text{pm}$. That is far finer than an OSA (about 20 pm) can resolve, which is why the teeth are identified with RF beats.",
      "kind": "math"
     },
     {
@@ -173,6 +183,7 @@
      "explain": "Cavity length sets the round-trip time. Pump power changes the intracavity dispersion and nonlinearity, and with them the CE phase slip.",
      "difficulty": 1,
      "hint": "One knob changes round-trip time; the other changes intracavity power.",
+     "solution": "**Reasoning.** $f_\\text{rep}=c/(n_gL_\\text{cav})$, so changing the cavity length (with a piezo or an intracavity element) changes $f_\\text{rep}$. $f_\\text{ceo}$ depends on intracavity dispersion and nonlinear phase, both of which change with intracavity power, so the pump current is the usual $f_\\text{ceo}$ actuator.\n\n**Why not the others.** The swapped pairing is backwards. HNLF temperature and an external AOM are not the standard in-cavity actuators.",
      "kind": "concept"
     },
     {
@@ -185,6 +196,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "Period = 1/frequency.",
+     "solution": "**Formula:**\n$$T_\\text{rep}=\\frac{1}{f_\\text{rep}}=\\frac{1}{1\\times10^{8}\\ \\text{Hz}}=1\\times10^{-8}\\ \\text{s}=10\\ \\text{ns}$$\n**Meaning:** a pulse every 10 ns. Light travels about 3 m in that time, which matches the cavity round trip.",
      "kind": "math"
     },
     {
@@ -277,6 +289,7 @@
      "explain": "Square-law detection produces both terms. Only the difference falls inside the electrical bandwidth.",
      "difficulty": 1,
      "hint": "Compare the sum frequency with the detector's electrical bandwidth.",
+     "solution": "**Reasoning.** The photocurrent follows $|E_1+E_2|^2$. Expanding gives DC terms, a term at $\\nu_1-\\nu_2$, and terms at $2\\nu_1$, $2\\nu_2$ and $\\nu_1+\\nu_2$. The last three are near 400 THz. No photodiode can respond to that (its bandwidth is GHz at most), so they average to their mean.\n\n**Why not the others.** The sum term doesn't cancel physically; it simply isn't detected. A photodiode is square-law in field, not linear, and polarization affects how big the beat is, not whether the sum frequency appears.",
      "kind": "concept"
     },
     {
@@ -289,6 +302,7 @@
      "difficulty": 2,
      "atol": 0.5,
      "hint": "$\\nu_L=nf_\\text{rep}+f_\\text{ceo}+f_b$ when the laser is above the tooth.",
+     "solution": "**Given:** $n=1{,}934{,}000$, $f_\\text{rep}=100\\ \\text{MHz}$, $f_\\text{ceo}=+20\\ \\text{MHz}$, laser **above** tooth $n$ by $f_b=25\\ \\text{MHz}$.\n\n**Formula:**\n$$\\nu_L=nf_\\text{rep}+f_\\text{ceo}+f_b$$\n**Substitute:** $nf_\\text{rep}=1.934\\times10^{6}\\times10^{8}=193.4\\ \\text{THz}$ exactly, so\n$$\\nu_L=193.4\\ \\text{THz}+20\\ \\text{MHz}+25\\ \\text{MHz}$$\n**Result:** $45\\ \\text{MHz}$ above 193.4 THz. If the laser were *below* the tooth, it would be $20-25=-5\\ \\text{MHz}$, which is why the sign matters.",
      "kind": "math"
     },
     {
@@ -305,6 +319,7 @@
      "explain": "The coarse estimate only has to pick the right integer $n$, which means landing within half a tooth spacing with margin.",
      "difficulty": 1,
      "hint": "You only need to pick the right integer tooth: land within half a spacing.",
+     "solution": "**Reasoning.** Teeth are 100 MHz apart, so any laser frequency lies within $\\pm50\\ \\text{MHz}$ of some tooth. To name the right integer $n$, the coarse estimate must be closer to the true tooth than to its neighbor, which means error below $f_\\text{rep}/2=50\\ \\text{MHz}$, with margin. Because of the $\\pm f_b$ sign ambiguity, $\\sim25\\ \\text{MHz}$ is a comfortable target.\n\n**Why not the others.** 1 GHz error spans ten teeth. 1 kHz is far more than needed. Tooth linewidth is irrelevant to identifying the tooth.",
      "kind": "concept"
     },
     {
@@ -321,6 +336,7 @@
      "explain": "Tooth $n$ moved up. The gap shrank, so the tooth moved toward the laser, which means the laser sits above it.",
      "difficulty": 2,
      "hint": "Raising $f_\\text{rep}$ moves tooth $n$ up. Did the gap shrink or grow?",
+     "solution": "**Reasoning.** Raising $f_\\text{rep}$ moves tooth $n$ **up** by $n\\,\\delta f_\\text{rep}$, while the laser stays put.\n- Laser **above** the tooth: the gap $\\nu_L-f_n$ shrinks, so $f_b$ **decreases**.\n- Laser **below** the tooth: the gap $f_n-\\nu_L$ grows, so $f_b$ **increases**.\n\n$f_b$ decreased, so the laser is above tooth $n$. (This assumes the step is small enough that tooth $n$ stays the nearest one.)",
      "kind": "concept"
     },
     {
@@ -333,6 +349,7 @@
      "difficulty": 2,
      "tol": 0.01,
      "hint": "$i_\\text{beat}\\propto\\sqrt{P_1P_2}$, and RF power goes as current squared.",
+     "solution": "**Formula:** the beat current amplitude is $i_b=2\\mathcal R\\sqrt{P_1P_2}$, and RF power $\\propto i_b^2\\propto P_1P_2$.\n\n**Substitute:** $P_\\text{tooth}\\to4P_\\text{tooth}$ gives\n$$\\frac{P_\\text{RF}'}{P_\\text{RF}}=\\frac{4P_\\text{tooth}P_\\text{LO}}{P_\\text{tooth}P_\\text{LO}}=4$$\n**Result:** 4× in power (+6 dB). The beat current amplitude only doubles.",
      "kind": "math"
     },
     {
@@ -343,6 +360,7 @@
      "explain": "The interference term is $\\propto \\hat e_1\\cdot\\hat e_2=\\cos\\theta$.",
      "difficulty": 1,
      "hint": "The interference term carries a dot product of the polarization vectors.",
+     "solution": "**Answer: true.** The interference term is $2\\sqrt{P_1P_2}\\,(\\hat e_1\\cdot\\hat e_2)\\cos(\\Delta\\omega t+\\Delta\\varphi)$. Orthogonal polarizations have $\\hat e_1\\cdot\\hat e_2=\\cos90^\\circ=0$, so there's no beat at all, only DC. That's why fiber polarization drift makes beat notes fade.",
      "kind": "concept"
     },
     {
@@ -359,6 +377,7 @@
      "explain": "Only the nearest tooth makes your beat. The other teeth add noise and use up the detector's dynamic range.",
      "difficulty": 1,
      "hint": "Only one tooth makes your beat. What do the other ~100,000 do?",
+     "solution": "**Reasoning.** The beat signal comes from only the tooth (or two) nearest the laser. Every other tooth adds DC photocurrent, which:\n- adds shot noise $\\sqrt{2qI}$ without adding signal,\n- uses up detector and TIA dynamic range, risking saturation,\n- adds more beat products.\n\nKeeping only about 1000 teeth near 1550.12 nm improves the SNR of the beat you care about.\n\n**Why not the others.** A filter can't change tooth linewidth, doesn't lock $f_\\text{ceo}$, and doesn't make the comb a CW laser.",
      "kind": "concept"
     },
     {
@@ -371,6 +390,7 @@
      "difficulty": 3,
      "tol": 0.001,
      "hint": "$n=\\Delta f_b/\\delta f_\\text{rep}$.",
+     "solution": "**Given:** $f_{b1}=25.000\\ \\text{MHz}$, $f_{b2}=5.660\\ \\text{MHz}$, $\\delta f_\\text{rep}=10\\ \\text{Hz}$.\n\n**Formula:** tooth $n$ moves by $n\\,\\delta f_\\text{rep}$, and the beat changes by the same amount:\n$$n=\\frac{|f_{b1}-f_{b2}|}{\\delta f_\\text{rep}}$$\n**Substitute:**\n$$n=\\frac{25.000-5.660\\ \\text{MHz}}{10\\ \\text{Hz}}=\\frac{1.934\\times10^{7}}{10}=1.934\\times10^{6}$$\n**Check:** the beat fell, so the laser is above the tooth, and $nf_\\text{rep}\\approx193.4\\ \\text{THz}$ is plausible at 1550 nm.",
      "kind": "math"
     },
     {
@@ -387,6 +407,7 @@
      "explain": "The pulse train itself makes $mf_\\text{rep}$ on any photodiode.",
      "difficulty": 1,
      "hint": "Block the CW laser. What does a pulse train alone give on a photodiode?",
+     "solution": "**Reasoning.** A pulse train with period $1/f_\\text{rep}$ on a photodiode gives current harmonics at $mf_\\text{rep}$, no matter what CW light is present. (These are the teeth beating against each other.) $f_\\text{rep}-f_b$ and $f_b$ need the CW laser. $f_\\text{ceo}$ only appears after f-2f. $2f_b$ isn't a standard product.",
      "kind": "concept"
     },
     {
@@ -403,6 +424,7 @@
      "explain": "At $f_\\text{rep}/2$ the two beats can't be separated by filtering, and near DC there is 1/f noise and drift.",
      "difficulty": 1,
      "hint": "Where do $f_b$ and $f_\\text{rep}-f_b$ land on top of each other?",
+     "solution": "**Reasoning.** The beats appear at $f_b$ and $f_\\text{rep}-f_b$.\n- Near **0 Hz**: 1/f noise, DC drift and intensity fluctuations dominate, and the beat can't be filtered from DC.\n- At **$f_\\text{rep}/2=50\\ \\text{MHz}$**: $f_b=f_\\text{rep}-f_b$, so the two beats coincide and can't be separated.\n- At **25 MHz**: the image sits at 75 MHz and $f_\\text{rep}$ at 100 MHz, both easy to filter.",
      "kind": "concept"
     },
     {
@@ -415,6 +437,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "Beat amplitude goes as $\\cos\\theta$.",
+     "solution": "**Formula:** beat amplitude $\\propto\\hat e_1\\cdot\\hat e_2=\\cos\\theta$.\n$$\\cos60^\\circ=0.5$$\n**Result:** the amplitude is halved. RF power drops to $0.5^2=0.25$, which is $-6\\ \\text{dB}$.",
      "kind": "math"
     },
     {
@@ -505,6 +528,7 @@
      "explain": "Proportional-only loops leave a residual error proportional to the disturbance.",
      "difficulty": 1,
      "hint": "What gain does an integrator have at DC?",
+     "solution": "**Reasoning.** With a constant disturbance $d$ and proportional gain $K$, the closed-loop error settles at $e=d/(1+K)$, which is never zero. An integrator has transfer function $\\omega_i/s$, so its gain $\\to\\infty$ as $s\\to0$, and any nonzero steady error keeps growing the output until the error is exactly zero.\n\n**Why not the others.** Bandwidth is set mainly by $K_p$ and the plant. An integrator *removes* phase margin (it adds $-90^\\circ$). The actuator is still needed.",
      "kind": "concept"
     },
     {
@@ -517,6 +541,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "Suppression is $1/(1+G)$. Convert 40 dB to a ratio first.",
+     "solution": "**Given:** $|G|=40\\ \\text{dB}=100$.\n\n**Formula:**\n$$\\text{suppression}=\\frac{1}{|1+G|}\\approx\\frac{1}{101}$$\n**Convert to dB:**\n$$20\\log_{10}(101)\\approx40.1\\ \\text{dB}$$\n**Result:** about 40 dB. When $|G|\\gg1$, suppression in dB is just the loop gain in dB.",
      "kind": "math"
     },
     {
@@ -529,6 +554,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "Integrator gives $-90^\\circ$; delay gives $-360^\\circ f\\tau$. Where do they sum to $-180^\\circ$?",
+     "solution": "**Given:** integrator ($-90^\\circ$) plus pure delay $\\tau=1\\ \\mu\\text{s}$ ($-360^\\circ f\\tau$).\n\n**Condition:** total phase $=-180^\\circ$:\n$$-90^\\circ-360^\\circ f\\tau=-180^\\circ\\;\\Rightarrow\\;f=\\frac{90}{360\\,\\tau}=\\frac{1}{4\\tau}$$\n**Substitute:**\n$$f=\\frac{1}{4\\times10^{-6}}=2.5\\times10^{5}\\ \\text{Hz}=250\\ \\text{kHz}$$\n**Meaning:** with any useful phase margin, the unity-gain frequency must sit well below 250 kHz. Every 100 ns of cable or digital latency matters.",
      "kind": "math"
     },
     {
@@ -545,6 +571,7 @@
      "explain": "This is why P-only control already gives zero frequency error.",
      "difficulty": 1,
      "hint": "Phase is the integral of frequency.",
+     "solution": "**Reasoning.** The phase detector senses phase $\\varphi$, but the actuator sets frequency $\\delta\\nu$. Since\n$$\\varphi(t)=2\\pi\\int\\delta\\nu\\,dt\\;\\Rightarrow\\;\\frac{\\Phi(s)}{V(s)}=\\frac{2\\pi K_\\text{act}}{s},$$\nthe actuator is an integrator in the loop. So even a P-only controller gives a type-1 loop (zero steady frequency error), and PI gives type 2.",
      "kind": "concept"
     },
     {
@@ -561,6 +588,7 @@
      "explain": "At 250 MHz/V, millivolts of servo noise are hundreds of kHz. High gain plus a nonlinearity gives a limit cycle.",
      "difficulty": 1,
      "hint": "250 MHz/V means millivolts of noise are large frequency steps.",
+     "solution": "**Reasoning.** A steady oscillation is a **limit cycle**: too much loop gain plus a nonlinearity (saturation, quantization, hysteresis). The FSC input is very sensitive (250 MHz/V), so tiny servo-output steps and noise become MHz frequency jumps. A resistive divider lowers the actuator gain. You can then run healthier servo gain and get finer effective resolution, at the cost of range you don't need.\n\n**Why not the others.** More servo gain makes it worse. Removing the integrator loses lock accuracy. Moving the beat to 49 MHz puts it next to its image at $f_\\text{rep}/2$.",
      "kind": "concept"
     },
     {
@@ -571,6 +599,7 @@
      "explain": "The loop suppresses only what it senses, inside its bandwidth. Sensor noise is written onto the laser. Verify out of loop.",
      "difficulty": 1,
      "hint": "A loop only fixes what its own sensor sees.",
+     "solution": "**Answer: false.**\n1. The loop drives the *sensor's* reading to zero. Sensor noise (detector, phase-detector offsets, reference noise) is written onto the laser.\n2. Outside the loop bandwidth there's no suppression at all.\n3. Errors outside the loop, like fiber path changes after the beat point, aren't seen.\n\nVerify with an **out-of-loop** measurement.",
      "kind": "concept"
     },
     {
@@ -587,6 +616,7 @@
      "explain": "Near the UGF, $|1+G|$ can drop below 1 and noise is amplified.",
      "difficulty": 1,
      "hint": "What happens to $|1+G|$ near the unity-gain frequency with little phase margin?",
+     "solution": "**Reasoning.** Suppression is $1/|1+G|$. Near the unity-gain frequency, $|G|\\approx1$. With low phase margin, $G\\approx-1+\\epsilon$, so $|1+G|<1$ and noise is **amplified** there. In the spectrum this shows as shoulders, the servo bump, at about $\\pm f_\\text{UGF}$ around the carrier. More phase margin (less gain, less delay) flattens it.",
      "kind": "concept"
     },
     {
@@ -599,6 +629,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "Multiply the tuning coefficient by the voltage noise.",
+     "solution": "**Formula:**\n$$\\delta\\nu_\\text{rms}=K_\\text{act}\\,\\delta V_\\text{rms}$$\n**Substitute:**\n$$\\delta\\nu=250\\times10^{6}\\ \\tfrac{\\text{Hz}}{\\text{V}}\\times1\\times10^{-3}\\ \\text{V}=2.5\\times10^{5}\\ \\text{Hz}$$\n**Result:** 250 kHz rms. A 10:1 divider gives 25 kHz, which is why lowering the actuator gain helps.",
      "kind": "math"
     },
     {
@@ -615,6 +646,7 @@
      "explain": "Fast actuator for bandwidth, slow actuator for range.",
      "difficulty": 1,
      "hint": "Fast actuators have small range; slow actuators have large range.",
+     "solution": "**Reasoning.** Drift of 300 MHz against a ±50 MHz range means the AOM loop will rail within minutes. Use **two actuators**: the AOM handles fast corrections, and a slow loop watches the AOM's average command and moves the laser itself (GPIB step, temperature, piezo) to bring the AOM back to center. Its bandwidth must be well below the fast loop's.\n\n**Why not the others.** More gain doesn't add range. A wider filter doesn't fix drift. Manually hopping teeth breaks the measurement's continuity.",
      "kind": "concept"
     },
     {
@@ -631,6 +663,7 @@
      "explain": "A PFD greatly extends the capture range.",
      "difficulty": 1,
      "hint": "One is about acquiring lock, the other about keeping it.",
+     "solution": "**Reasoning.**\n- **Capture (pull-in) range:** how far apart the frequencies can start and still have the loop acquire lock on its own.\n- **Hold (lock) range:** how far the frequency can be pushed while staying locked once acquired. It's limited by actuator range and saturation.\n\nHold is usually larger than capture. A phase-frequency detector greatly widens capture because it gives a frequency-sensitive error far from lock.",
      "kind": "concept"
     },
     {
@@ -643,6 +676,7 @@
      "difficulty": 3,
      "tol": 0.02,
      "hint": "Carrier fraction $=e^{-\\sigma_\\varphi^2}$.",
+     "solution": "**Given:** $\\sigma_\\varphi=0.3\\ \\text{rad}$ rms.\n\n**Formula:** the fraction of power left in the coherent carrier is\n$$\\eta=e^{-\\sigma_\\varphi^2}$$\n**Substitute:**\n$$\\eta=e^{-0.09}\\approx0.914$$\n**Result:** about 91% in the carrier and about 9% in the noise pedestal.",
      "kind": "math"
     },
     {
@@ -659,6 +693,7 @@
      "explain": "Count beat cycles against the reference over the same gate to detect them.",
      "difficulty": 1,
      "hint": "The phase error can only be measured modulo one full cycle.",
+     "solution": "**Reasoning.** A phase detector can only tell the phase modulo $2\\pi$. A big enough noise kick pushes the error over the edge, and the loop relocks one cycle ahead or behind. The phase has jumped by $2\\pi$, so a frequency counted over that gate is off by one cycle. Detect slips by counting beat cycles against the reference or by watching for $2\\pi$ steps in the unwrapped phase.",
      "kind": "concept"
     },
     {
@@ -761,6 +796,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "$2\\theta_B\\approx\\lambda f/v$. Keep SI units.",
+     "solution": "**Given:** $\\lambda=1.55\\ \\mu\\text{m}$, $f=80\\ \\text{MHz}$, $v=4200\\ \\text{m/s}$.\n\n**Formula:** $\\sin\\theta_B=\\lambda f/2v$, and the separation between orders is $2\\theta_B$:\n$$2\\theta_B\\approx\\frac{\\lambda f}{v}$$\n**Substitute:**\n$$2\\theta_B=\\frac{1.55\\times10^{-6}\\times8\\times10^{7}}{4200}=\\frac{124}{4200}=2.95\\times10^{-2}\\ \\text{rad}$$\n**Result:** $\\approx29.5\\ \\text{mrad}$ ($1.7^\\circ$). At 1 m the spots are about 3 cm apart.",
      "kind": "math"
     },
     {
@@ -777,6 +813,7 @@
      "explain": "Energy conservation in photon + phonon absorption.",
      "difficulty": 1,
      "hint": "Energy conservation: a photon absorbs one phonon.",
+     "solution": "**Reasoning.** In the +1 order a photon absorbs an acoustic phonon. Energy conservation gives $h\\nu'=h\\nu+hf$, so\n$$\\nu'=\\nu+f_\\text{RF}.$$\n**Why not the others.** $2f$ needs a double pass. $\\nu(1+v/c)$ treats it as a mirror moving at the sound speed, which isn't the geometry. The frequency definitely changes.",
      "kind": "concept"
     },
     {
@@ -793,6 +830,7 @@
      "explain": "The sin² form oscillates. Past the first maximum, light is driven back into the 0 order.",
      "difficulty": 1,
      "hint": "Efficiency follows $\\sin^2(\\tfrac{\\pi}{2}\\sqrt{P/P_\\text{sat}})$. What does sine do past 90°?",
+     "solution": "**Formula:** in the Bragg regime\n$$\\eta=\\sin^2\\!\\left(\\frac{\\pi}{2}\\sqrt{P/P_\\text{sat}}\\right).$$\nAt $P=P_\\text{sat}$ the argument is $\\pi/2$, so $\\eta=1$ (maximum). Above that the sine passes its peak and $\\eta$ **falls**: light is coupled back into the 0 order. So overdriving lowers efficiency. It doesn't saturate flat.",
      "kind": "concept"
     },
     {
@@ -805,6 +843,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "Put $P/P_\\text{sat}=1/4$ into $\\sin^2(\\tfrac{\\pi}{2}\\sqrt{P/P_\\text{sat}})$.",
+     "solution": "**Substitute** $P/P_\\text{sat}=1/4$:\n$$\\eta=\\sin^2\\!\\left(\\frac{\\pi}{2}\\cdot\\sqrt{\\tfrac14}\\right)=\\sin^2\\!\\left(\\frac{\\pi}{4}\\right)=\\left(\\tfrac{\\sqrt2}{2}\\right)^2=0.5$$\n**Result:** 50%. A quarter of the saturation power already gives half the maximum efficiency.",
      "kind": "math"
     },
     {
@@ -817,6 +856,7 @@
      "difficulty": 2,
      "tol": 0.03,
      "hint": "Time for sound to cross the beam: $d/v$.",
+     "solution": "**Given:** beam diameter $d=0.5\\ \\text{mm}$, $v=4200\\ \\text{m/s}$.\n\n**Formula:** acoustic transit time\n$$\\tau=\\frac{d}{v}$$\n**Substitute:**\n$$\\tau=\\frac{5\\times10^{-4}}{4200}=1.19\\times10^{-7}\\ \\text{s}$$\n**Result:** $\\approx119\\ \\text{ns}$. The 10–90% rise time is a bit shorter ($\\approx0.64\\,d/v\\approx76$ ns for a Gaussian beam). This limits the AOM's speed as an actuator.",
      "kind": "math"
     },
     {
@@ -833,6 +873,7 @@
      "explain": "The retro-reflected beam retraces its path regardless of $\\theta_B$.",
      "difficulty": 1,
      "hint": "What happens to the beam angle when the beam is retro-reflected through the same AOM?",
+     "solution": "**Reasoning.** Retro-reflect the +1 order back through the AOM with a lens and a mirror at its focus (a cat-eye). On the return pass:\n- it diffracts again, for a total shift of $2f$,\n- the angle change from tuning $f$ is undone, because the beam retraces its path whatever $\\theta_B$ is.\n\nSo you can tune over a wide range without the output beam walking. Efficiency can't exceed 100%, and the shift isn't removed.",
      "kind": "concept"
     },
     {
@@ -843,6 +884,7 @@
      "explain": "$E_{+1}\\propto e^{i\\phi_\\text{RF}(t)}$. That's why a clean DDS/reference matters, and why it's a good actuator.",
      "difficulty": 1,
      "hint": "The diffracted field picks up the RF wave's phase.",
+     "solution": "**Answer: true.** The diffracted field is $E_{+1}\\propto E_0\\exp[i(2\\pi(\\nu+f)t+\\phi_\\text{RF}(t))]$. Any phase noise, spur or frequency error on the RF drive appears directly on the light. That's what makes the AOM an ideal actuator, and also why the driver and its reference must be clean.",
      "kind": "concept"
     },
     {
@@ -859,6 +901,7 @@
      "explain": "Bandwidth is set by angular acceptance versus beam divergence and by fiber coupling.",
      "difficulty": 1,
      "hint": "Changing $f$ changes $\\theta_B$. Where does the output beam go?",
+     "solution": "**Reasoning.** The diffraction angle is $\\approx\\lambda f/v$, so changing $f$ swings the output beam. In a fiber-coupled AOM the output collimator only accepts a narrow range of angles, so coupling drops away from the center frequency. The Bragg condition also becomes mismatched off-center. Together these set the usable band (±50 MHz for the Brimrose). Nothing in the physics forbids larger shifts; it's a geometry limit.",
      "kind": "concept"
     },
     {
@@ -871,6 +914,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "$\\Lambda=v/f$.",
+     "solution": "**Formula:**\n$$\\Lambda=\\frac{v}{f}=\\frac{4200\\ \\text{m/s}}{8\\times10^{7}\\ \\text{Hz}}=5.25\\times10^{-5}\\ \\text{m}$$\n**Result:** $52.5\\ \\mu\\text{m}$, about 34 optical wavelengths at 1550 nm.",
      "kind": "math"
     },
     {
@@ -887,6 +931,7 @@
      "explain": "Heterodyne interferometry.",
      "difficulty": 1,
      "hint": "Heterodyne vs homodyne: where would the phase signal sit?",
+     "solution": "**Reasoning.** Shifting one arm by 80 MHz makes the recombined light beat at 80 MHz: $\\Delta\\varphi(t)=2\\pi(80\\ \\text{MHz})t+\\varphi_\\text{opt}$. The optical phase is now the phase of an RF carrier, so:\n- it's measured far from DC drift and 1/f noise,\n- intensity changes don't masquerade as phase,\n- the direction of the phase change is unambiguous,\n- IQ demodulation gives phase directly.",
      "kind": "concept"
     },
     {
@@ -899,6 +944,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "Each pass adds the RF frequency once.",
+     "solution": "**Formula:** each pass in the +1 order adds $f$:\n$$\\Delta\\nu=2f=2\\times80\\ \\text{MHz}=160\\ \\text{MHz}$$",
      "kind": "math"
     },
     {
@@ -915,6 +961,7 @@
      "explain": "$Q=2\\pi\\lambda Lf^2/(nv^2)$. A long interaction length and high frequency put you in the Bragg regime.",
      "difficulty": 2,
      "hint": "Large $Q$ means a thick grating, like a volume hologram.",
+     "solution": "**Reasoning.** $Q=2\\pi\\lambda Lf^2/(nv^2)$ compares the interaction length with the grating's diffraction spread.\n- $Q\\gg1$ (long, thick grating): only the Bragg-matched order builds up. This is the **Bragg regime**, with one dominant order.\n- $Q\\lesssim1$ (thin grating): Raman–Nath, with many orders.\n\nTelecom AOMs at tens of MHz with mm-long crystals are well into the Bragg regime.",
      "kind": "concept"
     },
     {
@@ -1001,6 +1048,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "$V=\\sqrt{PR}$ with $P=1$ mW.",
+     "solution": "**Given:** $0\\ \\text{dBm}=1\\ \\text{mW}$, $R=50\\ \\Omega$.\n\n**Formula:** $P=V_\\text{rms}^2/R$, so\n$$V_\\text{rms}=\\sqrt{PR}=\\sqrt{10^{-3}\\times50}=\\sqrt{0.05}=0.2236\\ \\text{V}$$\n**Extra:** $V_\\text{pp}=2\\sqrt2\\,V_\\text{rms}=0.632\\ \\text{V}$.",
      "kind": "math"
     },
     {
@@ -1013,6 +1061,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "Every 10 dB is a factor of 10, starting from 1 mW.",
+     "solution": "**Formula:**\n$$P=1\\ \\text{mW}\\times10^{P_\\text{dBm}/10}=1\\ \\text{mW}\\times10^{2}=100\\ \\text{mW}=0.1\\ \\text{W}$$",
      "kind": "math"
     },
     {
@@ -1025,6 +1074,7 @@
      "difficulty": 2,
      "atol": 0.5,
      "hint": "Start at $-174$ dBm/Hz and add $10\\log_{10}(\\text{RBW})$.",
+     "solution": "**Formula:** thermal noise power $=kTB$. At 290 K, $kT=-174\\ \\text{dBm/Hz}$.\n$$P_n=-174+10\\log_{10}(1\\times10^{5})=-174+50=-124\\ \\text{dBm}$$\n**Note:** a real analyzer adds its own noise figure on top, so its floor sits higher.",
      "kind": "math"
     },
     {
@@ -1037,6 +1087,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "$\\text{VSWR}=(1+|\\Gamma|)/(1-|\\Gamma|)$.",
+     "solution": "**Formula:**\n$$\\text{VSWR}=\\frac{1+|\\Gamma|}{1-|\\Gamma|}=\\frac{1.2}{0.8}=1.5$$",
      "kind": "math"
     },
     {
@@ -1049,6 +1100,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "$\\text{RL}=-20\\log_{10}|\\Gamma|$.",
+     "solution": "**Formula:**\n$$\\text{RL}=-20\\log_{10}|\\Gamma|=-20\\log_{10}(0.2)=-20(-0.699)=13.98\\ \\text{dB}$$\n**Meaning:** $|\\Gamma|^2=4\\%$ of the power is reflected.",
      "kind": "math"
     },
     {
@@ -1061,6 +1113,7 @@
      "difficulty": 3,
      "tol": 0.02,
      "hint": "Convert dB to linear first: $F=F_1+(F_2-1)/G_1$, then back to dB.",
+     "solution": "**Convert to linear:** $F_1=10^{0.2}=1.585$, $G_1=10^{2}=100$, $F_2=10^{1.0}=10$.\n\n**Friis:**\n$$F=F_1+\\frac{F_2-1}{G_1}=1.585+\\frac{9}{100}=1.675$$\n**Back to dB:**\n$$\\text{NF}=10\\log_{10}(1.675)=2.24\\ \\text{dB}$$\n**Meaning:** a noisy second stage (10 dB) barely matters behind 20 dB of low-noise gain.",
      "kind": "math"
     },
     {
@@ -1077,6 +1130,7 @@
      "explain": "Product of cosines.",
      "difficulty": 1,
      "hint": "$\\cos a\\cos b=\\tfrac12[\\cos(a-b)+\\cos(a+b)]$.",
+     "solution": "**Reasoning.** An ideal mixer multiplies:\n$$\\cos(\\omega_\\text{RF}t)\\cos(\\omega_\\text{LO}t)=\\tfrac12\\cos[(\\omega_\\text{RF}-\\omega_\\text{LO})t]+\\tfrac12\\cos[(\\omega_\\text{RF}+\\omega_\\text{LO})t]$$\nSo you get both the difference and the sum, and filter the one you want. Real mixers also leak harmonics and some LO/RF.",
      "kind": "concept"
     },
     {
@@ -1089,6 +1143,7 @@
      "difficulty": 2,
      "atol": 1,
      "hint": "$\\text{FTW}=f_\\text{out}\\cdot2^{N}/f_\\text{clk}$.",
+     "solution": "**Formula:**\n$$\\text{FTW}=\\frac{f_\\text{out}}{f_\\text{clk}}\\,2^{N}$$\n**Substitute:**\n$$\\text{FTW}=\\frac{25\\times10^{6}}{10^{9}}\\times4{,}294{,}967{,}296=0.025\\times4{,}294{,}967{,}296=107{,}374{,}182.4$$\n**Result:** 107,374,182, giving $f_\\text{out}=24.99999991\\ \\text{MHz}$.",
      "kind": "math"
     },
     {
@@ -1101,6 +1156,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "Resolution $=f_\\text{clk}/2^N$.",
+     "solution": "**Formula:**\n$$\\Delta f=\\frac{f_\\text{clk}}{2^{N}}=\\frac{10^{9}}{4{,}294{,}967{,}296}=0.2328\\ \\text{Hz}$$",
      "kind": "math"
     },
     {
@@ -1113,6 +1169,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "Phase $=360^\\circ f\\tau$, with $\\tau=5$ ns.",
+     "solution": "**Given:** 1 m extra at $5\\ \\text{ns/m}$, so $\\tau=5\\ \\text{ns}$; $f=30\\ \\text{MHz}$.\n\n**Formula:**\n$$\\phi=360^\\circ f\\tau=360\\times3\\times10^{7}\\times5\\times10^{-9}=54^\\circ$$\n**Meaning:** cable lengths must match closely in IQ and reference paths.",
      "kind": "math"
     },
     {
@@ -1129,6 +1186,7 @@
      "explain": "The pad dissipates nearly all the power.",
      "difficulty": 1,
      "hint": "A 20 dB pad absorbs 99% of what goes in.",
+     "solution": "**Reasoning.** A 20 dB pad passes $10^{-2}$ of the input and absorbs about 99%. With 2.8 W in, it must dissipate about 2.77 W, above a 2 W rating. A 10 W part has margin. Only about 28 mW (+14.5 dBm) reaches the analyzer.",
      "kind": "concept"
     },
     {
@@ -1141,6 +1199,7 @@
      "difficulty": 2,
      "atol": 0.5,
      "hint": "Noise floor scales with $10\\log_{10}$ of the RBW ratio.",
+     "solution": "**Formula:** displayed noise power $\\propto$ RBW:\n$$\\Delta=10\\log_{10}\\frac{1\\ \\text{kHz}}{100\\ \\text{kHz}}=10\\log_{10}(10^{-2})=-20\\ \\text{dB}$$\n**Meaning:** narrowing the RBW lowers the noise floor, but a CW tone's level doesn't change. That's how you dig a weak tone out of the noise.",
      "kind": "math"
     },
     {
@@ -1157,6 +1216,7 @@
      "explain": "Each covers the other's weakness across averaging time.",
      "difficulty": 1,
      "hint": "Which one is better over seconds, and which over days?",
+     "solution": "**Reasoning.** An OCXO has very low short-term noise (ADEV around $10^{-12}$ at 1 s) but drifts and ages. GPS has poor short-term jitter but near-perfect long-term accuracy, traceable to UTC. The GPSDO steers the OCXO with a slow loop (time constant 10 to 1000 s), giving the best of each across averaging time.",
      "kind": "concept"
     },
     {
@@ -1224,6 +1284,7 @@
      "difficulty": 2,
      "atol": 0.2,
      "hint": "$S_\\varphi=2\\mathcal L$. What is a factor of 2 in dB?",
+     "solution": "**Formula:** in the small-angle approximation, $\\mathcal L(f)=\\tfrac12S_\\varphi(f)$, so $S_\\varphi=2\\mathcal L$.\n\n**In dB:** $10\\log_{10}2=3.01$:\n$$S_\\varphi=-100+3=-97\\ \\text{dB rad}^2/\\text{Hz}$$",
      "kind": "math"
     },
     {
@@ -1236,6 +1297,7 @@
      "difficulty": 1,
      "atol": 0.5,
      "hint": "Multiplying by $N$ adds $20\\log_{10}N$.",
+     "solution": "**Formula:** ideal multiplication by $N$ adds $20\\log_{10}N$:\n$$N=\\frac{100\\ \\text{MHz}}{10\\ \\text{MHz}}=10,\\qquad 20\\log_{10}10=20\\ \\text{dB}$$\n**Result:**\n$$\\mathcal L(1\\ \\text{kHz})=-140+20=-120\\ \\text{dBc/Hz}$$",
      "kind": "math"
     },
     {
@@ -1248,6 +1310,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "$S_\\nu=f^2S_\\varphi$.",
+     "solution": "**Formula:** $\\delta\\nu=\\frac{1}{2\\pi}\\dot\\varphi$, so in the Fourier domain\n$$S_\\nu(f)=f^2S_\\varphi(f)$$\n**Substitute:**\n$$S_\\nu=(10^{3})^2\\times10^{-6}=1\\ \\text{Hz}^2/\\text{Hz}$$",
      "kind": "math"
     },
     {
@@ -1264,6 +1327,7 @@
      "explain": "White FM averages down like a random walk in phase.",
      "difficulty": 1,
      "hint": "Which noise makes the phase a random walk?",
+     "solution": "**Reasoning.** White frequency noise means each averaging interval's mean frequency is independent, so averaging $\\tau$ seconds reduces the scatter like $1/\\sqrt\\tau$:\n$$\\sigma_y(\\tau)\\propto\\tau^{-1/2}$$\nWhite PM gives $\\tau^{-1}$, flicker FM gives $\\tau^0$, and random-walk FM gives $\\tau^{+1/2}$.",
      "kind": "concept"
     },
     {
@@ -1280,6 +1344,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Some noise types have a variance that grows with record length.",
+     "solution": "**Reasoning.** For flicker FM and random-walk FM, the ordinary variance of frequency keeps growing as you record longer, because the mean itself wanders. It has no stable value. The Allan variance uses differences of adjacent averages, $\\tfrac12\\langle(\\bar y_{k+1}-\\bar y_k)^2\\rangle$, which cancels slow wander so it converges. The slope of $\\sigma_y(\\tau)$ then identifies the noise type.",
      "kind": "concept"
     },
     {
@@ -1292,6 +1357,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "Lorentzian FWHM $=\\pi h_0$.",
+     "solution": "**Formula:** for one-sided white frequency noise $S_\\nu=h_0$, the line is Lorentzian with\n$$\\Delta\\nu_\\text{FWHM}=\\pi h_0$$\n**Substitute:**\n$$\\Delta\\nu=\\pi\\times1000=3142\\ \\text{Hz}$$",
      "kind": "math"
     },
     {
@@ -1304,6 +1370,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "$t_\\text{rms}=\\sigma_\\varphi/(2\\pi\\nu_0)$.",
+     "solution": "**Formula:**\n$$t_\\text{rms}=\\frac{\\sigma_\\varphi}{2\\pi\\nu_0}$$\n**Substitute:**\n$$t_\\text{rms}=\\frac{0.01}{2\\pi\\times10^{8}}=\\frac{0.01}{6.283\\times10^{8}}=1.59\\times10^{-11}\\ \\text{s}$$\n**Result:** $\\approx15.9\\ \\text{ps}$.",
      "kind": "math"
     },
     {
@@ -1320,6 +1387,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "You want an instantaneous phase from a real signal.",
+     "solution": "**Reasoning.** A real signal $x(t)=A\\cos\\theta(t)$ doesn't tell you $\\theta$ directly. The Hilbert transform makes the quadrature partner $A\\sin\\theta$, so the analytic signal is $z=x+i\\mathcal H\\{x\\}=Ae^{i\\theta}$. Then $\\theta=\\arg z$ is the instantaneous phase and $|z|$ the amplitude. It isn't a filter, and it doesn't remove the carrier or compute a PSD.",
      "kind": "concept"
     },
     {
@@ -1336,6 +1404,7 @@
      "explain": "Otherwise the ramp dominates the PSD as a huge $1/f^2$ leakage.",
      "difficulty": 1,
      "hint": "A steady carrier makes the phase grow linearly forever.",
+     "solution": "**Reasoning.** $\\arg z$ wraps into $(-\\pi,\\pi]$ and contains $2\\pi f_ct$, a ramp that grows forever.\n1. **Unwrap** to remove the $2\\pi$ jumps.\n2. **Fit and subtract** $2\\pi f_ct+\\varphi_0$. The fit also gives the exact carrier frequency.\n\nLeaving the ramp in would dominate the PSD with huge leakage.",
      "kind": "concept"
     },
     {
@@ -1346,6 +1415,7 @@
      "explain": "It shows AM and PM sidebands together. Only a phase detector or IQ method separates them.",
      "difficulty": 1,
      "hint": "Can a power spectrum tell amplitude sidebands from phase sidebands?",
+     "solution": "**Answer: false.** An analyzer measures power vs frequency. AM sidebands and PM sidebands land at the same offsets, so the trace shows their sum. At small offsets PM usually dominates for lasers, but you can't be sure without a phase-sensitive method (a phase detector, IQ demodulation, or a Hilbert analysis that normalizes the amplitude).",
      "kind": "concept"
     },
     {
@@ -1358,6 +1428,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "Lorentzian widths of independent sources add.",
+     "solution": "**Reasoning.** The beat's phase is $\\varphi_1-\\varphi_2$. For independent sources the frequency-noise PSDs add. For white FM, $\\Delta\\nu=\\pi h_0$ is linear in $h_0$, so the widths add:\n$$\\Delta\\nu_\\text{beat}=10+10=20\\ \\text{kHz}$$\n(For Gaussian lineshapes they would add in quadrature instead.)",
      "kind": "math"
     },
     {
@@ -1370,6 +1441,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "Bin spacing $=f_s/N$.",
+     "solution": "**Formula:** frequency resolution (bin spacing) $=f_s/N_\\text{seg}$:\n$$\\Delta f=\\frac{10^{6}}{65{,}536}=15.26\\ \\text{Hz}$$\nThe lowest usable offset is a few bins, about 50 Hz. Longer segments give finer resolution but fewer averages.",
      "kind": "math"
     },
     {
@@ -1382,6 +1454,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "$y=\\delta\\nu/\\nu_0$.",
+     "solution": "**Formula:**\n$$y=\\frac{\\delta\\nu}{\\nu_0}=\\frac{10^{3}}{1.934\\times10^{14}}=5.17\\times10^{-12}$$",
      "kind": "math"
     },
     {
@@ -1398,6 +1471,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Flat ADEV means averaging longer no longer helps.",
+     "solution": "**Reasoning.** A flat $\\sigma_y(\\tau)\\propto\\tau^0$ means averaging longer no longer improves the frequency estimate. That's the signature of **flicker FM** (the flicker floor). Drift would make it rise as $\\tau^{+1}$, and white PM or white FM would keep falling.",
      "kind": "concept"
     },
     {
@@ -1488,6 +1562,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "atan(Q/I) can't tell $(1,1)$ from $(-1,-1)$.",
+     "solution": "**Reasoning.** $\\arctan(Q/I)$ only sees the ratio, so $(I,Q)=(1,1)$ and $(-1,-1)$ give the same $45^\\circ$. Its range is only $(-\\pi/2,\\pi/2)$. atan2 uses the signs of both $I$ and $Q$ to return the correct angle in $(-\\pi,\\pi]$, which is essential before unwrapping.",
      "kind": "concept"
     },
     {
@@ -1500,6 +1575,7 @@
      "difficulty": 1,
      "atol": 0.01,
      "hint": "Which quadrant is $(+,-)$ in?",
+     "solution": "**Given:** $I=0.3$, $Q=-0.3$.\n\n**Quadrant:** $I>0$, $Q<0$ is the 4th quadrant.\n$$\\varphi=\\text{atan2}(-0.3,\\,0.3)=-\\frac{\\pi}{4}=-0.7854\\ \\text{rad}$$\nPlain $\\arctan(-1)$ happens to agree here; it would fail for $I<0$.",
      "kind": "math"
     },
     {
@@ -1516,6 +1592,7 @@
      "explain": "The circle's center is displaced.",
      "difficulty": 1,
      "hint": "An offset moves the circle's center. How often does a point pass near it per turn?",
+     "solution": "**Reasoning.** An offset shifts the circle's center by $(p,q)$. As $\\varphi$ goes once around, the vector from the origin to the point is too long on one side and too short on the other, so the angle error has the form $\\approx(p/a)\\sin\\varphi$: **once per fringe**, period $2\\pi$.",
      "kind": "concept"
     },
     {
@@ -1532,6 +1609,7 @@
      "explain": "Ellipticity is symmetric under φ → φ + π.",
      "difficulty": 1,
      "hint": "An ellipse looks the same after a half turn.",
+     "solution": "**Reasoning.** Gain mismatch stretches the circle into an ellipse along one axis, and quadrature error shears it. An ellipse looks the same after rotating by $\\pi$, so the angle error repeats twice per revolution:\n$$\\delta\\varphi\\approx\\tfrac{g-1}{2}\\sin2\\varphi\\quad\\text{or}\\quad\\tfrac{\\delta}{2}\\cos2\\varphi$$\nThat's period $\\pi$, twice per fringe.",
      "kind": "concept"
     },
     {
@@ -1544,6 +1622,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "$\\delta\\text{OPL}=\\lambda\\,\\delta\\varphi/2\\pi$.",
+     "solution": "**Formula:** single-pass MZI, $\\delta\\text{OPL}=\\dfrac{\\lambda\\,\\delta\\varphi}{2\\pi}$.\n\n**Substitute:**\n$$\\delta\\text{OPL}=\\frac{1.55\\times10^{-6}\\times10^{-3}}{2\\pi}=2.47\\times10^{-10}\\ \\text{m}$$\n**Result:** $0.247\\ \\text{nm}$. (A double-pass Michelson would be half that.)",
      "kind": "math"
     },
     {
@@ -1554,6 +1633,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "atan2 only returns values in $(-\\pi,\\pi]$.",
+     "solution": "**Answer: true.** atan2 returns values in $(-\\pi,\\pi]$. Unwrapping assumes the true change between samples is the smallest one, so any jump bigger than $\\pi$ gets \"corrected\" the wrong way by $2\\pi$. That means $|\\Delta\\varphi|<\\pi$ per sample, which is a Nyquist condition on the phase.",
      "kind": "concept"
     },
     {
@@ -1566,6 +1646,7 @@
      "difficulty": 2,
      "tol": 0.03,
      "hint": "Require $\\Delta\\varphi<\\pi$ per sample: $f_s>\\dot\\varphi/\\pi$.",
+     "solution": "**Condition:** $|\\Delta\\varphi|<\\pi$ per sample, so $\\dot\\varphi/f_s<\\pi$:\n$$f_s>\\frac{\\dot\\varphi}{\\pi}=\\frac{1000}{\\pi}\\approx318\\ \\text{Sa/s}$$\nIn practice, sample several times faster for margin against noise.",
      "kind": "math"
     },
     {
@@ -1582,6 +1663,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "What happens to noise that appears in both the signal and the reference?",
+     "solution": "**Reasoning.** The 80 MHz beat carries $\\varphi_\\text{opt}+\\phi_\\text{RF}(t)$, the AOM driver's phase. If the LO is the same source, it carries $\\phi_\\text{RF}(t)$ too, and demodulation forms the difference:\n$$\\varphi_\\text{meas}=\\varphi_\\text{opt}+\\phi_\\text{RF}-\\phi_\\text{RF}=\\varphi_\\text{opt}$$\nThe driver's phase noise is common mode and cancels (apart from a small decorrelation due to cable delay).",
      "kind": "concept"
     },
     {
@@ -1598,6 +1680,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "To fit an ellipse you need points all the way around it.",
+     "solution": "**Reasoning.** An ellipse has five parameters (two centers, two axes, one tilt). A least-squares conic fit needs data around the whole curve; a short arc constrains them poorly. So the phase must sweep at least $2\\pi$ during the fit, for example during cooldown or with a small laser frequency scan.",
      "kind": "concept"
     },
     {
@@ -1610,6 +1693,7 @@
      "difficulty": 3,
      "tol": 0.03,
      "hint": "The error is $\\approx\\delta\\cos^2\\varphi$. Write it with $\\cos2\\varphi$.",
+     "solution": "**Model:** $I=\\cos\\varphi$, $Q=\\sin(\\varphi+\\delta)\\approx\\sin\\varphi+\\delta\\cos\\varphi$.\n\n**Error:** $\\partial\\,\\text{atan2}/\\partial Q=\\cos\\varphi$, so\n$$\\delta\\varphi_\\text{err}\\approx\\delta\\cos^2\\varphi=\\frac{\\delta}{2}+\\frac{\\delta}{2}\\cos2\\varphi$$\nThe constant $\\delta/2$ is a harmless offset. The periodic part has amplitude $\\delta/2$:\n$$\\frac{\\delta}{2}=0.5^\\circ=0.5\\times\\frac{\\pi}{180}=8.73\\ \\text{mrad}$$",
      "kind": "math"
     },
     {
@@ -1622,6 +1706,7 @@
      "difficulty": 3,
      "tol": 0.05,
      "hint": "Error amplitude $\\approx(g-1)/2$ radians.",
+     "solution": "**Model:** $I=\\cos\\varphi$, $Q=g\\sin\\varphi$ with $g=1.02$.\n\n**Error:** for small $g-1$,\n$$\\delta\\varphi_\\text{err}\\approx\\frac{g-1}{2}\\sin2\\varphi$$\n**Amplitude:**\n$$\\frac{0.02}{2}=0.01\\ \\text{rad}=10\\ \\text{mrad}$$\nThat's about 2.5 nm of path at 1550 nm, so it's worth correcting.",
      "kind": "math"
     },
     {
@@ -1638,6 +1723,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "What lives near DC in electronics?",
+     "solution": "**Reasoning.** In homodyne the interference sits at DC, where:\n- electronic offsets, drift and 1/f noise live,\n- laser intensity changes look the same as phase changes,\n- sensitivity vanishes at fringe peaks, and the sign of the phase change is ambiguous.\n\nPutting it on an 80 MHz carrier moves the signal away from all of that and makes the direction unambiguous. It doesn't change detector efficiency, and you still need the lock and the IQ demodulation.",
      "kind": "concept"
     },
     {
@@ -1719,6 +1805,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "$V=2\\sqrt{P_1P_2}/(P_1+P_2)$.",
+     "solution": "**Formula:**\n$$V=\\frac{2\\sqrt{P_1P_2}}{P_1+P_2}$$\n**Substitute** $P_1=1$, $P_2=0.25$:\n$$V=\\frac{2\\sqrt{0.25}}{1.25}=\\frac{2(0.5)}{1.25}=0.8$$\n**Meaning:** a 4:1 power imbalance still gives 80% visibility. Visibility is forgiving of imbalance.",
      "kind": "math"
     },
     {
@@ -1735,6 +1822,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "The total output power can't depend on the phase.",
+     "solution": "**Reasoning.** A lossless beamsplitter is unitary, so the total output power must equal the input power for every phase. If $I_+=\\tfrac12[P_1+P_2+2\\sqrt{P_1P_2}\\cos\\Delta\\varphi]$, then $I_-$ must carry $-\\cos\\Delta\\varphi$ so that $I_++I_-=P_1+P_2$. Complementary outputs are energy conservation. No inverted detector or AOM is involved.",
      "kind": "concept"
     },
     {
@@ -1751,6 +1839,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Subtract the two outputs. What cancels and what adds?",
+     "solution": "**Reasoning.**\n$$I_+-I_-=2\\sqrt{P_1P_2}\\,\\gamma\\cos\\Delta\\varphi$$\n- The interference term appears with opposite signs, so it **doubles**.\n- The DC terms $\\tfrac12(P_1+P_2)$ are identical, so they **cancel**, along with any common intensity noise on them.\n\nFrequency noise is a real phase difference, so it isn't cancelled. Visibility is a property of the light, not the detection.",
      "kind": "concept"
     },
     {
@@ -1763,6 +1852,7 @@
      "difficulty": 2,
      "tol": 0.03,
      "hint": "$\\delta\\varphi=2\\pi\\tau\\,\\delta\\nu$ with $\\tau=\\Delta\\text{OPL}/c$.",
+     "solution": "**Given:** $\\Delta\\text{OPL}=4.44\\ \\text{mm}$, $\\delta\\nu=1\\ \\text{MHz}$.\n\n**Formula:** $\\tau=\\Delta\\text{OPL}/c$, and $\\delta\\varphi=2\\pi\\tau\\,\\delta\\nu$.\n\n**Substitute:**\n$$\\tau=\\frac{4.44\\times10^{-3}}{2.998\\times10^{8}}=1.48\\times10^{-11}\\ \\text{s}$$\n$$\\delta\\varphi=2\\pi(1.48\\times10^{-11})(10^{6})=9.31\\times10^{-5}\\ \\text{rad}$$\n**Meaning:** small per MHz, but the free-running laser drifts hundreds of MHz.",
      "kind": "math"
     },
     {
@@ -1775,6 +1865,7 @@
      "difficulty": 3,
      "tol": 0.03,
      "hint": "$\\delta n/(n-1)=\\delta\\nu/\\nu$.",
+     "solution": "**Formula:** at fixed measured phase, $\\varphi=2\\pi\\nu(n-1)L/c$, so a fractional change in $\\nu$ looks like a fractional change in $(n-1)$:\n$$\\frac{\\delta n}{n-1}=\\frac{\\delta\\nu}{\\nu}\\;\\Rightarrow\\;\\delta n=(n-1)\\frac{\\delta\\nu}{\\nu}$$\n**Substitute:**\n$$\\delta n=0.444\\times\\frac{3\\times10^{8}}{1.934\\times10^{14}}=0.444\\times1.55\\times10^{-6}=6.89\\times10^{-7}$$\n**Meaning:** with $dn/dT\\approx10^{-5}$/K, that mimics about 0.07 K. That's why the laser is locked.",
      "kind": "math"
     },
     {
@@ -1787,6 +1878,7 @@
      "difficulty": 2,
      "tol": 0.03,
      "hint": "$L_c\\approx c/(\\pi\\Delta\\nu)$.",
+     "solution": "**Formula:** for a Lorentzian line\n$$L_c\\approx\\frac{c}{\\pi\\Delta\\nu}$$\n**Substitute:**\n$$L_c=\\frac{3\\times10^{8}}{\\pi\\times10^{5}}=955\\ \\text{m}$$\n**Meaning:** a 4 mm path imbalance is nothing compared with this, so coherence doesn't limit the visibility.",
      "kind": "math"
     },
     {
@@ -1797,6 +1889,7 @@
      "explain": "Frequency noise is real differential phase, so it isn't common mode.",
      "difficulty": 1,
      "hint": "Is frequency noise common to both arms, or a real phase difference?",
+     "solution": "**Answer: false.** Laser frequency noise $\\delta\\nu$ produces a real differential phase $2\\pi\\tau\\delta\\nu$ in an unequal-arm interferometer. It moves the fringe, so the two outputs change in opposite directions and the difference keeps it. Balancing removes only noise that is the same on both outputs, like intensity noise on the DC terms.",
      "kind": "concept"
     },
     {
@@ -1813,6 +1906,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Anything that spoils the overlap of the two fields counts.",
+     "solution": "**Reasoning.** Visibility is\n$$V=\\frac{2\\sqrt{P_1P_2}}{P_1+P_2}\\cdot\\gamma_\\text{pol}\\cdot\\gamma_\\text{mode}\\cdot\\gamma_\\text{coh}$$\nUnequal powers lower the first factor, polarization mismatch lowers $\\gamma_\\text{pol}$, and poor overlap lowers $\\gamma_\\text{mode}$. So all of them reduce it.",
      "kind": "concept"
     },
     {
@@ -1825,6 +1919,7 @@
      "difficulty": 2,
      "tol": 0.03,
      "hint": "$R=((n-1)/(n+1))^2$.",
+     "solution": "**Formula:** at normal incidence\n$$R=\\left(\\frac{n-1}{n+1}\\right)^2$$\n**Substitute:**\n$$R=\\left(\\frac{0.444}{2.444}\\right)^2=(0.1817)^2=0.0330$$\n**Meaning:** 3.3% per face. The uncoated sample is a weak etalon. That causes cyclic errors, but you can also use it to measure $L$.",
      "kind": "math"
     },
     {
@@ -1837,6 +1932,7 @@
      "difficulty": 2,
      "tol": 0.03,
      "hint": "$d\\varphi/dT=2\\pi\\,(d\\text{OPL}/dT)/\\lambda$.",
+     "solution": "**Formula:**\n$$\\frac{d\\varphi}{dT}=\\frac{2\\pi}{\\lambda}\\,\\frac{d\\,\\text{OPL}}{dT}$$\n**Substitute:**\n$$\\frac{d\\varphi}{dT}=\\frac{2\\pi\\times1.0\\times10^{-7}}{1.55\\times10^{-6}}=0.405\\ \\text{rad/K}$$\n**Meaning:** about one fringe per 15 K near room temperature. The 300→77 K run covers many fringes (fewer per kelvin as dn/dT shrinks), so phase must be tracked continuously.",
      "kind": "math"
     },
     {
@@ -1849,6 +1945,7 @@
      "difficulty": 3,
      "tol": 0.04,
      "hint": "Extra path $\\approx L(n-1)\\theta^2/2n$, with $\\theta$ in radians.",
+     "solution": "**Formula:** for a tilted plate,\n$$\\Delta\\text{OPL}(\\theta)=L\\left[\\sqrt{n^2-\\sin^2\\theta}-\\cos\\theta\\right]-(n-1)L\\approx\\frac{L(n-1)\\theta^2}{2n}$$\n**Substitute:**\n$$\\Delta\\text{OPL}=\\frac{0.01\\times0.444\\times(10^{-3})^2}{2\\times1.444}=\\frac{4.44\\times10^{-9}}{2.888}=1.54\\times10^{-9}\\ \\text{m}$$\n**Result:** 1.54 nm, about 6 mrad of phase. Because it's second order, a little tilt is cheap. That's why tilting to kill ghosts works.",
      "kind": "math"
     },
     {
@@ -1865,6 +1962,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "How do you measure the interferometer without the sample, under the same conditions?",
+     "solution": "**Reasoning.** The interferometer's own arms change with temperature too: mounts contract and the baseplate bends. Run the same thermal cycle with the sample moved out of the beam (motorized stage). That records the interferometer's drift alone, so subtracting it isolates the sample's contribution. More laser power, faster cooling and wider filters don't separate the two effects.",
      "kind": "concept"
     },
     {
@@ -1952,6 +2050,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "$\\mathcal R=\\eta\\,\\lambda[\\mu\\text{m}]/1.24$.",
+     "solution": "**Formula:**\n$$\\mathcal R=\\frac{\\eta q}{h\\nu}=\\eta\\,\\frac{\\lambda[\\mu\\text{m}]}{1.24}\\ \\text{A/W}$$\n**Substitute:**\n$$\\mathcal R=0.8\\times\\frac{1.55}{1.24}=0.8\\times1.25=1.0\\ \\text{A/W}$$",
      "kind": "math"
     },
     {
@@ -1964,6 +2063,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "$E[\\text{eV}]=1.24/\\lambda[\\mu\\text{m}]$.",
+     "solution": "**Formula:**\n$$E=\\frac{hc}{\\lambda},\\qquad E[\\text{eV}]=\\frac{1.2398}{\\lambda[\\mu\\text{m}]}=\\frac{1.2398}{1.55}=0.80\\ \\text{eV}$$\n**Meaning:** below silicon's 1.12 eV gap, above InGaAs's ~0.75 eV.",
      "kind": "math"
     },
     {
@@ -1976,6 +2076,7 @@
      "difficulty": 2,
      "tol": 0.03,
      "hint": "$i_n=\\sqrt{2qI}$.",
+     "solution": "**Formula:**\n$$i_n=\\sqrt{2qI}$$\n**Substitute:**\n$$i_n=\\sqrt{2(1.602\\times10^{-19})(10^{-3})}=\\sqrt{3.2\\times10^{-22}}=1.79\\times10^{-11}\\ \\text{A}/\\sqrt{\\text{Hz}}$$\n**Result:** $17.9\\ \\text{pA}/\\sqrt{\\text{Hz}}$.",
      "kind": "math"
     },
     {
@@ -1988,6 +2089,7 @@
      "difficulty": 2,
      "tol": 0.03,
      "hint": "$i_n=\\sqrt{4kT/R}$.",
+     "solution": "**Formula:**\n$$i_n=\\sqrt{\\frac{4kT}{R}}$$\n**Substitute:**\n$$i_n=\\sqrt{\\frac{4(1.381\\times10^{-23})(300)}{50}}=\\sqrt{3.31\\times10^{-22}}=1.82\\times10^{-11}\\ \\text{A}/\\sqrt{\\text{Hz}}$$\n**Result:** $18.2\\ \\text{pA}/\\sqrt{\\text{Hz}}$, almost the same as the shot noise at 1 mA.",
      "kind": "math"
     },
     {
@@ -2000,6 +2102,7 @@
      "difficulty": 3,
      "tol": 0.03,
      "hint": "Set $2qI=4kT/R$ and solve for $I$.",
+     "solution": "**Set equal:** $2qI=\\dfrac{4kT}{R}$, so\n$$I=\\frac{2kT}{qR}=\\frac{2(kT/q)}{R}$$\n**Substitute** $kT/q=25.85\\ \\text{mV}$ at 300 K:\n$$I=\\frac{2\\times0.02585}{50}=1.03\\times10^{-3}\\ \\text{A}$$\n**Result:** about 1 mA. Above that, a 50 Ω-terminated detector is shot-noise limited.",
      "kind": "math"
     },
     {
@@ -2012,6 +2115,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "$f_{3\\text{dB}}=1/(2\\pi RC)$.",
+     "solution": "**Formula:**\n$$f_{3\\text{dB}}=\\frac{1}{2\\pi RC}=\\frac{1}{2\\pi(50)(10^{-12})}=\\frac{1}{3.14\\times10^{-10}}=3.18\\times10^{9}\\ \\text{Hz}$$\n**Result:** 3.18 GHz. Bigger active areas mean more capacitance and less bandwidth.",
      "kind": "math"
     },
     {
@@ -2024,6 +2128,7 @@
      "difficulty": 2,
      "tol": 0.02,
      "hint": "Beat amplitude $=2\\mathcal R\\sqrt{P_1P_2}$.",
+     "solution": "**Formula:**\n$$i_b=2\\mathcal R\\sqrt{P_1P_2}$$\n**Substitute:**\n$$i_b=2(1)\\sqrt{10^{-3}\\times10^{-5}}=2\\sqrt{10^{-8}}=2\\times10^{-4}\\ \\text{A}=200\\ \\mu\\text{A}$$\n**Meaning:** the beat current is 20× the 10 µA DC from the weak beam alone. That's heterodyne gain.",
      "kind": "math"
     },
     {
@@ -2040,6 +2145,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Compare each material's bandgap with a 0.8 eV photon.",
+     "solution": "**Reasoning.** A photon at 1550 nm carries 0.80 eV. Silicon's bandgap is 1.12 eV, so the photon can't create an electron–hole pair and silicon is transparent (cutoff about 1.1 µm). InGaAs (about 0.75 eV, cutoff about 1.7 µm) absorbs it efficiently. Speed, capacitance and fiber coupling aren't the reason.",
      "kind": "concept"
     },
     {
@@ -2056,6 +2162,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Which noise grows with LO power, and which doesn't?",
+     "solution": "**Reasoning.** LO shot noise grows as $\\sqrt{P_\\text{LO}}$, and the beat signal grows as $\\sqrt{P_\\text{LO}}$ too. Thermal and TIA noise don't grow at all. Once the LO's shot noise exceeds the electronic noise, the SNR stops improving with LO power and equals\n$$\\text{SNR}=\\frac{\\eta P_s}{h\\nu B},$$\nthe quantum limit. The signal doesn't need to be stronger than the LO, cooling is unnecessary, and the beat frequency doesn't matter.",
      "kind": "concept"
     },
     {
@@ -2066,6 +2173,7 @@
      "explain": "$i_n=\\sqrt{2qIB}$.",
      "difficulty": 1,
      "hint": "Look at the shot-noise formula.",
+     "solution": "**Answer: true.** $i_n=\\sqrt{2qIB}\\propto\\sqrt I$. Since the signal is $\\propto I$, a DC measurement's SNR in amplitude grows as $\\sqrt I$.",
      "kind": "concept"
     },
     {
@@ -2078,6 +2186,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "NEP $=i_n/\\mathcal R$.",
+     "solution": "**Formula:** NEP is the optical power that produces a photocurrent equal to the noise:\n$$\\text{NEP}=\\frac{i_n}{\\mathcal R}=\\frac{10\\ \\text{pA}/\\sqrt{\\text{Hz}}}{1\\ \\text{A/W}}=10\\ \\text{pW}/\\sqrt{\\text{Hz}}$$",
      "kind": "math"
     },
     {
@@ -2094,6 +2203,7 @@
      "explain": "",
      "difficulty": 2,
      "hint": "Are the two diodes' photon arrivals correlated?",
+     "solution": "**Reasoning.** Shot noise comes from random photon arrivals at each diode separately, so the two are **uncorrelated**. Subtracting uncorrelated noise adds the powers:\n$$i_{n,\\text{tot}}^2=2q(I_1+I_2)B$$\nClassical intensity noise (RIN) is identical on both outputs, so subtraction cancels it, up to the CMRR.",
      "kind": "concept"
     },
     {
@@ -2161,6 +2271,7 @@
      "difficulty": 2,
      "atol": 0.0005,
      "hint": "$n_g=n-\\lambda\\,dn/d\\lambda$. Mind the sign of $dn/d\\lambda$.",
+     "solution": "**Formula:**\n$$n_g=n-\\lambda\\frac{dn}{d\\lambda}$$\n**Substitute** ($dn/d\\lambda$ is negative: normal dispersion):\n$$n_g=1.444-(1.55)(-0.0119)=1.444+0.0184=1.4624$$\n**Meaning:** in a frequency scan, light in fused silica behaves as if $n\\approx1.462$, not 1.444.",
      "kind": "math"
     },
     {
@@ -2177,6 +2288,7 @@
      "explain": "$\\varphi=2\\pi\\nu(n-1)L/c\\Rightarrow d\\varphi/d\\nu=2\\pi(n+\\nu\\,dn/d\\nu-1)L/c$.",
      "difficulty": 3,
      "hint": "Differentiate $\\varphi=2\\pi\\nu(n-1)L/c$ with respect to $\\nu$, remembering $n$ depends on $\\nu$.",
+     "solution": "**Derivation:**\n$$\\varphi=\\frac{2\\pi\\nu}{c}(n-1)L\\;\\Rightarrow\\;\\frac{d\\varphi}{d\\nu}=\\frac{2\\pi L}{c}\\left[(n-1)+\\nu\\frac{dn}{d\\nu}\\right]=\\frac{2\\pi L}{c}(n_g-1)$$\nsince $n_g=n+\\nu\\,dn/d\\nu$. So a frequency scan measures the **group** index. Mixing up phase and group index here would cause an error of about 0.018 for fused silica, which is enormous.",
      "kind": "concept"
     },
     {
@@ -2189,6 +2301,7 @@
      "difficulty": 3,
      "tol": 0.01,
      "hint": "$dn/dT=\\frac{\\lambda}{2\\pi L}\\frac{d\\varphi}{dT}-(n-1)\\alpha$.",
+     "solution": "**Formula:**\n$$\\frac{dn}{dT}=\\frac{\\lambda}{2\\pi L}\\frac{d\\varphi}{dT}-(n-1)\\alpha$$\n**First term:**\n$$\\frac{1.55\\times10^{-6}}{2\\pi(0.01)}\\times0.40=2.467\\times10^{-5}\\times0.40=9.87\\times10^{-6}\\ \\text{K}^{-1}$$\n**Expansion correction:**\n$$(n-1)\\alpha=0.444\\times0.5\\times10^{-6}=0.22\\times10^{-6}\\ \\text{K}^{-1}$$\n**Result:**\n$$\\frac{dn}{dT}=9.87\\times10^{-6}-0.22\\times10^{-6}=9.65\\times10^{-6}\\ \\text{K}^{-1}$$",
      "kind": "math"
     },
     {
@@ -2205,6 +2318,7 @@
      "explain": "See Lorentz–Lorenz / Prod'homme.",
      "difficulty": 1,
      "hint": "Think about Lorentz–Lorenz: density times polarizability.",
+     "solution": "**Reasoning.** From Lorentz–Lorenz, $\\frac{n^2-1}{n^2+2}\\propto N\\alpha_p$. Heating:\n- **expands** the material, so the number density $N$ falls and $n$ falls;\n- red-shifts the UV absorption edge and increases lattice anharmonicity, so the polarizability $\\alpha_p$ rises and $n$ rises.\n\nThe sign of dn/dT depends on which wins. In fused silica expansion is tiny, so $\\alpha_p$ wins and dn/dT is positive. Fresnel loss, group velocity and electro-optic effects are unrelated.",
      "kind": "concept"
     },
     {
@@ -2217,6 +2331,7 @@
      "difficulty": 2,
      "tol": 0.01,
      "hint": "$\\text{FSR}=c/(2n_gL)$.",
+     "solution": "**Formula:**\n$$\\text{FSR}=\\frac{c}{2n_gL}$$\n**Substitute:**\n$$\\text{FSR}=\\frac{2.998\\times10^{8}}{2(1.4626)(0.01)}=\\frac{2.998\\times10^{8}}{0.029252}=1.025\\times10^{10}\\ \\text{Hz}$$\n**Result:** 10.25 GHz. A comb-referenced scan of a few FSRs measures $n_gL$ to high precision.",
      "kind": "math"
     },
     {
@@ -2229,6 +2344,7 @@
      "difficulty": 2,
      "atol": 5e-05,
      "hint": "Subtract the two products.",
+     "solution": "**Reasoning:**\n$$n_gL-(n_g-1)L=L$$\n**Substitute:**\n$$L=14.6262-4.6258=10.0004\\ \\text{mm}$$\n**Meaning:** both quantities come from the same laser at the same spot on the sample, so L is traceable through the comb. Then $n_g=14.6262/10.0004=1.4626$.",
      "kind": "math"
     },
     {
@@ -2239,6 +2355,7 @@
      "explain": "$\\sim0.2\\times10^{-6}$ vs $\\sim10^{-5}$ K⁻¹.",
      "difficulty": 1,
      "hint": "Compare $0.444\\times0.5\\times10^{-6}$ with $\\sim10^{-5}$.",
+     "solution": "**Answer: true.**\n$$(n-1)\\alpha=0.444\\times0.5\\times10^{-6}\\approx0.22\\times10^{-6}\\ \\text{K}^{-1}$$\ncompared with $dn/dT\\approx10^{-5}\\ \\text{K}^{-1}$, so about a 2% correction at 300 K. It grows in relative importance at low temperature as dn/dT shrinks.",
      "kind": "concept"
     },
     {
@@ -2255,6 +2372,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Phase is periodic.",
+     "solution": "**Reasoning.** The interferometer measures $\\varphi$ modulo $2\\pi$:\n$$(n-1)L=(N+\\epsilon)\\lambda.$$\nTracking gives changes in $\\varphi$, which is enough for dn/dT, but the absolute value needs the integer $N$. Finding it needs an independent estimate of $(n-1)L$ good to better than $\\lambda/2$ (from L, Sellmeier, excess fractions, or a frequency scan).",
      "kind": "concept"
     },
     {
@@ -2267,6 +2385,7 @@
      "difficulty": 2,
      "tol": 0.03,
      "hint": "$\\delta n=(n-1)\\,\\delta L/L$.",
+     "solution": "**Formula:** from $(n-1)L=\\text{measured}$, a length error shows up as\n$$\\delta n=(n-1)\\frac{\\delta L}{L}$$\n**Substitute:**\n$$\\delta n=0.444\\times\\frac{1\\times10^{-6}}{1\\times10^{-2}}=4.44\\times10^{-5}$$\n**Meaning:** fine for dn/dT (where L only scales the result), but significant for absolute n. That's why L is measured interferometrically.",
      "kind": "math"
     },
     {
@@ -2283,6 +2402,7 @@
      "explain": "Kramers–Kronig is the causality one.",
      "difficulty": 1,
      "hint": "It relates $n$ to $N\\alpha_p$.",
+     "solution": "**Reasoning.** Lorentz–Lorenz (Clausius–Mossotti):\n$$\\frac{n^2-1}{n^2+2}=\\frac{N\\alpha_p}{3\\varepsilon_0}$$\nconnects the macroscopic index to the microscopic number density times the molecular polarizability. Causality linking index and absorption is Kramers–Kronig.",
      "kind": "concept"
     },
     {
@@ -2299,6 +2419,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Why are IR instruments cooled, and what do lens designers need?",
+     "solution": "**Reasoning.** IR detectors and optics are cooled (77 K or colder) to suppress the thermal background. Lenses must focus correctly at that temperature, so designers need $n$ and $dn/dT$ at the operating temperature. Using room-temperature values gives focus shifts and aberrations at the $10^{-4}$ level.",
      "kind": "concept"
     },
     {
@@ -2315,6 +2436,7 @@
      "explain": "Interferometry wins on relative precision; prisms on directness of absolute n.",
      "difficulty": 1,
      "hint": "Which method has a fringe-order problem?",
+     "solution": "**Reasoning.** Minimum-deviation refractometry measures an angle:\n$$n=\\frac{\\sin\\frac{A+\\delta_\\text{min}}{2}}{\\sin\\frac{A}{2}}$$\nwhich gives absolute $n$ directly, with no integer fringe order to find. Interferometry wins on *relative* precision (dn/dT), but needs extra steps for absolute $n$. The prism method needs a prism and windows, which is the opposite of the other options listed.",
      "kind": "concept"
     },
     {
@@ -2430,6 +2552,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "Rectangular distribution: $u=a/\\sqrt3$.",
+     "solution": "**Formula:** for a rectangular distribution of half-width $a$,\n$$u=\\frac{a}{\\sqrt3}=\\frac{0.5\\ \\text{K}}{1.732}=0.289\\ \\text{K}$$\n**Meaning:** every value inside ±0.5 K is equally likely. The standard deviation of that distribution is $a/\\sqrt3$.",
      "kind": "math"
     },
     {
@@ -2442,6 +2565,7 @@
      "difficulty": 1,
      "tol": 0.01,
      "hint": "Add in quadrature.",
+     "solution": "**Formula:** uncorrelated relative uncertainties of a product or quotient add in quadrature:\n$$u_\\text{rel}=\\sqrt{1^2+2^2+2^2}\\ \\%=\\sqrt9\\ \\%=3\\%$$",
      "kind": "math"
     },
     {
@@ -2454,6 +2578,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "$s/\\sqrt N$.",
+     "solution": "**Formula:** standard uncertainty of the mean\n$$u=\\frac{s}{\\sqrt N}=\\frac{6\\times10^{-7}}{\\sqrt9}=\\frac{6\\times10^{-7}}{3}=2\\times10^{-7}$$",
      "kind": "math"
     },
     {
@@ -2470,6 +2595,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "A chain back to SI units.",
+     "solution": "**Reasoning.** Traceability is a documented, unbroken chain of calibrations back to SI units, each link with a stated uncertainty. For you: laser → comb → GPS-disciplined oscillator → UTC → the SI second, with length following through $c$. Expensive instruments, repetition or timestamps don't create traceability.",
      "kind": "concept"
     },
     {
@@ -2482,6 +2608,7 @@
      "difficulty": 2,
      "tol": 0.05,
      "hint": "Two endpoints in quadrature give $\\sqrt2\\,u$; divide by $\\Delta T$.",
+     "solution": "**Given:** $\\Delta T=10\\ \\text{K}$, each endpoint $u=0.07\\ \\text{K}$, uncorrelated.\n\n**Uncertainty of the span:**\n$$u(\\Delta T)=\\sqrt{0.07^2+0.07^2}=0.07\\sqrt2=0.099\\ \\text{K}$$\n**Relative effect on dn/dT** ($\\propto1/\\Delta T$):\n$$\\frac{u(\\Delta T)}{\\Delta T}=\\frac{0.099}{10}\\approx1\\%$$\n**Note:** if the errors were fully correlated (the same offset at both ends), they would cancel in $\\Delta T$.",
      "kind": "math"
     },
     {
@@ -2498,6 +2625,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "The sensor and the sample aren't the same object.",
+     "solution": "**Reasoning.** If the sample lags the sensor, then while cooling the sample is warmer than the sensor reads, and while warming it's colder. The curves split in opposite directions, which is hysteresis. Test by slowing the ramp, dwelling at setpoints until $\\varphi$ stops changing, and comparing directions; the gap should shrink as the ramp rate falls. A comb unlock or shot noise wouldn't produce systematic, direction-dependent offsets.",
      "kind": "concept"
     },
     {
@@ -2508,6 +2636,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Follow the chain from your laser back to the definition of the second.",
+     "solution": "**Answer: true.** The laser is locked to tooth $n$ at a known offset. The tooth is $nf_\\text{rep}+f_\\text{ceo}$, both locked to the GPS-disciplined reference, and GPS time is steered to UTC, which realizes the SI second. Every link has a known ratio and uncertainty, so the frequency is traceable.",
      "kind": "concept"
     },
     {
@@ -2524,6 +2653,7 @@
      "explain": "",
      "difficulty": 2,
      "hint": "Take $\\partial/\\partial\\alpha$ of the formula.",
+     "solution": "**Formula:** the sensitivity coefficient is the partial derivative:\n$$\\frac{\\partial}{\\partial\\alpha}\\left[\\frac{\\lambda}{2\\pi L}\\varphi'-(n-1)\\alpha\\right]=-(n-1)$$\nSo $u_{dn/dT}$ from $\\alpha$ is $(n-1)\\,u(\\alpha)=0.444\\,u(\\alpha)$.",
      "kind": "concept"
     },
     {
@@ -2536,6 +2666,7 @@
      "difficulty": 1,
      "atol": 0.1,
      "hint": "A little above 77 K.",
+     "solution": "**Fact:** liquid nitrogen boils at **77.35 K** at 1 atm (101.325 kPa). Its boiling point shifts by about 0.1 K per 10 mbar change in pressure, so record the barometric pressure when using it as a check.",
      "kind": "math"
     },
     {
@@ -2601,6 +2732,7 @@
      "difficulty": 1,
      "atol": 0.01,
      "hint": "$\\lambda=c/\\nu$.",
+     "solution": "**Formula:**\n$$\\lambda=\\frac{c}{\\nu}=\\frac{299{,}792{,}458}{1.934\\times10^{14}}=1.55012\\times10^{-6}\\ \\text{m}$$\n**Result:** 1550.12 nm. ITU channels are labeled by frequency (193.1 THz + multiples of 100 GHz), and the wavelengths follow from that.",
      "kind": "math"
     },
     {
@@ -2613,6 +2745,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "$10^{-\\text{RL}/10}$.",
+     "solution": "**Formula:**\n$$\\frac{P_r}{P_i}=10^{-\\text{RL}/10}=10^{-60/10}=10^{-6}$$\n**Meaning:** one part per million reflected, typical of a clean FC/APC connector.",
      "kind": "math"
     },
     {
@@ -2629,6 +2762,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "An 8° angled end face sends reflections where?",
+     "solution": "**Reasoning.** An 8° polish tilts the glass–air interface, so the Fresnel reflection (about 4%) leaves at an angle outside the fiber's acceptance cone and escapes the core. Return loss improves from about −40 dB (PC) to about −60 dB or better. That means fewer parasitic etalons (cyclic errors, fringes on beat notes) and less feedback that destabilizes lasers. It isn't lower insertion loss, and it isn't polarization maintaining.",
      "kind": "concept"
     },
     {
@@ -2641,6 +2775,7 @@
      "difficulty": 2,
      "tol": 0.05,
      "hint": "Coefficient × length × temperature change.",
+     "solution": "**Formula:**\n$$\\Delta\\varphi=\\left(\\frac{1}{L}\\frac{d\\varphi}{dT}\\right)L\\,\\Delta T=44\\ \\tfrac{\\text{rad}}{\\text{m·K}}\\times1\\ \\text{m}\\times0.1\\ \\text{K}=4.4\\ \\text{rad}$$\n**Meaning:** 0.1 K on one meter of fiber moves the phase by 0.7 of a fringe. Fiber inside interferometer arms would swamp a dn/dT measurement.",
      "kind": "math"
     },
     {
@@ -2657,6 +2792,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Ordinary fiber isn't polarization-maintaining.",
+     "solution": "**Reasoning.** Ordinary single-mode fiber has weak birefringence that changes with temperature and stress, so the output polarization wanders. When the two arms' polarizations drift apart, $\\hat e_1\\cdot\\hat e_2$ drops and the fringes fade. When they drift back, the fringes recover. This is polarization fading. $f_\\text{ceo}$, shot noise and the AOM frequency don't cause it.",
      "kind": "concept"
     },
     {
@@ -2669,6 +2805,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "Add the dB losses, then convert to a ratio.",
+     "solution": "**Add losses in dB:** $3.2+0.8=4.0\\ \\text{dB}$.\n$$P_\\text{out}=10\\ \\text{mW}\\times10^{-4.0/10}=10\\times0.398=3.98\\ \\text{mW}$$",
      "kind": "math"
     },
     {
@@ -2679,6 +2816,7 @@
      "explain": "Cutoff about 1260 nm.",
      "difficulty": 1,
      "hint": "Compare 1550 nm with the cutoff wavelength.",
+     "solution": "**Answer: true.** SMF-28's cutoff wavelength is about 1260 nm. Above cutoff only the fundamental LP01 mode propagates, so at 1550 nm it's single-mode, with a mode-field diameter of about 10.4 µm.",
      "kind": "concept"
     },
     {
@@ -2695,6 +2833,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Which light is shared by both arms?",
+     "solution": "**Reasoning.** The measured phase is the **difference** between the two arms. Fiber before the split carries light that later becomes both arms, so its phase changes are common and cancel. Fiber after recombination carries an intensity, not a phase difference. Only paths between the split and recombination that differ between arms matter. With free-space arms inside the cryostat, no fiber is in that critical region.",
      "kind": "concept"
     },
     {
@@ -2743,6 +2882,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Which material has a tiny thermal expansion coefficient?",
+     "solution": "**Reasoning.** Approximate integrated contraction from 300 to 77 K:\n\n| Material | $\\Delta L/L$ |\n|---|---|\n| Aluminum | ≈0.39% |\n| Copper | ≈0.30% |\n| Stainless | ≈0.28% |\n| Fused silica | ≈0.00% (tiny, changes sign) |\n\nFused silica barely changes, which is why it's a good first sample and a common reference material.",
      "kind": "concept"
     },
     {
@@ -2755,6 +2895,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "Radiated power goes as $T^4$.",
+     "solution": "**Formula:** Stefan–Boltzmann, $P/A=\\varepsilon\\sigma T^4$:\n$$\\frac{P_{300}}{P_{77}}=\\left(\\frac{300}{77}\\right)^4=(3.896)^4\\approx230$$\n**Meaning:** room-temperature surfaces that see the cold stage dump a lot of radiated heat on it. That's why radiation shields are used.",
      "kind": "math"
     },
     {
@@ -2771,6 +2912,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Air causes two problems: heat transfer and ice.",
+     "solution": "**Reasoning.** Vacuum:\n1. removes **convection and gas conduction**, so the sample's temperature is set by controlled conduction and the optical paths aren't disturbed by gas index fluctuations;\n2. prevents **frost** and condensation on cold optics.\n\nIt doesn't affect the laser's modes, the sample's index, or shot noise.",
      "kind": "concept"
     },
     {
@@ -2783,6 +2925,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "$\\tau=C/G$.",
+     "solution": "**Formula:**\n$$\\tau=\\frac{C}{G}=\\frac{50\\ \\text{J/K}}{0.1\\ \\text{W/K}}=500\\ \\text{s}$$\n**Meaning:** about 8 minutes to settle by $1/e$, and about 40 minutes (5τ) to settle well. Ramps must be slow compared with this, or you need dwells.",
      "kind": "math"
     },
     {
@@ -2799,6 +2942,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Look for sensors that are calibratable and read with 4 wires.",
+     "solution": "**Reasoning.** Near 77 K, platinum RTDs (calibratable to ITS-90), silicon diodes and Cernox sensors give mK-level precision with 4-wire readout. That removes lead resistance and avoids self-heating with low excitation. A thermocouple on the wall measures the wrong place with poor accuracy. An IR thermometer needs a window. Pressure isn't temperature.",
      "kind": "concept"
     },
     {
@@ -2809,6 +2953,7 @@
      "explain": "They stiffen or freeze. Use dry or cryo-rated lubrication.",
      "difficulty": 1,
      "hint": "What happens to grease at 77 K?",
+     "solution": "**Answer: false.** Ordinary greases and oils stiffen or freeze at 77 K. That increases friction, stalls motors and causes lost steps. Cryogenic stages use dry lubricants (MoS₂, PTFE, DLC coatings) or cryo-rated greases, plus position feedback to catch missed steps.",
      "kind": "concept"
     },
     {
@@ -2825,6 +2970,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "What would a window add to the optical path?",
+     "solution": "**Reasoning.** A window in the beam paths would have its own dn/dT and thermal expansion, stress birefringence that changes as it cools, and reflections that form etalons. All of that would add temperature-dependent phase you can't separate from the sample's. With everything inside and no windows, the sample is the only differential element. The cost is that alignment can't be touched during a run.",
      "kind": "concept"
     },
     {
@@ -2885,6 +3031,7 @@
      "difficulty": 1,
      "tol": 0.01,
      "hint": "$6.02N+1.76$ dB.",
+     "solution": "**Formula:** ideal quantization SNR for a full-scale sine:\n$$\\text{SNR}=6.02N+1.76\\ \\text{dB}=6.02(8)+1.76=49.9\\ \\text{dB}$$\nReal 8-bit scopes have a lower ENOB, typically around 7 bits.",
      "kind": "math"
     },
     {
@@ -2897,6 +3044,7 @@
      "difficulty": 2,
      "atol": 0.1,
      "hint": "Fold: $|f-kf_s|$ for the $k$ that lands in $[0,f_s/2]$.",
+     "solution": "**Formula:** a tone at $f$ appears at $|f-kf_s|$ folded into $[0,f_s/2]$.\n- $k=1$: $|80-50|=30\\ \\text{MHz}$, above the 25 MHz Nyquist limit.\n- $k=2$: $|80-100|=20\\ \\text{MHz}$, inside $[0,25]$.\n\n**Result:** 20 MHz. This is bandpass sampling. It works if the signal band doesn't straddle a multiple of $f_s/2$.",
      "kind": "math"
     },
     {
@@ -2909,6 +3057,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "$f_s/N$.",
+     "solution": "**Formula:**\n$$\\Delta f=\\frac{f_s}{N}=\\frac{2.5\\times10^{8}}{10^{6}}=250\\ \\text{Hz}$$\nResolution depends on record length ($N/f_s=4$ ms), not on the sample rate alone.",
      "kind": "math"
     },
     {
@@ -2921,6 +3070,7 @@
      "difficulty": 2,
      "tol": 0.01,
      "hint": "$10\\log_{10}(f_s/2B)$.",
+     "solution": "**Formula:** filtering to bandwidth $B$ removes noise outside it:\n$$G=10\\log_{10}\\frac{f_s}{2B}=10\\log_{10}\\frac{10^{8}}{2\\times10^{3}}=10\\log_{10}(5\\times10^{4})=47.0\\ \\text{dB}$$\n**Meaning:** an 8-bit digitizer (about 50 dB SNR) can reach roughly 97 dB SNR in a 1 kHz band.",
      "kind": "math"
     },
     {
@@ -2937,6 +3087,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "A record that doesn't contain whole cycles has sharp edges.",
+     "solution": "**Reasoning.** An FFT assumes the record repeats. If it doesn't contain a whole number of cycles, the wrap-around makes a discontinuity that spreads energy across many bins (leakage). A Hann window tapers the ends to zero, which strongly suppresses the far sidelobes. The cost is a wider main lobe (ENBW 1.5 bins). It doesn't add resolution, remove DC, or prevent aliasing.",
      "kind": "concept"
     },
     {
@@ -2953,6 +3104,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "The scope's clock defines its time axis.",
+     "solution": "**Reasoning.** Every frequency an FFT reports is in units of the digitizer's sample clock. If that clock is off by a fraction $\\delta$, all measured frequencies are scaled by $(1-\\delta)$, a fractional error $\\delta$. The clock's own jitter and phase noise also add to the measured phase noise. Fix it by referencing to the house 10 MHz.",
      "kind": "concept"
     },
     {
@@ -2965,6 +3117,7 @@
      "difficulty": 1,
      "tol": 0.02,
      "hint": "10 ppm of 25 MHz.",
+     "solution": "**Formula:**\n$$\\delta f=\\delta\\cdot f=10\\times10^{-6}\\times25\\times10^{6}=250\\ \\text{Hz}$$\n**Meaning:** 250 Hz is far larger than the beat's real frequency error when locked, so an unreferenced scope would dominate the measurement.",
      "kind": "math"
     },
     {
@@ -2975,6 +3128,7 @@
      "explain": "It reduces variance. Resolution is set by segment length, which gets shorter.",
      "difficulty": 1,
      "hint": "Shorter segments give wider bins.",
+     "solution": "**Answer: false.** Welch splits the record into shorter segments and averages their periodograms. That reduces the **variance** of the PSD estimate, but each segment is shorter, so the bins are **wider** ($f_s/N_\\text{seg}$). Welch trades resolution for smoothness.",
      "kind": "concept"
     },
     {
@@ -2987,6 +3141,7 @@
      "difficulty": 2,
      "tol": 0.01,
      "hint": "$(\\text{SINAD}-1.76)/6.02$.",
+     "solution": "**Formula:**\n$$\\text{ENOB}=\\frac{\\text{SINAD}-1.76}{6.02}=\\frac{44-1.76}{6.02}=\\frac{42.24}{6.02}=7.02\\ \\text{bits}$$",
      "kind": "math"
     },
     {
@@ -3036,6 +3191,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "What does a free-running laser's frequency do over an hour?",
+     "solution": "**Reasoning.** A free-running HP 8168 drifts 200 to 300 MHz over the hour that a measurement takes. That mimics $\\delta n\\sim7\\times10^{-7}$. Its absolute frequency is also only known to the laser's spec. Locking to the GPS-referenced comb fixes $\\nu$ and makes it traceable. Comb-referenced steps also make the frequency scans for absolute $n$ and $L$ calibrated. Laser power, sample absorption and balanced detection don't depend on the comb.",
      "kind": "concept"
     },
     {
@@ -3052,6 +3208,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "In and out of the beam.",
+     "solution": "**Reasoning.** Moving the sample in and out:\n1. gives **reference runs** that record the interferometer's own thermal drift without the sample, which you subtract;\n2. measures the sample's total contribution $(n-1)L$ (for absolute index work) by comparing in and out.\n\nIt doesn't speed up cooling, lock the laser, or identify comb teeth.",
      "kind": "concept"
     },
     {
@@ -3068,6 +3225,7 @@
      "explain": "",
      "difficulty": 1,
      "hint": "Where are the HCN lines relative to the Ch.34 passband?",
+     "solution": "**Reasoning.** The comb beat uses light through the ITU Ch.34 filter (193.4 THz ± 50 GHz). The HCN P10/P11 lines lie about 47 to 50 GHz away, at or beyond the filter edges, so a lock through that path is impractical. The cells are kept as an independent check of the wavemeter's calibration. They aren't too narrow, they work at room temperature, and they don't saturate detectors.",
      "kind": "concept"
     },
     {
@@ -3080,6 +3238,7 @@
      "difficulty": 2,
      "tol": 0.03,
      "hint": "$\\delta n=\\lambda\\,\\delta\\varphi/(2\\pi L)$.",
+     "solution": "**Formula:**\n$$\\delta n=\\frac{\\lambda\\,\\delta\\varphi}{2\\pi L}$$\n**Substitute:**\n$$\\delta n=\\frac{1.55\\times10^{-6}\\times10^{-3}}{2\\pi\\times0.01}=\\frac{1.55\\times10^{-9}}{0.0628}=2.47\\times10^{-8}$$\n**Meaning:** milliradian phase resolution corresponds to index resolution of a few parts in $10^8$, and dn/dT to about $10^{-8}$/K over a 1 K step.",
      "kind": "math"
     },
     {
