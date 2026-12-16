@@ -98,11 +98,13 @@ function inline(s){
   // s already html-escaped, math replaced with tokens
   return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>');
 }
+function imgSrc(id){for(const k in S.modules){const im=S.modules[k].images;if(im&&im[id])return im[id]}return null}
 function md(src,opts){
   opts=opts||{};const M=[];const W=[];
   src=String(src||'').replace(/\$\$([\s\S]+?)\$\$/g,(_,m)=>{M.push(tex(m.trim(),true));return '\u0001'+(M.length-1)+'\u0001'})
     .replace(/\$([^\$\n]+?)\$/g,(_,m)=>{M.push(tex(m,false));return '\u0001'+(M.length-1)+'\u0001'})
-    .replace(/\[\[widget:([a-z0-9_-]+)\]\]/gi,(_,w)=>{W.push(w);return '\u0002'+(W.length-1)+'\u0002'});
+    .replace(/\[\[widget:([a-z0-9_-]+)\]\]/gi,(_,w)=>{W.push(w);return '\u0002'+(W.length-1)+'\u0002'})
+    .replace(/!\[([^\]]*)\]\(img:([\w-]+)\)/g,(_,alt,id)=>{const src=imgSrc(id);M.push(src?`<img class="fig" alt="${esc(alt)}" src="${src}">`:`<span class="dim">[missing figure ${esc(id)}]</span>`);return '\u0001'+(M.length-1)+'\u0001'});
   const lines=esc(src).split('\n');let out='',i=0;
   const para=[];const flush=()=>{if(para.length){out+='<p>'+inline(para.join(' '))+'</p>';para.length=0}};
   while(i<lines.length){
@@ -347,7 +349,7 @@ SCREENS.quiz=()=>{
     <div class="keys"><button class="btn sm" data-ins="e">×10ⁿ (e)</button><button class="btn sm" data-ins="-">−</button><button class="btn sm" id="abc">ABC</button><button class="btn sm" id="calc">🧮 Calc</button></div>
     <div class="dim" style="margin:6px 2px">Type 1.94e6 for 1.94×10⁶ · tolerance ±${fmtTol(q)}</div><button class="btn pri" id="sub">Check</button>`;
   else if(q.type==='card')body=`<div class="dim center">Think of your answer, then flip the card.</div><div style="height:10px"></div><button class="btn pri" id="flip">🔄 Show answer</button>`;
-  else if(q.type==='oral')body=`<div class="timer" id="clk">0:00</div><div class="dim center">Answer out loud, then reveal.</div><div style="height:10px"></div><button class="btn pri" id="rev">Reveal model answer</button>`;
+  else if(q.type==='oral')body=`<div class="timer" id="clk">0:00</div><div class="dim center">${q.problem?'Work it on paper, then reveal the full solution.':'Answer out loud, then reveal.'}</div><div style="height:10px"></div><button class="btn pri" id="rev">${q.problem?'Reveal worked solution':'Reveal model answer'}</button>`;
   const hint=q.hint?`<div id="hintArea">${it.hinted?`<div class="hint">${md('💡 '+q.hint)}</div>`:`<button class="btn sm ghost" id="hintBtn" style="margin-top:4px">💡 Show hint <span class="dim">(half XP, no box advance)</span></button>`}</div>`:'';
   return `${head}<div class="qcard" id="qc">${meta}<div class="prompt">${md(q.prompt)}</div>${hint}</div><div id="ansArea">${body}</div><div id="fbArea"></div>`;
 };
@@ -390,10 +392,10 @@ BIND.quiz=()=>{
     };
   }else if(q.type==='oral'){
     const t0=Date.now();const clk=$('#clk');timers.push(setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);clk.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-      if(s===120){clk.style.color='var(--warn)';sfx('tick')}},500));
+      if(s===(q.problem?1200:120)){clk.style.color='var(--warn)';sfx('tick')}},500));
     $('#rev').onclick=()=>{stopTimers();const kps=q.keypoints||[];
-      $('#ansArea').innerHTML=`<div class="fb neu"><h3 style="color:var(--ac)">Model answer</h3><div class="lesson">${md(q.model||'')}</div>
-      ${kps.length?`<h3 style="color:var(--ac);margin-top:12px">Key points (tick what you said)</h3>`+kps.map((k,i)=>`<label class="kp"><input type="checkbox" data-k="${i}"><span>${mdi(k)}</span></label>`).join(''):''}
+      $('#ansArea').innerHTML=`<div class="fb neu"><h3 style="color:var(--ac)">${q.problem?'Worked solution':'Model answer'}</h3><div class="lesson">${md(q.model||'')}</div>
+      ${kps.length?`<h3 style="color:var(--ac);margin-top:12px">${q.problem?'Final answers (tick what you got)':'Key points (tick what you said)'}</h3>`+kps.map((k,i)=>`<label class="kp"><input type="checkbox" data-k="${i}"><span>${mdi(k)}</span></label>`).join(''):''}
       ${q.followups&&q.followups.length?`<div class="follow"><b>Likely follow-up${q.followups.length>1?'s':''}:</b><ul>${q.followups.map(f=>`<li>${mdi(f)}</li>`).join('')}</ul></div>`:''}</div>
       <div class="dim center" id="sug"></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" style="background:#ff5c7a33" data-g="0">😬 Missed</button><button class="btn sm" style="background:#ffb54733" data-g="1">🤔 Partial</button><button class="btn sm" style="background:#36d39933" data-g="2">😎 Nailed</button></div>`;
       const upd=()=>{if(!kps.length)return;const n=document.querySelectorAll('.kp input:checked').length;const r=n/kps.length;$('#sug').textContent=`${n}/${kps.length} points → suggested: ${r>=.8?'Nailed':r>=.4?'Partial':'Missed'}`};
@@ -556,6 +558,7 @@ const SPEC=`A module is one JSON file. Import it from **Home → Import module**
 - \`tf\`: \`answer\` true or false
 - \`numeric\`: \`answer\` number, \`unit\`, plus \`tol\` (relative, default 0.02) or \`atol\` (absolute)
 - Optional \`solution\`: a detailed worked solution (Markdown + LaTeX), shown after the answer in place of \`explain\`.
+- Figures: put data-URI images in the module's top-level \`images\` object and reference them in Markdown as \`![caption](img:ID)\`.
 - \`card\`: flashcard with \`answer\` (Markdown + LaTeX) and optional \`fix\` note; self-graded Didn't know / Shaky / Knew it, counts as a concept question.
 - \`oral\`: \`model\` answer, \`keypoints[]\`, \`followups[]\`. These are self-graded in each unit's Oral drill and don't count toward mastery.
 
