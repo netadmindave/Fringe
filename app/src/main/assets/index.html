@@ -302,18 +302,24 @@ function saveFile(name,text){
 
 const P=(mid,qid)=>S.prog[mid+'/'+qid];
 function qState(mid,q){return P(mid,q.id)||{b:0,d:0,n:0,c:0}}
+const KNOWN_AT=3;
+// streak of consecutive clean correct answers; migrate old progress once (box ≈ consecutive rights; a past miss costs one)
+function streakOf(st){if(!st)return 0;if(st.s==null)st.s=st.l===0?0:Math.max(0,st.b-(st.n>st.c?1:0));return st.s}
+const isKnown=(mid,q)=>{const st=P(mid,q.id);return !!(st&&(st.k||(st.k==null&&streakOf(st)>=KNOWN_AT&&(st.k=1))))};
 const kindOf=q=>q.kind||(q.type==='numeric'?'math':'concept');
 function autoQs(u,kind){return u.questions.filter(q=>q.type!=='oral'&&(!kind||kindOf(q)===kind))}
+function openQs(mid,qs){return qs.filter(q=>!isKnown(mid,q))}
+function knownCount(mid,units){let n=0;for(const u of units)for(const q of u.questions)if(isKnown(mid,q))n++;return n}
 function oralQs(u){return u.questions.filter(q=>q.type==='oral')}
 // Mastery: first correct answer = 70%, each later spaced-review success adds 10% (100% at box 4). Wrong last time = 20%. Unseen = 0. Oral questions are excluded.
-function qScore(st){if(!st||!st.n)return 0;const last=st.l!=null?st.l:(st.c>0?2:0);if(last===0)return .2;return Math.min(1,.6+.1*st.b)}
-function unitMastery(mid,u,kind){const qs=autoQs(u,kind);if(!qs.length)return kind?null:0;let s=0;for(const q of qs)s+=qScore(P(mid,q.id));return s/qs.length}
+function qScore(st){if(!st||!st.n)return 0;if(st.k)return 1;const last=st.l!=null?st.l:(st.c>0?2:0);if(last===0)return .2;return Math.min(1,.6+.1*st.b)}
+function unitMastery(mid,u,kind){const qs=autoQs(u,kind);if(!qs.length)return kind?null:0;let s=0;for(const q of qs)s+=isKnown(mid,q)?1:qScore(P(mid,q.id));return s/qs.length}
 function moduleMastery(m){if(!m.units.length)return 0;return m.units.reduce((a,u)=>a+unitMastery(m.id,u),0)/m.units.length}
 function stars(p){return p>=.9?3:p>=.7?2:p>=.4?1:0}
 function lessonDone(mid,uid,lid){return !!S.lessons[mid+'/'+uid+'/'+lid]}
 function dueItems(filter){const d=today(),out=[];
   for(const mid of S.order){const m=S.modules[mid];if(!m)continue;for(const u of m.units)for(const q of u.questions){
-    const st=P(mid,q.id);if(st&&st.n>0&&st.d<=d&&(!filter||filter(q)))out.push({mid,u,q,st})}}
+    const st=P(mid,q.id);if(st&&st.n>0&&st.d<=d&&!isKnown(mid,q)&&(!filter||filter(q)))out.push({mid,u,q,st})}}
   return out}
 
 /* ---------------- router ---------------- */
@@ -388,23 +394,26 @@ BIND.module=({mid})=>{
 SCREENS.unit=({mid,ui})=>{
   const m=S.modules[mid],u=m.units[ui];const p=unitMastery(mid,u),allRead=u.lessons.every(l=>lessonDone(mid,u.id,l.id));
   const ls=u.lessons.map((l,li)=>`<div class="card tap" data-l="${li}"><div class="unit"><div class="ic">${lessonDone(mid,u.id,l.id)?'✅':'📄'}</div><div class="bd"><div class="nm">${esc(l.title)}</div>${l.minutes?`<div class="dim">${l.minutes} min</div>`:''}</div></div></div>`).join('');
-  const nOral=oralQs(u).length,nAuto=autoQs(u).length,nC=autoQs(u,'concept').length,nM=autoQs(u,'math').length;
+  const nOral=openQs(mid,oralQs(u)).length,nAuto=autoQs(u).length,nC=openQs(mid,autoQs(u,'concept')).length,nM=openQs(mid,autoQs(u,'math')).length;
+  const tC=autoQs(u,'concept').length,tM=autoQs(u,'math').length;
   const pc=unitMastery(mid,u,'concept'),pm=unitMastery(mid,u,'math');
   const sub=(l,v,n)=>n?`<div style="margin-top:8px"><div class="row dim"><span>${l}</span><span style="text-align:right">${Math.round(v*100)}%</span></div><div class="bar ok"><i style="width:${Math.round(v*100)}%"></i></div></div>`:'';
   return `${topbar(esc(u.icon||'')+' '+esc(u.title))}
   ${u.summary?`<div class="card muted">${mdi(u.summary)}</div>`:''}
   <div class="card"><div class="row"><div><div class="dim">Mastery</div><div style="font-weight:800;font-size:1.3rem">${Math.round(p*100)}% <span class="stars">${'★'.repeat(stars(p))}${'☆'.repeat(3-stars(p))}</span></div></div>
   <div style="text-align:right">${S.crowns[mid+'/'+u.id]?'<span class="pill ok">👑 Boss beaten</span>':'<span class="pill">Boss not beaten</span>'}</div></div>
-  ${sub('💡 Concepts',pc,nC)}${sub('🧮 Math',pm,nM)}</div>
+  ${sub('💡 Concepts',pc,tC)}${sub('🧮 Math',pm,tM)}
+  ${(()=>{const k=knownCount(mid,[u]);return k?`<div class="row" style="margin-top:10px"><span class="dim">✓ ${k} of ${u.questions.length} known (skipped)</span><button class="btn sm ghost" id="unknown" style="width:auto">Reset known</button></div>`:''})()}</div>
   ${ls?`<h2>Lessons</h2>${ls}`:''}
   <h2>Play</h2>
-  <div class="${nC&&nM?'grid2':''}">${nC?`<button class="btn pri" id="pc">💡 ${u.questions.some(q=>q.type==='card')?'Flashcards':'Concepts'} (${nC})</button>`:''}${nM?`<button class="btn pri" id="pm">🧮 Math (${nM})</button>`:''}</div><div style="height:8px"></div>
-  ${nOral?`<button class="btn" id="oral">${oralQs(u).every(q=>q.problem)?'📝 Past exam problems':'🗣️ Oral drill'} (${nOral})</button><div style="height:8px"></div>`:''}
+  <div class="${tC&&tM?'grid2':''}">${tC?`<button class="btn pri" id="pc">💡 ${u.questions.some(q=>q.type==='card')?'Flashcards':'Concepts'} (${nC})</button>`:''}${tM?`<button class="btn pri" id="pm">🧮 Math (${nM})</button>`:''}</div><div style="height:8px"></div>
+  ${oralQs(u).length?`<button class="btn" id="oral">${oralQs(u).every(q=>q.problem)?'📝 Past exam problems':'🗣️ Oral drill'} (${nOral})</button><div style="height:8px"></div>`:''}
   ${nAuto>=4?`<button class="btn gold" id="boss" ${allRead?'':'disabled'}>👹 Boss battle ${allRead?'':'(finish the lessons to unlock)'}</button>`:''}`;
 };
 BIND.unit=({mid,ui})=>{
   const m=S.modules[mid],u=m.units[ui];
   document.querySelectorAll('[data-l]').forEach(c=>c.onclick=()=>go('lesson',{mid,ui,li:+c.dataset.l}));
+  if($('#unknown'))$('#unknown').onclick=()=>ask('Put the known questions in this unit back into rotation?',()=>{for(const q of u.questions){const st=P(mid,q.id);if(st){st.k=0;st.s=0}}save();render()},'Reset');
   if($('#pc'))$('#pc').onclick=()=>startPractice(mid,[u],'Concepts · '+u.title,'concept');
   if($('#pm'))$('#pm').onclick=()=>startPractice(mid,[u],'Math · '+u.title,'math');
   if($('#oral'))$('#oral').onclick=()=>startOral(mid,[u],'Oral drill · '+u.title,false);
@@ -431,22 +440,22 @@ BIND.lesson=({mid,ui,li})=>{
 let sess=null;
 function pickForPractice(mid,units,n,kind){
   const d=today();const pool=[];
-  for(const u of units)for(const q of autoQs(u,kind)){const st=qState(mid,q);
+  for(const u of units)for(const q of openQs(mid,autoQs(u,kind))){const st=qState(mid,q);
     const pri=st.n===0?1:(st.d<=d?0:2+st.b+Math.random());pool.push({mid,u,q,pri:pri+Math.random()*.5})}
   pool.sort((a,b)=>a.pri-b.pri);return shuffle(pool.slice(0,n));
 }
 function newSess(kind,title,items,extra){sess=Object.assign({kind,title,items,i:0,combo:0,maxCombo:0,xp:0,right:0,wrong:0,answered:false,done:false,start:S.xp,grades:[]},extra||{});levelUps=[];pendingBadges=[];go('quiz')}
-function startPractice(mid,units,title,kind){const it=pickForPractice(mid,units,10,kind);if(!it.length)return toast('No questions here');newSess('practice',title,it,{pkind:kind})}
+function startPractice(mid,units,title,kind){const it=pickForPractice(mid,units,10,kind);if(!it.length)return toast(knownCount(mid,units)?'All known here 🎉 — reset known questions on the unit page to drill again':'No questions here');newSess('practice',title,it,{pkind:kind})}
 function startReview(){const it=shuffle(dueItems(q=>q.type!=='oral')).slice(0,20);
   if(!it.length){go('reviewEmpty',{},route.name==='reviewEmpty');return}newSess('review','Review',it)}
 SCREENS.reviewEmpty=()=>`${topbar('Review')}<div class="card empty"><div class="big">🧘</div>Nothing is due right now.<br>Questions return here on a spaced schedule (1, 2, 4, 8, 16, 32 days) as you answer them correctly.</div>${nav('review')}`;
 function startBoss(mid,u){
-  const qs=shuffle(autoQs(u)).sort((a,b)=>(b.difficulty||1)-(a.difficulty||1)).slice(0,12);
+  let qs=openQs(mid,autoQs(u));if(qs.length<4)qs=autoQs(u);qs=shuffle(qs).sort((a,b)=>(b.difficulty||1)-(a.difficulty||1)).slice(0,12);
   newSess('boss','Boss · '+u.title,shuffle(qs).map(q=>({mid,u,q})),{hearts:3,bossKey:mid+'/'+u.id});
 }
 function startOral(mid,units,title,committee){
-  let it=[];for(const u of units)for(const q of oralQs(u))it.push({mid,u,q});
-  it=shuffle(it);if(!it.length)return toast('No oral questions here');newSess('oral',title,it);
+  let it=[];for(const u of units)for(const q of openQs(mid,oralQs(u)))it.push({mid,u,q});
+  it=shuffle(it);if(!it.length)return toast(knownCount(mid,units)?'All known here 🎉':'No oral questions here');newSess('oral',title,it);
 }
 SCREENS.committeeIntro=({mid})=>{
   const mods=mid?[S.modules[mid]]:S.order.map(i=>S.modules[i]).filter(Boolean);
@@ -457,15 +466,17 @@ SCREENS.committeeIntro=({mid})=>{
   <button class="btn gold" id="go" ${n?'':'disabled'}>Face the committee</button>`;
 };
 function startCommittee(mid){const mods=mid?[mid]:S.order.filter(i=>S.modules[i]);
-  let it=[];for(const id of mods)for(const u of S.modules[id].units)for(const q of oralQs(u))it.push({mid:id,u,q});
+  let it=[];for(const id of mods)for(const u of S.modules[id].units)for(const q of openQs(id,oralQs(u)))it.push({mid:id,u,q});
   it=it.map(x=>({...x,w:Math.random()*(2+5-Math.min(5,qState(x.mid,x.q).b))})).sort((a,b)=>b.w-a.w).slice(0,5);
   if(!it.length)return toast('No oral questions available');newSess('committee','Committee',it,{cmid:mid})}
 BIND.committeeIntro=({mid})=>{$('#go').onclick=()=>startCommittee(mid)};
 
 function schedule(mid,q,quality){ // quality: 0 wrong,1 partial/hinted,2 right
-  const k=mid+'/'+q.id;const st=S.prog[k]||{b:0,d:0,n:0,c:0};st.n++;st.l=quality;
+  const k=mid+'/'+q.id;const st=S.prog[k]||{b:0,d:0,n:0,c:0,s:0};streakOf(st);st.n++;st.l=quality;
+  if(quality===2)st.s++;else if(quality===0)st.s=0;
+  const newly=!st.k&&st.s>=KNOWN_AT;if(newly)st.k=1;
   if(quality===2){st.b=Math.min(MAXBOX,st.b+1);st.c++}else if(quality===1){st.b=Math.max(1,st.b)}else st.b=1;
-  st.d=today()+BOX_DAYS[st.b];S.prog[k]=st;
+  st.d=today()+BOX_DAYS[st.b];S.prog[k]=st;return newly;
 }
 function gradeXP(q,quality){const d=q.difficulty||1;const base=q.type==='numeric'?15:q.type==='oral'?20:q.type==='card'?8:10;
   return quality===2?base*d:quality===1?Math.round(base*d*.4):0}
@@ -543,7 +554,7 @@ BIND.quiz=()=>{
 };
 function finish(quality,detail,oral){
   sess.answered=true;const it=sess.items[sess.i],q=it.q;
-  schedule(it.mid,q,it.hinted&&quality===2?1:quality);S.stats.answered++;const hb=$('#hintBtn');if(hb)hb.remove();
+  const newlyKnown=schedule(it.mid,q,it.hinted&&quality===2?1:quality);S.stats.answered++;if(newlyKnown)setTimeout(()=>toast('✓ Known — '+KNOWN_AT+' right in a row, it won\'t be asked again'),400);const hb=$('#hintBtn');if(hb)hb.remove();
   if(quality===2&&kindOf(q)==='math'&&q.type!=='oral'){S.stats.math=(S.stats.math||0)+1;if(S.stats.math>=10)award('math10')}
   let gained=0;
   if(quality===2){sess.combo++;sess.right++;S.stats.correct++;award('first');if(S.stats.correct>=100)award('c100');if(S.stats.correct>=500)award('c500')}
@@ -689,6 +700,7 @@ SCREENS.settings=()=>{
   <h2>Modules</h2><div class="card">${mods||'<div class="dim">None imported.</div>'}</div>
   <h2>Backup</h2><div class="grid2"><button class="btn" id="exp">💾 Export progress</button><button class="btn" id="imp">📂 Restore progress</button></div>
   <h2>Authoring</h2><button class="btn" id="spec">📐 Module format</button>
+  <h2>Known questions</h2><div class="card"><div class="dim">A question is marked known after ${KNOWN_AT} correct answers in a row (without a hint) and is left out of practice, review and boss battles.</div><button class="btn" id="unknownAll" style="margin-top:8px">Reset all known (${S.order.filter(i=>S.modules[i]).reduce((a,id)=>a+knownCount(id,S.modules[id].units),0)})</button></div>
   <h2>Danger</h2><button class="btn" id="reset" style="color:var(--bad)">Reset all progress</button>
   <p class="dim center" style="margin-top:18px">Fringe · learning modules are plain JSON files</p>${nav('settings')}`;
 };
@@ -700,6 +712,7 @@ BIND.settings=()=>{
   $('#exp').onclick=()=>{const {modules,...rest}=S;saveFile('fringe-progress-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'fringe-progress',...rest}))};
   $('#imp').onclick=()=>pickFile(null,t=>{try{const o=JSON.parse(t);if(o.format!=='fringe-progress')throw Error('not a progress file');delete o.format;const mods=S.modules,ord=S.order;S=Object.assign(fresh(),o,{modules:mods,order:ord});save();toast('Progress restored');render()}catch(e){toast('Restore failed: '+e.message)}});
   $('#spec').onclick=()=>go('spec');
+  $('#unknownAll').onclick=()=>ask('Put every known question back into rotation?',()=>{for(const st of Object.values(S.prog)){st.k=0;st.s=0}save();render()},'Reset');
   $('#reset').onclick=()=>{ask('Erase ALL XP, badges, streaks and question history? Modules stay installed.',()=>{const mods=S.modules,ord=S.order;S=fresh();S.modules=mods;S.order=ord;save();toast('Progress reset');render()},'Erase')};
 };
 SCREENS.spec=()=>`${topbar('Module format')}<div class="lesson">${md(SPEC)}</div>`;
@@ -723,7 +736,7 @@ const SPEC=`A module is one JSON file. Import it from **Home → Import module**
 - \`card\`: flashcard with \`answer\` (Markdown + LaTeX) and optional \`fix\` note; self-graded Didn't know / Shaky / Knew it, counts as a concept question.
 - \`oral\`: \`model\` answer, \`keypoints[]\`, \`followups[]\`. These are self-graded in each unit's Oral drill and don't count toward mastery.
 
-Correct answers move a question up a spaced-repetition box (it comes back after 1, 2, 4, 8, 16, then 32 days). A wrong answer drops it back to box 1. A correct answer after a hint keeps its box. Mastery counts a question at 70% after the first correct answer, plus 10% for each later correct review, reaching 100% after three.`;
+Correct answers move a question up a spaced-repetition box (it comes back after 1, 2, 4, 8, 16, then 32 days). A wrong answer drops it back to box 1. A correct answer after a hint keeps its box. Mastery counts a question at 70% after the first correct answer, plus 10% for each later correct review, reaching 100% after three. After ${KNOWN_AT} correct answers in a row (no hint), a question is marked known: it counts as 100% and is skipped by practice, review, oral drills and boss battles. You can reset known questions per unit or in Settings.`;
 
 /* ---------------- widgets ---------------- */
 function mkCanvas(el,h){const c=document.createElement('canvas');const w=Math.min(700,el.clientWidth||340);const dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';el.appendChild(c);const g=c.getContext('2d');g.scale(dpr,dpr);return {c,g,w,h}}

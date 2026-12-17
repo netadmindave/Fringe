@@ -4,6 +4,7 @@ An ad-free, offline, gamified learning app for Android. Learning content comes f
 
 - XP, levels, a daily goal, streaks, badges, and a combo multiplier
 - Spaced repetition (boxes 1→6, with intervals of 1/2/4/8/16/32 days) and a global **Review** queue
+- Questions answered correctly 3 times in a row (no hint) are marked **known** and skipped from then on; reset per unit or in Settings
 - Mastery stars for each unit, and **boss battles** (3 hearts, unlocked once you finish the unit's lessons)
 - Separate **Concepts** and **Math** drills, hints, and a worked solution after every answer
 - A built-in scientific calculator: EE, √, x², ^, 10ˣ, log, ln, eˣ, sin/cos/tan and their inverses (DEG/RAD), Ans, and physical constants (c, h, ħ, q, mₑ, ε₀, μ₀, k_B, N_A, amu)
