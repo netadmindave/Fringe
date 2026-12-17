@@ -121,6 +121,10 @@ canvas.fx{position:fixed;inset:0;pointer-events:none;z-index:25}
 .cdisp{background:#0a0f22;border-radius:12px;padding:10px 12px;margin-bottom:8px;text-align:right;min-height:78px}
 .cexpr{font-size:1.5rem;font-variant-numeric:tabular-nums;word-break:break-all}.cres{color:var(--ac);font-size:1.1rem;min-height:1.4em}
 .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cgrid[hidden]{display:none}.ctop{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.cmode{background:#1d2547;color:var(--ac);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-weight:700;font-size:.8rem}
+.ctabs{display:flex;gap:4px}.ctab{background:transparent;color:var(--mut,#9aa3c7);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:.8rem}.ctab.on{background:var(--ac);color:#000;border-color:var(--ac)}
+.calc .ck{padding:10px 0}.calc .cpanel .ck{font-size:1rem}.ck.cst{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:4px 2px}.ck.cst small{font-size:.58rem;opacity:.7}
 .ck{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 0;font-size:1.15rem;font-weight:650}
 .ck.n{background:#24325e}.ck.op{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#06102a;border:0}.ck:active{transform:scale(.95)}
 .hint p{margin:0}.hint{margin-top:10px;padding:10px 12px;border-radius:12px;background:#ffd23f14;border:1px solid #ffd23f55}

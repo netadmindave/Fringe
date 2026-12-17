@@ -52,25 +52,42 @@ PLAN={
  ('Optical engineering & lens design','🔧',R(181,200))]),
 }
 units=[];used=collections.Counter();nfix=0
+sys.path.insert(0,os.path.join(D,'mcq'))
+MC={}
+for f in sorted(glob.glob(os.path.join(D,'mcq','m*.py'))):
+    MC.update({(os.path.basename(f)[1:5],k):v for k,v in importlib.import_module(os.path.basename(f)[:-3]).M.items()})
+NUM=collections.defaultdict(list)
+from calcexpr import calc_exprs
+_P=importlib.import_module('numeric').P;_E=calc_exprs();assert len(_E)==len(_P)
+for p,e in zip(_P,_E):
+    if e:
+        x,rad=e
+        p['solution']+=f"\n\n🧮 **On the calculator** ({'RAD' if rad else 'DEG'} mode): `{x}`"
+    NUM[(p['course'],p['gi'])].append(p)
+nn=0
 for course,(ctitle,cicon,groups) in PLAN.items():
     cards=load(course)
     for gi,(title,icon,nums) in enumerate(groups):
         qs=[]
         for n in nums:
             q,a,fix=cards[n];used[(course,n)]+=1
-            item=dict(id=f'q{course}-{n}',type='card',prompt=q,answer=a,difficulty=1,tags=[course])
-            if fix: item['fix']=fix;nfix+=1
-            qs.append(item)
-        units.append(dict(id=f'u{course}-{gi+1}',title=title,icon=icon,summary=f'{ctitle} · {len(qs)} cards',lessons=[],questions=qs))
+            ch=MC[(course,n)];assert len(ch)==4 and len(set(ch))==4,(course,n)
+            sol=a+(f"\n\n⚠️ **Corrected from the source:** {fix}" if fix else '')
+            if fix:nfix+=1
+            qs.append(dict(id=f'q{course}-{n}',type='mcq',prompt=q,choices=list(ch),answer=0,difficulty=1,kind='concept',solution=sol,tags=[course]))
+        for k,p in enumerate(NUM.get((course,gi+1),[])):
+            nn+=1
+            it=dict(id=f'n{course}-{gi+1}-{k+1}',type='numeric',prompt=p['prompt'],answer=float(f"{p['answer']:.6g}"),unit=p['unit'],tol=p['tol'],difficulty=2,kind='math',solution=p['solution'],tags=[course,'calc'])
+            if p.get('hint'):it['hint']=p['hint']
+            qs.append(it)
+        units.append(dict(id=f'u{course}-{gi+1}',title=title,icon=icon,summary=f'{ctitle} · {len(nums)} concepts, {len(qs)-len(nums)} calculations',lessons=[],questions=qs))
     missing=[n for n in cards if used[(course,n)]==0];dup=[k for k,v in used.items() if v>1]
     assert not missing and not dup,(course,missing,dup)
-extra=os.path.join(D,'problems.json')
+assert nn==len(importlib.import_module('numeric').P),nn
 images={}
-if os.path.exists(extra):
-    ex=json.load(open(extra));units+=ex['units'];images=ex.get('images',{})
 mod=dict(format='fringe-module',formatVersion=1,id='creol-qual-review',title='CREOL Qual Review',icon='🎓',color='#ffb547',
  moduleVersion=os.environ.get('QV','1.0.0'),author='Built from the OSE 5312 / 6111 / 5115 / 6211 question banks and past exams',
- description=r"Review for the CREOL Optics PhD qualifying exam: light–matter interaction (5312), wave propagation (6111), interference/diffraction/coherence (5115/6115) and imaging systems (6211). Every source answer was rewritten with the missing equations restored; cards marked ⚠️ fix an error in the original. Includes 64 fully worked problems from 8 past exams (2017–2021) with figures.",
+ description=r"Review for the CREOL Optics PhD qualifying exam: light–matter interaction (5312), wave propagation (6111), interference/diffraction/coherence (5115/6115) and imaging systems (6211). Every concept is a multiple-choice question with the full corrected explanation shown after you answer (⚠️ marks a fix to the original bank). Each unit also has calculation problems solvable with the in-app calculator (scientific functions and physical constants).",
  units=units)
 if images: mod['images']=images
 out=os.path.join(D,'..','creol-qual-review.fringe.json')

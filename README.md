@@ -5,12 +5,15 @@ An ad-free, offline, gamified learning app for Android. Learning content comes f
 - XP, levels, a daily goal, streaks, badges, and a combo multiplier
 - Spaced repetition (boxes 1→6, with intervals of 1/2/4/8/16/32 days) and a global **Review** queue
 - Mastery stars for each unit, and **boss battles** (3 hearts, unlocked once you finish the unit's lessons)
-- **Committee mode**: timed oral-exam questions with model answers, key-point checklists, likely follow-ups, and self-grading
+- Separate **Concepts** and **Math** drills, hints, and a worked solution after every answer
+- A built-in scientific calculator: EE, √, x², ^, 10ˣ, log, ln, eˣ, sin/cos/tan and their inverses (DEG/RAD), Ans, and physical constants (c, h, ħ, q, mₑ, ε₀, μ₀, k_B, N_A, amu)
 - LaTeX rendering (KaTeX, bundled for offline use) and built-in interactive widgets: `comb`, `aom`, `mzi`, `iq`
 - Import modules from the file picker, by pasting JSON, or with "Open with Fringe" from a file manager. You can export and restore your progress.
 
 ## Modules
 `modules/optics-heterodyne-bench.fringe.json` is the optics module for the dn/dT bench. It has 15 units, 25 lessons, and 200 questions. Its source is in `modules/source/`; run `python3 build_module.py` to rebuild it.
+
+`modules/creol-qual-review.fringe.json` is the CREOL qual review module. It has 38 units with 900 multiple-choice concept questions (each with a corrected explanation) and 161 calculation problems that you can solve with the in-app calculator. Its source is in `modules/qual-source/`; run `python3 build_qual.py` to rebuild it.
 
 The module format is documented in the app under Settings → Module format.
 
