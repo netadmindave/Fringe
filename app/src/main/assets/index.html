@@ -123,6 +123,10 @@ canvas.fx{position:fixed;inset:0;pointer-events:none;z-index:25}
 .cdisp{background:#0a0f22;border-radius:12px;padding:10px 12px;margin-bottom:8px;text-align:right;min-height:78px}
 .cexpr{font-size:1.5rem;font-variant-numeric:tabular-nums;word-break:break-all}.cres{color:var(--ac);font-size:1.1rem;min-height:1.4em}
 .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cgrid[hidden]{display:none}.ctop{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.cmode{background:#1d2547;color:var(--ac);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-weight:700;font-size:.8rem}
+.ctabs{display:flex;gap:4px}.ctab{background:transparent;color:var(--mut,#9aa3c7);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:.8rem}.ctab.on{background:var(--ac);color:#000;border-color:var(--ac)}
+.calc .ck{padding:10px 0}.calc .cpanel .ck{font-size:1rem}.ck.cst{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:4px 2px}.ck.cst small{font-size:.58rem;opacity:.7}
 .ck{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 0;font-size:1.15rem;font-weight:650}
 .ck.n{background:#24325e}.ck.op{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#06102a;border:0}.ck:active{transform:scale(.95)}
 .hint p{margin:0}.hint{margin-top:10px;padding:10px 12px;border-radius:12px;background:#ffd23f14;border:1px solid #ffd23f55}
@@ -589,23 +593,37 @@ function bindSummary(){
 
 
 /* ---------------- calculator ---------------- */
-let calcAns=null,calcExpr='';
+let calcAns=null,calcExpr='',calcDeg=(()=>{try{return localStorage.getItem('fringe.calcDeg')!=='0'}catch(e){return true}})();
+const CONSTS=[['c',299792458,'speed of light','m/s'],['h',6.62607015e-34,'Planck','J·s'],['ħ',1.054571817e-34,'reduced Planck','J·s'],['q',1.602176634e-19,'elementary charge','C'],['mₑ',9.1093837015e-31,'electron mass','kg'],
+  ['ε₀',8.8541878128e-12,'vacuum permittivity','F/m'],['μ₀',1.25663706212e-6,'vacuum permeability','H/m'],['k_B',1.380649e-23,'Boltzmann','J/K'],['N_A',6.02214076e23,'Avogadro','1/mol'],['amu',1.66053906660e-27,'atomic mass unit','kg']];
+const CFUN=['asin(','acos(','atan(','sin(','cos(','tan(','exp(','log(','ln(','√('];
+const CTOK=[...CFUN,'Ans','amu','k_B','N_A','mₑ','ε₀','μ₀','ħ','π','c','h','q'];
 function calcEval(src){
   let i=0;const s=src.replace(/\s/g,'');
-  const peek=()=>s[i],eat=c=>{if(s.startsWith(c,i)){i+=c.length;return true}return false};
+  const eat=c=>{if(s.startsWith(c,i)){i+=c.length;return true}return false};
+  const toR=x=>calcDeg?x*Math.PI/180:x,frR=x=>calcDeg?x*180/Math.PI:x;
+  const startsVal=()=>i<s.length&&(/[0-9.(π√]/.test(s[i])||CTOK.some(t=>s.startsWith(t,i)));
   function expr(){let v=term();for(;;){if(eat('+'))v+=term();else if(eat('-')||eat('−'))v-=term();else return v}}
-  function term(){let v=unary();for(;;){if(eat('×')||eat('*'))v*=unary();else if(eat('÷')||eat('/'))v/=unary();else return v}}
+  function term(){let v=unary();for(;;){if(eat('×')||eat('*'))v*=unary();else if(eat('÷')||eat('/'))v/=unary();else if(startsVal())v*=power();else return v}}
   function unary(){if(eat('-')||eat('−'))return -unary();if(eat('+'))return unary();return power()}
   function power(){const b=primary();if(eat('^'))return Math.pow(b,unary());return b}
   function group(){const v=expr();eat(')');return v}
   function primary(){
     const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)(E[+\-−]?\d+)?/);
     if(m){i+=m[0].length;return parseFloat(m[0].replace('−','-').replace('E','e'))}
-    if(eat('π'))return Math.PI;
-    if(eat('Ans'))return calcAns??0;
+    if(eat('asin('))return frR(Math.asin(group()));
+    if(eat('acos('))return frR(Math.acos(group()));
+    if(eat('atan('))return frR(Math.atan(group()));
+    if(eat('sin('))return Math.sin(toR(group()));
+    if(eat('cos('))return Math.cos(toR(group()));
+    if(eat('tan('))return Math.tan(toR(group()));
+    if(eat('exp('))return Math.exp(group());
     if(eat('√('))return Math.sqrt(group());
     if(eat('log('))return Math.log10(group());
     if(eat('ln('))return Math.log(group());
+    if(eat('π'))return Math.PI;
+    if(eat('Ans'))return calcAns??0;
+    for(const [k,v] of [...CONSTS].sort((x,y)=>y[0].length-x[0].length))if(eat(k))return v;
     if(eat('('))return group();
     throw Error('syntax');
   }
@@ -616,26 +634,37 @@ function calcFmt(x){if(!isFinite(x))return 'Error';const a=Math.abs(x);
   return String(+x.toPrecision(10))}
 function openCalc(use){
   const o=document.createElement('div');o.className='calcwrap';
+  const FN=[['sin(','cos(','tan(','ln(','exp('],['asin(','acos(','atan(','^2','10^(']];
+  const LBL={'sin(':'sin','cos(':'cos','tan(':'tan','ln(':'ln','exp(':'eˣ','asin(':'sin⁻¹','acos(':'cos⁻¹','atan(':'tan⁻¹','^2':'x²','10^(':'10ˣ','√(':'√','log(':'log'};
   const K=[['C','⌫','(',')','÷'],['7','8','9','×','√('],['4','5','6','−','^'],['1','2','3','+','log('],['±','0','.','EE','π']];
-  o.innerHTML=`<div class="calc"><div class="cdisp"><div class="cexpr" id="cx"></div><div class="cres" id="cr"></div></div>
-    <div class="cgrid">${K.flat().map(k=>`<button class="ck${/^[0-9.]$/.test(k)?' n':/^[÷×−+^]$/.test(k)?' op':''}" data-k="${k}">${k==='√('?'√':k==='log('?'log':k}</button>`).join('')}</div>
+  const key=k=>`<button class="ck${/^[0-9.]$/.test(k)?' n':/^[÷×−+^]$/.test(k)?' op':''}" data-k="${k}">${LBL[k]||k}</button>`;
+  const ckey=c=>`<button class="ck cst" data-k="${c[0]}" title="${c[2]} = ${c[1]} ${c[3]}"><b>${c[0]}</b><small>${c[1].toExponential(3).replace('e+','E').replace('e','E')}</small></button>`;
+  o.innerHTML=`<div class="calc"><div class="cdisp"><div class="ctop"><button class="cmode" id="cdeg"></button><span class="ctabs"><button class="ctab on" data-t="fn">f(x)</button><button class="ctab" data-t="cst">Const</button></span></div><div class="cexpr" id="cx"></div><div class="cres" id="cr"></div></div>
+    <div class="cgrid cpanel" data-p="fn">${FN.flat().map(key).join('')}</div>
+    <div class="cgrid cpanel" data-p="cst" hidden>${CONSTS.map(ckey).join('')}</div>
+    <div class="cgrid" style="margin-top:6px">${K.flat().map(key).join('')}</div>
     <div class="cgrid" style="grid-template-columns:1fr 1fr 2fr;margin-top:6px"><button class="ck" data-k="close">Close</button><button class="ck" data-k="Ans">Ans</button><button class="ck op" data-k="=">=</button></div>
     <button class="btn pri" id="cuse" style="margin-top:8px">Use result as answer</button></div>`;
   document.body.appendChild(o);
-  let done=false;const cx=o.querySelector('#cx'),cr=o.querySelector('#cr');
+  let done=false;const cx=o.querySelector('#cx'),cr=o.querySelector('#cr'),cdeg=o.querySelector('#cdeg');
+  const showMode=()=>{cdeg.textContent=calcDeg?'DEG':'RAD'};showMode();
+  cdeg.onclick=e=>{e.stopPropagation();calcDeg=!calcDeg;try{localStorage.setItem('fringe.calcDeg',calcDeg?'1':'0')}catch(_){}showMode();show();sfx('tick')};
+  o.querySelectorAll('.ctab').forEach(t=>t.onclick=e=>{e.stopPropagation();o.querySelectorAll('.ctab').forEach(x=>x.classList.toggle('on',x===t));o.querySelectorAll('.cpanel').forEach(p=>p.hidden=p.dataset.p!==t.dataset.t);sfx('tick')});
   const show=()=>{cx.textContent=calcExpr||'0';let r='';try{if(calcExpr)r='= '+calcFmt(calcEval(calcExpr))}catch(e){r=''}cr.textContent=r};
   const toggleSign=()=>{let m=calcExpr.match(/E([−-]?)(\d*)$/);if(m){calcExpr=calcExpr.slice(0,calcExpr.length-m[0].length)+'E'+(m[1]?'':'−')+m[2];return}
     m=calcExpr.match(/(\d+\.?\d*|\.\d+)(E[−-]?\d+)?$/);if(!m){calcExpr+='−';return}
     const st=calcExpr.length-m[0].length,pre=calcExpr.slice(0,st);
     if(/(^|[(×÷+−^])−$/.test(pre))calcExpr=pre.slice(0,-1)+m[0];else calcExpr=pre+'−'+m[0]};
+  const isVal=k=>/^[0-9.(]$/.test(k)||k==='10^('||CTOK.includes(k);
   o.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(e.target===o){o.remove();return}if(!b)return;const k=b.dataset.k;
-    if(done&&/^[0-9.(π√l]|^Ans$/.test(k)){calcExpr='';}done=false;
+    if(done&&isVal(k)){calcExpr='';}done=false;
     if(k==='close'){o.remove();return}
-    if(k==='C')calcExpr='';else if(k==='⌫')calcExpr=calcExpr.replace(/(√\(|log\(|Ans|.)$/,'');
+    if(k==='C')calcExpr='';
+    else if(k==='⌫'){const t=CTOK.find(t=>calcExpr.endsWith(t))||(calcExpr.endsWith('10^(')?'10^(':null);calcExpr=t?calcExpr.slice(0,-t.length):calcExpr.slice(0,-1)}
     else if(k==='±')toggleSign();
     else if(k==='EE'){if(!/\d$/.test(calcExpr))calcExpr+='1';if(!/E[−-]?\d*$/.test(calcExpr))calcExpr+='E'}
     else if(k==='='){try{const v=calcEval(calcExpr);calcAns=v;calcExpr=calcFmt(v);done=true}catch(err){cr.textContent='Syntax error';return}}
-    else calcExpr+=k;
+    else{if(k==='10^('&&/[0-9.]$/.test(calcExpr))calcExpr+='×';calcExpr+=k}
     show();sfx('tick')});
   o.querySelector('#cuse').onclick=()=>{try{const v=calcEval(calcExpr);calcAns=v;use(calcFmt(v).replace('E','e'));o.remove()}catch(e){cr.textContent='Syntax error'}};
   show();
