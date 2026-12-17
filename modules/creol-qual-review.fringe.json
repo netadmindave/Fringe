@@ -5,7 +5,7 @@
  "title": "CREOL Qual Review",
  "icon": "🎓",
  "color": "#ffb547",
- "moduleVersion": "2.0.0",
+ "moduleVersion": "2.1.0",
  "author": "Built from the OSE 5312 / 6111 / 5115 / 6211 question banks and past exams",
  "description": "Review for the CREOL Optics PhD qualifying exam: light–matter interaction (5312), wave propagation (6111), interference/diffraction/coherence (5115/6115) and imaging systems (6211). Every concept is a multiple-choice question with the full corrected explanation shown after you answer (⚠️ marks a fix to the original bank). Each unit also has calculation problems solvable with the in-app calculator (scientific functions and physical constants).",
  "units": [
@@ -166,9 +166,9 @@
      "prompt": "Why is group velocity important in optics?",
      "choices": [
       "$v_g=d\\omega/dk$: envelope speed",
-      "$v_g=\\omega/k$: crest speed, never above c",
-      "$v_g=d\\omega/dk$: crest speed in any medium",
-      "$v_g=k/\\omega$: envelope speed in vacuum only"
+      "$v_g=\\omega/k$: crest speed",
+      "$v_g=d\\omega/dk$: crest speed",
+      "$v_g=dk/d\\omega$: envelope speed"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -222,7 +222,7 @@
       "It sets the width (FWHM ≈ γ); more damping gives a broader, lower peak",
       "It shifts the resonance up by γ while keeping the width fixed",
       "It sets the width (FWHM ≈ γ); more damping gives a narrower, taller peak",
-      "It changes only the real part of χ, leaving absorption unchanged"
+      "It sets the height (peak ∝ γ); more damping gives a taller, broader peak"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -238,9 +238,9 @@
      "prompt": "Why does susceptibility have real and imaginary parts?",
      "choices": [
       "The response lags: χ′ is in-phase (reactive), χ″ quadrature (loss)",
-      "The response leads: χ′ is the loss, χ″ the reactive part",
+      "The response leads: χ′ is quadrature (loss), χ″ in-phase (reactive)",
       "The field is complex, so χ must be too; χ″ has no meaning",
-      "χ″ describes the magnetic response and χ′ the electric one"
+      "The response lags: χ″ is in-phase (reactive), χ′ quadrature (loss)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -292,7 +292,7 @@
      "prompt": "What is the anomalous dispersion region?",
      "choices": [
       "Near resonance (≈ω₀ ± γ/2), where $dn/d\\omega<0$ and loss is strong",
-      "Far below resonance, where $dn/d\\omega<0$ and loss is weak",
+      "Far below resonance (ω ≪ ω₀), where $dn/d\\omega<0$ and loss is weak",
       "Far above resonance, where $dn/d\\omega>0$ and $n\\to1$",
       "Near resonance, where $dn/d\\omega>0$ and loss vanishes"
      ],
@@ -364,8 +364,8 @@
      "prompt": "Why does the Lorentz model break down at high fields?",
      "choices": [
       "Anharmonic terms make $P$ nonlinear in $E$ (nonlinear optics)",
-      "The damping rate grows until the response vanishes",
-      "Magnetic forces cancel the restoring force",
+      "Damping grows with field (γ ∝ E²), so the line simply broadens",
+      "Magnetic forces (∝ v×B) cancel the restoring force at high field",
       "The resonance frequency shifts to zero, giving a Drude metal"
      ],
      "answer": 0,
@@ -439,7 +439,7 @@
       "Drude sets $\\omega_0=0$: free electrons damped by collisions",
       "Drude sets $\\gamma=0$: bound electrons with no damping",
       "Drude adds a second resonance above $\\omega_p$",
-      "Drude replaces electrons with rotating permanent dipoles"
+      "Drude sets $\\omega_0=\\omega_p$: bound electrons damped by phonons"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -493,7 +493,7 @@
       "$\\sigma_0=Ne^2\\tau/m$: longer τ gives higher σ and lower optical loss",
       "$\\sigma_0=Ne^2/m\\tau$: longer τ gives lower σ and higher optical loss",
       "$\\sigma_0=Ne^2\\tau/m$: longer τ gives higher σ and higher optical loss",
-      "$\\sigma_0=N\\tau/e^2m$: τ affects only the plasma frequency"
+      "$\\sigma_0=Ne^2\\tau/m$: longer τ gives lower σ and lower optical loss"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -619,7 +619,7 @@
       "TM waves bound to a metal–dielectric interface",
       "TE waves bound to a metal–dielectric interface",
       "Bulk longitudinal oscillations inside the metal at ω_p",
-      "TM waves guided inside a thin dielectric film only"
+      "TM waves guided inside a thin metal film by total internal reflection"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -636,7 +636,7 @@
      "choices": [
       "Bound TM needs opposite-sign ε with $\\varepsilon_m'<-\\varepsilon_d$",
       "Bound TM needs same-sign ε with $\\varepsilon_m'>\\varepsilon_d$",
-      "Negative ε is needed only in the dielectric",
+      "Bound TE needs opposite-sign ε with $\\varepsilon_d<-\\varepsilon_m'$",
       "SPPs need a magnetic permeability μ < 0"
      ],
      "answer": 0,
@@ -654,7 +654,7 @@
      "choices": [
       "$k_\\text{SPP}>k_d$: use prism (Kretschmann/Otto) or grating coupling",
       "$k_\\text{SPP}<k_d$: shine light directly at normal incidence",
-      "$k_\\text{SPP}=k_d$: any free-space beam couples directly",
+      "$k_\\text{SPP}<k_d$: use a prism (Kretschmann) to slow the light down",
       "Heat the metal film to launch SPPs thermally"
      ],
      "answer": 0,
@@ -708,8 +708,8 @@
      "choices": [
       "Metal loss (ε_m″) and leakage; $L=1/(2\\,\\text{Im}\\,k_\\text{SPP})$",
       "Metal loss (ε_m′) and diffraction; $L=1/\\text{Re}\\,k_\\text{SPP}$",
-      "Only the length of the metal film",
-      "Only the dielectric's index"
+      "Dielectric loss (ε_d″) and scattering; $L=1/(2\\,\\text{Re}\\,k_\\text{SPP})$",
+      "Film thickness and surface roughness; $L=\\lambda/2\\pi\\,\\text{Im}\\,n_\\text{SPP}$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -743,9 +743,9 @@
      "prompt": "How does hot-electron generation occur in plasmonics?",
      "choices": [
       "Landau damping makes hot carriers that cross a Schottky barrier",
-      "Plasmons thermally emit electrons into vacuum only",
+      "Thermionic emission from the hot lattice over a ~5 eV work function",
       "Plasmons heat the lattice first, then carriers are generated",
-      "Hot carriers come only from interband absorption below 1 eV"
+      "Interband absorption below 1 eV, crossing an ohmic contact"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -798,7 +798,7 @@
      "choices": [
       "Absorbed power ∝ ωε″|E|², with ε″ ≈ ω_p²γ/ω³ plus interband",
       "Absorbed power ∝ ε′|E|², so ε′ dominates the loss",
-      "Magnetic losses dominate in metals",
+      "Absorbed power ∝ μ″|H|², from magnetic loss in the conduction band",
       "Losses are purely radiative in metals"
      ],
      "answer": 0,
@@ -816,7 +816,7 @@
      "choices": [
       "Drude term plus Lorentz terms for d→sp interband, ε_∞ > 1",
       "Pure Drude with ε_∞ = 1 and no interband terms",
-      "Lorentz terms only, with no free electrons",
+      "Lorentz terms for sp→d interband only, with ε_∞ = 1 and no Drude term",
       "A Debye relaxation for the d electrons"
      ],
      "answer": 0,
@@ -834,7 +834,7 @@
      "choices": [
       "5d→Fermi-level absorption from ~2.4 eV dims blue-green reflectance",
       "Gold's plasma frequency lies in the red, dimming red reflectance",
-      "An oxide film absorbs the blue",
+      "A thin oxide absorbs blue from ~2.4 eV, dimming blue-green reflectance",
       "Gold fluoresces yellow under white light"
      ],
      "answer": 0,
@@ -852,7 +852,7 @@
      "choices": [
       "Small: ~size-independent; larger: red-shift and broaden",
       "Small: strong red-shift; larger: blue-shift and narrow",
-      "Size has no effect on the resonance at any scale",
+      "Small: red-shift ∝ size; larger: size-independent and narrower",
       "Larger particles narrow and blue-shift the resonance"
      ],
      "answer": 0,
@@ -871,7 +871,7 @@
       "Q = ω₀/Δω (~10 for Au/Ag), ≈ ω∂ε′/∂ω / 2ε″",
       "Q = ε′/ε″ at DC (~1000 for Au/Ag)",
       "Q = particle size over wavelength",
-      "Q above 1000 for any noble-metal particle"
+      "Q = Δω/ω₀ (~0.1 for Au/Ag), ≈ 2ε″ / ω∂ε′/∂ω"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -905,7 +905,7 @@
      "prompt": "Describe the perfect-absorber concept.",
      "choices": [
       "Impedance-match to free space over a ground plane: no R, no T",
-      "A very thick black-paint layer with no ground plane",
+      "A thick black layer with no ground plane: high R, low T",
       "A mirror with unit reflectance",
       "A material with infinite absorption coefficient"
      ],
@@ -924,7 +924,7 @@
      "choices": [
       "Heavy doping puts ω_p in the NIR; visible stays transparent",
       "Doping puts ω_p in the UV, so they reflect the visible",
-      "They have no free carriers, so they never act metallic",
+      "Low doping puts ω_p in the far IR; visible is reflected",
       "They are ferromagnetic, giving negative permeability"
      ],
      "answer": 0,
@@ -943,7 +943,7 @@
       "Fast thermalization, wrong momenta, barrier filtering, short paths",
       "Hot carriers live for microseconds, saturating the barrier",
       "There is no barrier to cross",
-      "Plasmons cannot decay into carriers"
+      "Slow thermalization, matched momenta, and a missing barrier"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -1046,7 +1046,7 @@
      "prompt": "State the Kramers–Kronig relations in words.",
      "choices": [
       "For causal linear response, χ′ and χ″ are a Hilbert-transform pair",
-      "For any response, χ′ equals the derivative of χ″",
+      "For causal linear response, χ′ is the derivative of χ″ (dχ″/dω)",
       "For lossless media, χ′ and χ″ are equal at every frequency",
       "For causal response, χ′ and χ″ are a Fourier-transform pair"
      ],
@@ -1065,8 +1065,8 @@
      "choices": [
       "From causality: each line swings $n$ nearby and raises $n$ below it",
       "From energy conservation: each line lowers $n$ at all frequencies",
-      "From causality: absorption and dispersion occur only at the same ω",
-      "From reciprocity: each line raises $n$ only above itself"
+      "From causality: each line lowers $n$ nearby and raises $n$ above it",
+      "From reciprocity: each line swings $n$ nearby and lowers $n$ below it"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -1083,8 +1083,8 @@
      "choices": [
       "If χ′ varies, KK needs χ″ ≠ 0 somewhere, possibly far away",
       "If χ′ varies, χ″ must be nonzero at that same frequency",
-      "Dispersion comes from scattering, which always absorbs",
-      "Any dispersive medium must be opaque at its working wavelength"
+      "If χ″ varies, KK needs χ′ ≠ 0 somewhere, possibly far away",
+      "If χ′ varies, KK needs χ″ = 0 everywhere, including far away"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -1100,8 +1100,8 @@
      "prompt": "What experimental data are needed to compute $\\varepsilon'(\\omega)$ via Kramers–Kronig?",
      "choices": [
       "A broadband spectrum of one quantity, e.g. α(ω) or R(ω), plus extrapolation",
-      "A single measurement of n and κ at one wavelength",
-      "The static dielectric constant and the plasma frequency only",
+      "n and κ at one wavelength, plus the Sellmeier coefficients",
+      "The static ε(0) and the plasma frequency ω_p, plus the band gap",
       "The group delay measured at two nearby wavelengths"
      ],
      "answer": 0,
@@ -1154,8 +1154,8 @@
      "prompt": "Why are KK integrals 'improper', and what's the practical problem?",
      "choices": [
       "Principal-value integrals over all ω; finite data need extrapolation",
-      "They diverge for any absorbing material",
-      "They need complex input frequencies that can't be measured",
+      "Integrals over real ω only up to ω_p; finite data then suffice",
+      "Integrals over complex ω; data must be taken at imaginary frequencies",
       "They need the magnetic permeability at all frequencies"
      ],
      "answer": 0,
@@ -1192,7 +1192,7 @@
       "It sets each line's amplitude: more absorption and a larger $n$ swing",
       "It sets each line's frequency: larger f means higher ω",
       "It sets each line's width: larger f means broader lines",
-      "It sets only the absorption, not the dispersion"
+      "It sets each line's lifetime: larger f gives a smaller $n$ swing"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -1208,8 +1208,8 @@
      "prompt": "How can dispersion engineering benefit photonics?",
      "choices": [
       "Tailor β(ω) by geometry: shift zero-dispersion, flatten GVD, solitons",
-      "Remove all material absorption with nanostructuring",
-      "Make n independent of frequency over the whole spectrum",
+      "Tailor α(ω) by doping: remove absorption, flatten loss, solitons",
+      "Tailor n(T) by cladding: zero thermo-optic shift, flatten GVD",
       "Increase scattering to broaden spectra"
      ],
      "answer": 0,
@@ -1227,8 +1227,8 @@
      "choices": [
       "$\\tilde n^2=1+\\chi$; dilute: $n-1\\approx\\chi'/2$, $\\kappa\\approx\\chi''/2$",
       "$\\tilde n=1+\\chi$; dilute: $n-1\\approx2\\chi'$, $\\kappa\\approx2\\chi''$",
-      "$\\tilde n^2=\\chi$; dilute: $n\\approx\\chi'$",
-      "$\\tilde n^2=1-\\chi$; dilute: $n-1\\approx-\\chi'/2$"
+      "$\\tilde n^2=\\chi$; dilute: $n\\approx\\chi'$, $\\kappa\\approx\\chi''$",
+      "$\\tilde n^2=1-\\chi$; dilute: $n-1\\approx-\\chi'/2$, $\\kappa\\approx\\chi''/2$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -1246,7 +1246,7 @@
       "Phase velocity c/n and decay $e^{-\\kappa k_0z}$; $\\alpha=4\\pi\\kappa/\\lambda$",
       "Phase velocity c/κ and decay $e^{-nk_0z}$; $\\alpha=4\\pi n/\\lambda$",
       "Phase velocity c/n and decay $e^{-\\kappa k_0z}$; $\\alpha=2\\pi\\kappa/\\lambda$",
-      "κ describes gain only, so α < 0"
+      "Phase velocity cn and gain $e^{+\\kappa k_0z}$; $\\alpha=-4\\pi\\kappa/\\lambda$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -1262,7 +1262,7 @@
      "prompt": "Define Mie scattering.",
      "choices": [
       "Exact sphere scattering of any size (size parameter 2πa/λ)",
-      "Approximate scattering for spheres much smaller than λ",
+      "Approximate sphere scattering for a ≪ λ (size parameter ≪ 1)",
       "Inelastic scattering by molecular vibrations",
       "Scattering by free electrons (Thomson)"
      ],
@@ -1353,7 +1353,7 @@
      "choices": [
       "Fields near atomic scale (~10¹¹ V/m): MW–GW/cm² in practice",
       "Fields near 10³ V/m: mW/cm² intensities in practice",
-      "Frequencies near the plasma frequency of the material",
+      "Fields near the plasma frequency (~10¹⁵ rad/s): kW/cm² in practice",
       "Photon energies above the band gap of the material"
      ],
      "answer": 0,
@@ -1406,7 +1406,7 @@
      "prompt": "What is phase matching?",
      "choices": [
       "Keeping the generated wave in step with its polarization: Δk = 0",
-      "Matching the polarizations of the input and output beams",
+      "Keeping the input and output polarizations parallel: Δk = 0",
       "Matching the group velocities of input and output pulses",
       "Keeping the intensity constant along the crystal"
      ],
@@ -1496,9 +1496,9 @@
      "prompt": "What limits nonlinear interaction length?",
      "choices": [
       "Phase mismatch, walk-off, group-velocity mismatch, diffraction, absorption",
-      "Only the crystal length, since efficiency grows forever with L",
-      "Only the pump wavelength relative to the band gap",
-      "Only the detector bandwidth and noise"
+      "Crystal length alone, since conversion grows as L² without limit",
+      "Pump photon energy vs band gap, plus the crystal's damage threshold",
+      "Detector bandwidth, noise floor, and the pump's repetition rate"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -1514,8 +1514,8 @@
      "prompt": "Give one application of $\\chi^{(2)}$ and one of $\\chi^{(3)}$.",
      "choices": [
       "χ⁽²⁾: 1064→532 nm doubling; χ⁽³⁾: supercontinuum or Kerr combs",
-      "χ⁽²⁾: Kerr-lens mode-locking; χ⁽³⁾: Pockels modulators",
-      "χ⁽²⁾: two-photon microscopy; χ⁽³⁾: frequency doubling",
+      "χ⁽²⁾: Kerr-lens mode-locking; χ⁽³⁾: 1064→532 nm doubling",
+      "χ⁽²⁾: two-photon microscopy; χ⁽³⁾: Pockels modulators",
       "χ⁽²⁾: Raman amplifiers; χ⁽³⁾: OPOs"
      ],
      "answer": 0,
@@ -1551,7 +1551,7 @@
      "choices": [
       "Power where Kerr lensing cancels diffraction: $3.77\\lambda^2/8\\pi n_0n_2$",
       "Intensity where Kerr lensing cancels diffraction: $3.77\\lambda/8\\pi n_0n_2$",
-      "Power where two-photon absorption equals linear absorption",
+      "Power where two-photon absorption equals diffraction: $\\lambda^2/n_0\\beta$",
       "Power at which thermal lensing exceeds Kerr lensing"
      ],
      "answer": 0,
@@ -1622,7 +1622,7 @@
      "prompt": "Why is phase matching often easier for $\\chi^{(3)}$ (FWM) than for $\\chi^{(2)}$ (SHG)?",
      "choices": [
       "Waves are close in ω so Δβ ≈ β₂Δω² is small; Kerr phase can fix it",
-      "χ⁽³⁾ processes are always phase-matched regardless of dispersion",
+      "Waves are far apart in ω so Δβ ≈ β₁Δω is small; Pockels phase fixes it",
       "FWM requires zero dispersion everywhere in the fiber",
       "SHG links nearby frequencies, so it is easier than FWM"
      ],
@@ -1640,7 +1640,7 @@
      "prompt": "How does dispersion influence supercontinuum generation?",
      "choices": [
       "Anomalous: soliton fission, dispersive waves, Raman shift (broad)",
-      "Normal: soliton fission and Raman shift; anomalous: only SPM",
+      "Normal: soliton fission and dispersive waves; anomalous: SPM alone (narrow)",
       "Dispersion has no influence on supercontinuum width",
       "Anomalous dispersion suppresses all spectral broadening"
      ],
@@ -1658,8 +1658,8 @@
      "prompt": "What limits $\\chi^{(3)}$ device efficiency?",
      "choices": [
       "Small n₂, TPA/free carriers, phase mismatch, SRS/SBS competition",
-      "Too large an n₂ in every common material",
-      "Lack of inversion symmetry in glasses",
+      "Large n₂, low TPA, perfect phase matching, and weak SRS/SBS",
+      "Missing inversion symmetry in glass, so χ⁽³⁾ cancels by symmetry",
       "Perfect phase matching that causes back-conversion"
      ],
      "answer": 0,
@@ -1678,7 +1678,7 @@
       "Pump-induced Kerr birefringence between crossed polarizers",
       "A mechanical chopper synchronized to the pump laser",
       "A Faraday rotator switched by a fast pulsed magnet",
-      "A saturable absorber passing only the strong pulse"
+      "Pump-induced saturable absorption between parallel polarizers"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -1802,9 +1802,9 @@
      "prompt": "Explain wave–particle duality with electrons.",
      "choices": [
       "Electron interference builds up from localized hits; λ = h/p",
-      "Electrons interfere only in large groups at once; λ = hp",
-      "Electrons spread as waves and never localize; λ = h/E",
-      "Electrons hit as particles and never interfere; λ = h/m"
+      "Electron interference needs many electrons at once; λ = hp",
+      "Electron waves spread and arrive as smears, not hits; λ = h/E",
+      "Electrons arrive as localized hits with no fringes; λ = h/mc"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -1820,7 +1820,7 @@
      "prompt": "What does the time-independent Schrödinger equation describe?",
      "choices": [
       "$\\hat H\\psi=E\\psi$: stationary states and allowed energies",
-      "$i\\hbar\\partial_t\\psi=0$: states that never evolve",
+      "$i\\hbar\\partial_t\\psi=\\hat H\\psi$: wave packets and their time evolution",
       "$\\hat H\\psi=E\\psi$: classical trajectories of particles",
       "$\\hat p\\psi=p\\psi$: momentum eigenstates of bound particles"
      ],
@@ -1874,7 +1874,7 @@
      "prompt": "How do selection rules arise?",
      "choices": [
       "Symmetry makes $\\langle f|\\hat\\mu|i\\rangle=0$ (parity, Δl = ±1)",
-      "Energy conservation forbids most transitions",
+      "Energy conservation makes $\\langle f|\\hat\\mu|i\\rangle=0$ unless ΔE = ħω",
       "Thermal populations make some lines too weak",
       "Symmetry makes $\\langle f|\\hat H|i\\rangle=0$ (Δl = 0)"
      ],
@@ -1893,7 +1893,7 @@
      "choices": [
       "Strength relative to one classical oscillator; Σf = electron count",
       "Strength in units of e², so it carries units of charge squared",
-      "Strength relative to one photon; Σf = 1 for any atom",
+      "Strength relative to one photon; Σf = 1 for each atom (Thomas–Reiche–Kuhn)",
       "A ratio of two lifetimes; Σf = 0 by detailed balance"
      ],
      "answer": 0,
@@ -1929,8 +1929,8 @@
      "choices": [
       "$\\hat\\mu=-e\\hat{\\mathbf r}$; its matrix element sets absorption and $A\\propto\\omega^3|\\mu|^2$",
       "$\\hat\\mu=-e\\hat{\\mathbf p}$; its matrix element sets absorption and $A\\propto\\omega|\\mu|$",
-      "$\\hat\\mu=g\\mu_B\\hat{\\mathbf S}$; its matrix element sets electric-dipole lines",
-      "$\\hat\\mu=-e\\hat{\\mathbf r}$; its matrix element sets only the linewidth"
+      "$\\hat\\mu=g\\mu_B\\hat{\\mathbf S}$; its matrix element sets absorption and $A\\propto\\omega^3|\\mu|^2$",
+      "$\\hat\\mu=-e\\hat{\\mathbf r}$; its matrix element sets the linewidth and $A\\propto\\omega|\\mu|^2$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -1946,9 +1946,9 @@
      "prompt": "Why do higher excited states often have shorter lifetimes?",
      "choices": [
       "More decay channels and $A\\propto\\omega^3|\\mu|^2$ (a tendency, not a law)",
-      "Higher states always have fewer decay channels",
+      "Fewer decay channels but $A\\propto\\omega^{-3}|\\mu|^2$ (a tendency, not a law)",
       "Higher states have smaller dipoles, so $A\\propto\\omega^{-3}$",
-      "Excited electrons move faster and escape the atom"
+      "Larger orbits give smaller dipoles, so $A\\propto\\omega^3/|\\mu|^2$ dominates"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -1965,7 +1965,7 @@
      "choices": [
       "Atoms ≪ λ, so $e^{i\\mathbf k\\cdot\\mathbf r}\\approx1$ across the atom",
       "Atoms ≫ λ, so the field varies strongly across the atom",
-      "The field is static, so only $\\mathbf B$ couples to the atom",
+      "Atoms ≪ λ, so $\\mathbf B$ dominates and $H'=-\\hat m\\cdot\\mathbf B$",
       "Magnetic terms dominate, so $H'=-\\hat m\\cdot\\mathbf B$ instead"
      ],
      "answer": 0,
@@ -1983,8 +1983,8 @@
      "choices": [
       "All d orbitals are even, so ⟨d|μ|d⟩ = 0 (Laporte); weak borrowing",
       "All d orbitals are odd, so ⟨d|μ|d⟩ is large but spin-forbidden",
-      "d electrons cannot interact with light at all",
-      "d–d transitions fall only in the X-ray region"
+      "All d orbitals are even, so ⟨d|μ|d⟩ is large; spin-orbit suppresses it",
+      "Δl = 0 is allowed in the dipole approximation; weak only in X-rays"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2001,7 +2001,7 @@
      "choices": [
       "μ is odd, so states need opposite parity (Δl = ±1)",
       "μ is even, so states need the same parity (Δl = 0)",
-      "Parity has no effect on electric-dipole transitions",
+      "μ is even, so states need opposite parity (Δl = ±1)",
       "μ is odd, so states need the same parity (Δl = ±2)"
      ],
      "answer": 0,
@@ -2019,8 +2019,8 @@
      "choices": [
       "ΔJ = 0, ±1 (not 0→0); Δm = 0 (π) or ±1 (σ±)",
       "ΔJ = ±2; Δm = 0 for every polarization",
-      "Any ΔJ is allowed; Δm = ±2 for circular light",
-      "ΔJ = 0 only; Δm = ±1 for linear light"
+      "ΔJ = 0, ±1, ±2; Δm = ±2 (σ±) for circular light",
+      "ΔJ = 0 only (0→0 allowed); Δm = ±1 for linear light"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2037,8 +2037,8 @@
      "choices": [
       "Point-group symmetry fixes nonzero tensor elements: dichroism",
       "All crystals absorb identically for every polarization",
-      "Polarization matters only for metals",
-      "Selection rules depend only on temperature"
+      "Lattice temperature fixes nonzero tensor elements: dichroism in metals",
+      "Crystal size fixes the absorption axes: dichroism set by thickness"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2056,7 +2056,7 @@
       "Decay $e^{-\\Gamma t/2}$ → Lorentzian, FWHM $1/(2\\pi\\tau)$",
       "Decay $e^{-\\Gamma t/2}$ → Gaussian, FWHM $2\\pi\\tau$",
       "Decay $e^{-\\Gamma t}$ → Lorentzian, FWHM $2\\pi/\\tau$",
-      "Lifetime has no effect on linewidth"
+      "Decay $e^{-\\Gamma t/2}$ → Lorentzian, FWHM $\\tau/2\\pi$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2090,9 +2090,9 @@
      "prompt": "Why does stimulated emission mirror the absorption spectrum?",
      "choices": [
       "Same dipole: $g_1\\sigma_{12}=g_2\\sigma_{21}$; McCumber for broad bands",
-      "Different dipoles: $\\sigma_{12}=\\sigma_{21}e^{-h\\nu/kT}$ always",
-      "Stimulated emission is always blue-shifted from absorption",
-      "Emission and absorption are unrelated for broad bands"
+      "Different dipoles: $\\sigma_{12}=\\sigma_{21}e^{-h\\nu/kT}$ for every band",
+      "Same dipole: $g_2\\sigma_{12}=g_1\\sigma_{21}$; emission blue-shifted by kT",
+      "Different dipoles: emission set by phonons; McCumber for narrow lines"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2110,7 +2110,7 @@
       "Radiative emits a photon; non-radiative goes to phonons; Φ = τ/τ_r",
       "Radiative goes to phonons; non-radiative emits IR photons",
       "Both emit photons; Φ = τ_r/τ",
-      "Non-radiative decay is always slower than radiative"
+      "Radiative emits a photon; non-radiative goes to phonons; Φ = τ_r/τ"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2231,7 +2231,7 @@
      "prompt": "State the Einstein A coefficient.",
      "choices": [
       "Spontaneous rate: $\\tau=1/A_{21}$, $A\\propto\\omega^3|\\mu_{21}|^2$",
-      "Stimulated rate per unit energy density: $A\\propto\\omega|\\mu_{21}|$",
+      "Stimulated rate per energy density: $\\tau=1/B_{21}$, $A\\propto\\omega|\\mu_{21}|$",
       "Spontaneous rate: $\\tau=A_{21}$, $A\\propto\\omega^{-3}|\\mu_{21}|^2$",
       "Collisional rate: $\\tau=1/A_{21}$, $A\\propto$ pressure"
      ],
@@ -2268,8 +2268,8 @@
      "choices": [
       "$g_1B_{12}=g_2B_{21}$ and $A_{21}/B_{21}=8\\pi h\\nu^3n^3/c^3$",
       "$B_{12}=g_2B_{21}$ and $A_{21}/B_{21}=8\\pi h\\nu^2/c^2$",
-      "$g_2B_{12}=g_1B_{21}$ and $A_{21}=B_{21}$",
-      "$B_{12}=B_{21}=A_{21}$ at all frequencies"
+      "$g_2B_{12}=g_1B_{21}$ and $A_{21}/B_{21}=8\\pi h\\nu^3n^3/c^3$",
+      "$g_1B_{12}=g_2B_{21}$ and $A_{21}/B_{21}=8\\pi h\\nu n/c$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2304,7 +2304,7 @@
      "choices": [
       "Intensity where absorption/gain halves: $\\alpha=\\alpha_0/(1+I/I_s)$",
       "Intensity where absorption doubles: $\\alpha=\\alpha_0(1+I/I_s)$",
-      "Intensity where all atoms reach the upper level",
+      "Intensity where gain doubles: $\\alpha=\\alpha_0/(1-I/I_s)$",
       "Intensity at which the material is damaged"
      ],
      "answer": 0,
@@ -2375,7 +2375,7 @@
      "prompt": "Give an example where the two-level approximation breaks down.",
      "choices": [
       "Broadband vibronic media or Λ systems with dark states (EIT)",
-      "An isolated atom illuminated far below saturation",
+      "An isolated atom driven far below saturation (I ≪ I_s) on one line",
       "A two-state spin in a weak resonant field",
       "A semiconductor at very low carrier density"
      ],
@@ -2485,7 +2485,7 @@
       "Homogeneous: same Lorentzian for all; inhomogeneous: spread centers, hole burning",
       "Homogeneous: Doppler (Gaussian); inhomogeneous: lifetime (Lorentzian)",
       "Homogeneous lines burn spectral holes; inhomogeneous lines saturate uniformly",
-      "They differ only in total linewidth"
+      "Homogeneous: spread centers, hole burning; inhomogeneous: same Lorentzian"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2502,8 +2502,8 @@
      "choices": [
       "Higher Q narrows the cavity line; $\\Delta\\nu_\\text{ST}\\propto h\\nu\\Delta\\nu_c^2/P$",
       "Higher Q broadens the cavity line; $\\Delta\\nu_\\text{ST}\\propto P/\\Delta\\nu_c$",
-      "Q only sets output power, not linewidth",
-      "Linewidth depends only on the gain bandwidth"
+      "Higher Q narrows the cavity line; $\\Delta\\nu_\\text{ST}\\propto P\\,\\Delta\\nu_c^2/h\\nu$",
+      "Higher Q narrows the gain line; $\\Delta\\nu_\\text{ST}\\propto\\Delta\\nu_g/P$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2519,8 +2519,8 @@
      "prompt": "Describe the Ti:sapphire gain mechanism.",
      "choices": [
       "Vibronic Ti³⁺: broad ~500 nm absorption, 650–1100 nm emission",
-      "A narrow Ti atomic line at 800 nm in a three-level scheme",
-      "Band-to-band recombination of carriers in the sapphire host",
+      "Atomic Ti line at 800 nm: narrow ~1 nm absorption, three-level scheme",
+      "Band-to-band sapphire: broad ~150 nm absorption, 400–500 nm emission",
       "Vibronic Ti³⁺ with emission confined to a narrow 532 nm line"
      ],
      "answer": 0,
@@ -2537,9 +2537,9 @@
      "prompt": "What limits maximum laser output power?",
      "choices": [
       "Thermal effects, damage, nonlinearities and pump brightness",
-      "Only mirror diameter and the color of the coatings",
-      "Only the quantum efficiency of the active ion",
-      "Only the speed of light inside the gain medium"
+      "Mirror diameter, coating color, and the cavity length",
+      "Quantum efficiency, ion concentration, and the output wavelength",
+      "Speed of light in the medium, Q factor, and the pump polarization"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2574,8 +2574,8 @@
      "choices": [
       "Cavity changes the local DOS: $F_P=\\frac{3}{4\\pi^2}(\\lambda/n)^3Q/V$",
       "Cavity changes the dipole: $F_P=\\frac{3}{4\\pi^2}(\\lambda/n)^3V/Q$",
-      "Cavities always slow emission by a factor Q",
-      "Purcell enhancement depends only on the emitter"
+      "Cavity changes the dipole: $F_P=Q$, independent of mode volume",
+      "Emitter changes the DOS: $F_P=\\frac{3}{4\\pi^2}(\\lambda/n)^2V$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2591,7 +2591,7 @@
      "prompt": "What is slow light in photonic crystals?",
      "choices": [
       "Near a band edge v_g is small; interaction and loss grow",
-      "Absorption slows the phase velocity to zero",
+      "Near a band edge v_p is small; absorption sets the speed",
       "Light is stored in a long fiber delay loop",
       "The phase velocity vanishes inside bulk glass"
      ],
@@ -2768,7 +2768,7 @@
      "prompt": "What is rovibrational coupling?",
      "choices": [
       "Vibrational transitions with ΔJ = ±1, giving P and R branches",
-      "Vibrational transitions with ΔJ = 0 only, giving one line",
+      "Vibrational transitions with ΔJ = 0, giving a single Q branch",
       "Rotation changing the electronic state, giving bands",
       "Coupling of nuclear and electron spin, giving hyperfine lines"
      ],
@@ -2823,8 +2823,8 @@
      "choices": [
       "Natural and pressure (Lorentzian) plus Doppler (Gaussian): Voigt",
       "Natural (Gaussian) and Doppler (Lorentzian): Voigt",
-      "Only Doppler broadening, always Gaussian",
-      "Only pressure broadening, always Gaussian"
+      "Doppler (Lorentzian) plus natural and pressure (Gaussian): Voigt",
+      "Pressure (Gaussian) plus Doppler and natural (Lorentzian): Voigt"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2876,7 +2876,7 @@
      "prompt": "Give an application of molecular rotational sensing.",
      "choices": [
       "Rotational spectra fingerprint gases (astronomy, trace gas)",
-      "Microwave ovens heat food by rotational resonance",
+      "Rotational absorption heats food in microwave ovens (2.45 GHz)",
       "Rotational lines carry data in optical fibers",
       "Rotational absorption is used to cut metals"
      ],
@@ -2931,7 +2931,7 @@
      "choices": [
       "They need thermally excited molecules, reduced by $e^{-\\hbar\\Omega/kT}$",
       "They need ground-state molecules, which are rare at 300 K",
-      "Anti-Stokes photons are reabsorbed by the sample",
+      "Anti-Stokes photons are reabsorbed, reduced by $e^{-\\alpha L}$ in the sample",
       "Their cross-section is zero by symmetry"
      ],
      "answer": 0,
@@ -2949,8 +2949,8 @@
      "choices": [
       "Polarizability must change; with an inversion center, IR and Raman exclude",
       "Dipole must change; with an inversion center, all modes are both",
-      "Polarizability must stay constant; mutual exclusion never applies",
-      "Only non-polar molecules are Raman active"
+      "Dipole must stay constant; with an inversion center, IR and Raman coincide",
+      "Polarizability must change; with an inversion center, all modes are IR active"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -2986,7 +2986,7 @@
       "It needs a polarizability change, not a dipole (N₂, O₂ active)",
       "It needs a permanent dipole, which non-polar molecules lack",
       "It uses magnetic-dipole transitions present in all molecules",
-      "It works only with ions in solution"
+      "It needs an ionic bond, which N₂ and O₂ form only in solution"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -3002,7 +3002,7 @@
      "prompt": "How does resonance Raman enhance the signal?",
      "choices": [
       "Excitation near an electronic transition: 10³–10⁶ enhancement",
-      "Excitation far from any transition: 10³–10⁶ enhancement",
+      "Excitation far below any transition: ~10 enhancement from ω⁴ scaling",
       "Cooling the sample to freeze vibrations",
       "Using longer wavelengths to suppress fluorescence"
      ],
@@ -3021,7 +3021,7 @@
      "choices": [
       "Plasmon-enhanced local fields: ~$|E_\\text{loc}/E_0|^4$, up to 10¹⁰",
       "Plasmon-enhanced local fields: ~$|E_\\text{loc}/E_0|^2$, up to 10²",
-      "Surface chemistry alone: ~10⁴ for any metal",
+      "Surface chemistry alone: ~$|E_\\text{loc}/E_0|^4$, up to 10⁴ for any metal",
       "Cooling the substrate to raise the Raman cross-section"
      ],
      "answer": 0,
@@ -3094,7 +3094,7 @@
       "Lower viscosity at higher T: τ ∝ η/T falls, peak moves up",
       "Higher viscosity at higher T: τ ∝ η/T rises, peak moves down",
       "τ ∝ T: the loss peak moves down in frequency as T rises",
-      "τ is independent of T; only the peak height changes"
+      "Higher T raises the barrier: τ ∝ e^{−E_a/kT} rises, peak moves down"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -3111,8 +3111,8 @@
      "choices": [
       "ε = ε′ ± iε″ by convention, with ε″ > 0 meaning loss",
       "ε = ε′ + iε″ in both conventions, with ε″ < 0 meaning loss",
-      "ε is purely imaginary for any lossless dielectric",
-      "ε = ε′ − iε″ always, with ε″ < 0 meaning gain is impossible"
+      "ε = ε′ + iε″ with ε″ < 0 meaning loss in both conventions",
+      "ε = ε′ − iε″ with ε″ > 0 meaning gain in the physics convention"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -3182,7 +3182,7 @@
      "prompt": "How do hydrogen bonds affect the dielectric spectrum of water?",
      "choices": [
       "Cooperative H-bond breaking slows reorientation (8 ps) plus fast modes",
-      "H-bonds stop reorientation entirely, removing the microwave loss",
+      "H-bond network locks dipoles, shifting relaxation to ~1 µs (kHz loss)",
       "H-bonds speed reorientation to ~10 fs",
       "H-bonds make water nonpolar at microwave frequencies"
      ],
@@ -3219,7 +3219,7 @@
      "choices": [
       "Strong fields approach full alignment, so ε falls (saturation)",
       "Strong fields align dipoles without limit, so ε grows",
-      "Weak fields stop dipole rotation entirely",
+      "Strong fields break up the dipoles, so ε rises (Langevin limit)",
       "Saturation raises ε linearly with field strength"
      ],
      "answer": 0,
@@ -3236,7 +3236,7 @@
      "prompt": "Give an application exploiting dipolar relaxation.",
      "choices": [
       "Microwave heating; dielectric monitoring of curing/moisture",
-      "Frequency doubling of near-IR lasers in polar liquids",
+      "Frequency doubling in polar liquids; dielectric monitoring of SHG",
       "Erbium-doped fiber amplification in the C band",
       "Anti-reflection coatings for silicon solar cells"
      ],
@@ -3379,7 +3379,7 @@
       "Linear acoustic branches up to Ω_D (3N modes): C ∝ T³ at low T",
       "All atoms vibrate at one frequency Ω_E, giving C ∝ e^{−Ω_E/T} at low T",
       "Linear acoustic branches up to Ω_D (3N modes): C ∝ T at low T",
-      "Optical branches only, with C independent of temperature"
+      "Optical branches up to Ω_D (3N modes): C ∝ T² at low T"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -3397,7 +3397,7 @@
       "Electron coupling to LO phonons via their macroscopic E field",
       "Electron coupling to TA phonons through shear strain in nonpolar crystals",
       "Electron–electron Coulomb scattering in polar crystals",
-      "Electron coupling to acoustic phonons through piezoelectric charge only"
+      "Electron coupling to LA phonons via the deformation potential"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -3413,7 +3413,7 @@
      "prompt": "Define polariton.",
      "choices": [
       "Mixed light–matter state from strong photon–TO (or exciton) coupling",
-      "A photon confined in a dielectric cavity without any material excitation",
+      "Cavity photon with an effective mass from mirror curvature (no coupling)",
       "A phonon bound to a charged impurity, with a gap at ω_TO",
       "A spin-polarized electron moving through a ferromagnet"
      ],
@@ -3433,7 +3433,7 @@
       "More phonons shorten τ, so μ = eτ/m* falls as T rises",
       "More phonons lengthen τ, so μ = eτ/m* rises as T rises",
       "Phonons add carriers, so mobility rises with temperature",
-      "Phonons change m* only, so μ falls as T rises"
+      "Phonons raise m*, so μ = eτ/m* falls as T rises at fixed τ"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -3521,8 +3521,8 @@
      "prompt": "Explain direct vs indirect gap.",
      "choices": [
       "Direct: extrema at the same k; indirect: a phonon must supply momentum",
-      "Direct: extrema at different k; indirect: vertical transitions only",
-      "Direct gaps are always narrower than indirect gaps",
+      "Direct: extrema at different k; indirect: a photon supplies momentum",
+      "Direct: extrema at the same k; indirect: an exciton supplies energy",
       "Indirect gaps emit light more efficiently than direct gaps"
      ],
      "answer": 0,
@@ -3594,8 +3594,8 @@
      "choices": [
       "Intraband carrier absorption needing phonons/impurities; α ∝ Nλ^p, p≈2–3",
       "Interband absorption by free carriers across E_g; α ∝ N/λ²",
-      "Excitonic absorption by free carriers below E_g",
-      "Intraband absorption that falls with wavelength, α ∝ Nλ⁻³"
+      "Excitonic carrier absorption needing defects; α ∝ N/λ, below E_g",
+      "Intraband carrier absorption needing photons only; α ∝ Nλ⁻³, p ≈ −3"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -3612,8 +3612,8 @@
      "choices": [
       "Step-like 2D DOS piles carriers at the edge: higher differential gain",
       "Wells raise the band gap and suppress band-edge absorption",
-      "Wells remove phonons so carriers can't scatter",
-      "Wells eliminate Auger recombination entirely"
+      "3D parabolic DOS spreads carriers: lower transparency density",
+      "Quantum confinement removes Auger: higher differential gain"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -3647,8 +3647,8 @@
      "prompt": "Describe optical pumping of semiconductors.",
      "choices": [
       "Above-gap photons make e–h pairs that cool; gain if $E_{Fn}-E_{Fp}>h\\nu$",
-      "Below-gap photons create inversion directly between bands",
-      "Pumping heats the lattice without creating carriers",
+      "Below-gap photons make e–h pairs directly; gain if $E_{Fn}-E_{Fp}<h\\nu$",
+      "Above-gap photons heat the lattice; gain if $E_g>h\\nu$ at the pump",
       "Carriers stay hot for microseconds before cooling"
      ],
      "answer": 0,
@@ -3810,7 +3810,7 @@
      "choices": [
       "Detailed balance with Planck requires $g_1B_{12}=g_2B_{21}$ and $A\\propto\\nu^3B$",
       "Detailed balance with Planck requires $B_{12}=0$ and $A=B$",
-      "Planck's law follows from spontaneous emission alone, with no B",
+      "Detailed balance with Planck requires $g_2B_{12}=g_1B_{21}$ and $A\\propto\\nu^2B$",
       "Planck's law requires $A\\propto\\nu^{-3}B$ and $B_{12}=2B_{21}$"
      ],
      "answer": 0,
@@ -3883,7 +3883,7 @@
       "Layers at different T, Fraunhofer lines and atmospheric absorption",
       "The Sun is a coherent source with a single emission line",
       "The photosphere is perfectly isothermal",
-      "Only Rayleigh scattering in space distorts it"
+      "Rayleigh scattering in interplanetary dust removes the blue tail"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -3899,7 +3899,7 @@
      "prompt": "Give an application of blackbody radiation.",
      "choices": [
       "Thermal imaging, pyrometry, calibration, CMB cosmology",
-      "Raman spectroscopy of molecular vibrations",
+      "Raman spectroscopy, fluorescence lifetimes, and SHG imaging",
       "Erbium fiber amplifiers for the C band",
       "Holographic data storage in photorefractives"
      ],
@@ -3991,7 +3991,7 @@
       "Non-reciprocal: B fixes the sense, so a round trip doubles it",
       "Reciprocal: a round trip cancels it, like natural activity",
       "It needs chiral molecules and no magnetic field",
-      "It always rotates by exactly 90°"
+      "Non-reciprocal: chirality fixes the sense, so a round trip cancels it"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4099,7 +4099,7 @@
       "Off-diagonal ε ∝ M slightly rotates reflected polarization",
       "Magnetization makes the surface totally absorbing",
       "It is the Faraday effect observed in transmission",
-      "It requires no magnetization, only surface roughness"
+      "Off-diagonal ε ∝ M² slightly changes the reflected intensity only"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4115,9 +4115,9 @@
      "prompt": "Why is optical activity usually weak in gases?",
      "choices": [
       "Rotation scales with chiral number density",
-      "Gas-phase molecules are never chiral",
+      "Gas molecules rotate freely, averaging the chiral response to zero",
       "Free rotation cancels optical activity exactly",
-      "Gases are always racemic mixtures of both hands"
+      "Gases form racemic mixtures, so the two hands cancel"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4151,9 +4151,9 @@
      "prompt": "Summarize light–matter interaction in one sentence.",
      "choices": [
       "Fields drive charges, which re-radiate and modify the fields",
-      "Light and matter exchange energy only by absorption",
-      "Matter absorbs light but never re-radiates it",
-      "Light propagates independently of any matter present"
+      "Light and matter exchange energy through absorption alone",
+      "Matter absorbs light and converts it to heat without re-radiating",
+      "Light propagates through matter unchanged, apart from loss"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4225,7 +4225,7 @@
       "$A\\cos(\\omega t+\\phi)$ from a restoring force ∝ displacement",
       "$A\\cos(\\omega t+\\phi)$ from a restoring force ∝ velocity",
       "$Ae^{-\\gamma t}$ from a damping force ∝ displacement",
-      "Any periodic motion, such as a square wave, from any force"
+      "$A\\sin(\\omega t)+B$ from a constant force (square-law potential)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4243,7 +4243,7 @@
       "A wave is many oscillations whose phases are locked in space",
       "A wave is many oscillations with random, uncorrelated phases",
       "A wave is one oscillation whose amplitude grows in time",
-      "Waves can exist without any local oscillation at all"
+      "A wave is many oscillations whose frequencies vary in space"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4295,7 +4295,7 @@
      "prompt": "What does it mean for oscillation amplitudes to be correlated in space?",
      "choices": [
       "The phase at one point predicts the phase elsewhere (φ = kx)",
-      "The amplitude is the same at every point in space",
+      "The amplitude at one point predicts the amplitude elsewhere (|A| = const)",
       "Every point oscillates at a different frequency",
       "Points oscillate independently with random phases"
      ],
@@ -4385,7 +4385,7 @@
      "prompt": "Why is the general solution often written with cosine instead of sine?",
      "choices": [
       "Either works; cosine starts at max displacement and is Re{e^{iωt}}",
-      "Only cosine satisfies $\\ddot x+\\omega_0^2x=0$; sine gives a growing solution",
+      "Cosine is Re{e^{iωt}} and sine is Im{e^{iωt}}, so only cosine is physical",
       "Cosine has a different frequency than sine",
       "Cosine is required by energy conservation"
      ],
@@ -4422,7 +4422,7 @@
      "choices": [
       "T = 2π/ω = 1/f",
       "T = ω/2π = f",
-      "T = 2πω",
+      "T = 2πω = 2π/f",
       "T = 1/ω"
      ],
      "answer": 0,
@@ -4458,7 +4458,7 @@
      "choices": [
       "Sinusoids repeat every 2π, so phase matters only mod 2π",
       "Sinusoids repeat every π, so phase matters only mod π",
-      "Phase grows without bound and every value is distinct",
+      "Sinusoids repeat every 4π, so phase matters only mod 4π",
       "Phase is periodic because frequency is periodic"
      ],
      "answer": 0,
@@ -4475,7 +4475,7 @@
      "prompt": "What is the value of using complex exponentials for oscillations?",
      "choices": [
       "d/dt → iω, so linear ODEs become algebra",
-      "Complex fields carry more energy than real ones",
+      "d/dt → ω², so linear ODEs become first order",
       "They remove the need for initial conditions",
       "They make nonlinear problems linear"
      ],
@@ -4493,9 +4493,9 @@
      "prompt": "Why are real solutions extracted from complex expressions?",
      "choices": [
       "Measured fields are real; take Re{...} (careful with products)",
-      "Detectors respond to the full complex field, so Re{...} only removes noise",
+      "Measured fields are complex; take |...| (careful with sums)",
       "The imaginary part is the physical field",
-      "Real parts are needed only for magnetic fields"
+      "Measured fields are real; take Im{...} (careful with sums)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4530,7 +4530,7 @@
      "choices": [
       "Material resonances, plasma frequencies, cavity modes",
       "The detector bandwidth and sampling rate",
-      "The pulse repetition rate of the laser only",
+      "Pulse repetition rates, detector bandwidths, and sampling rates",
       "The speed of light divided by the wavelength in air"
      ],
      "answer": 0,
@@ -4548,8 +4548,8 @@
      "choices": [
       "c/n sets phase accumulation, interference, refraction",
       "It is the speed of energy transport in all media",
-      "It can never exceed c in any medium",
-      "It matters only for pulsed light"
+      "c/n sets energy transport, pulse delay, and dispersion",
+      "c·n sets phase accumulation, interference, and refraction"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4567,7 +4567,7 @@
       "$v_\\phi=\\omega/k$ (crests) vs $v_g=d\\omega/dk$ (envelope)",
       "$v_\\phi=d\\omega/dk$ (crests) vs $v_g=\\omega/k$ (envelope)",
       "$v_\\phi=k/\\omega$ (crests) vs $v_g=dk/d\\omega$ (envelope)",
-      "They are always equal inside matter"
+      "$v_\\phi=\\omega/k$ (envelope) vs $v_g=d\\omega/dk$ (crests)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4585,7 +4585,7 @@
       "Components travel at different speeds (β₂ ≠ 0): spreading and chirp",
       "Components are absorbed at different rates: narrowing",
       "The beam diffracts, lengthening the pulse in time",
-      "Reflections at the fiber ends overlap copies of the pulse"
+      "Components reflect at different depths (β₁ ≠ 0): spreading only"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4601,9 +4601,9 @@
      "prompt": "How does dispersion relate to material properties?",
      "choices": [
       "n(ω) from resonances (Sellmeier/Lorentz), linked to loss by KK",
-      "Only waveguide geometry, independent of resonances",
-      "Only free carriers, so only metals are dispersive",
-      "Only temperature gradients inside the material"
+      "n(ω) from waveguide geometry, linked to loss by Snell's law",
+      "n(ω) from free carriers (Drude), unrelated to loss",
+      "n(T) from thermal gradients, linked to loss by KK"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4639,7 +4639,7 @@
       "Small-amplitude, linear, non-dispersive systems",
       "Large-amplitude nonlinear systems such as shocks",
       "Diffusive systems such as heat conduction",
-      "Only quantum-mechanical particles"
+      "Small-amplitude, linear, dispersive, lossy systems"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4692,8 +4692,8 @@
      "choices": [
       "Small amplitudes give linear restoring forces, so superposition holds",
       "All waves are sinusoidal, so the equation must be linear",
-      "Energy conservation forces linearity at any amplitude",
-      "Infinite media are always linear"
+      "Energy conservation makes restoring forces linear, so superposition holds",
+      "Infinite media have no boundaries, so superposition holds"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4710,7 +4710,7 @@
      "choices": [
       "Any $f(x-vt)$ or $g(x+vt)$, shape preserved",
       "Only standing waves $\\sin kx\\cos\\omega t$",
-      "Only solutions decaying in time",
+      "Any $f(x-vt)e^{-t/\\tau}$, shape decaying in time",
       "Only $f(x)g(t)$ products with fixed nodes"
      ],
      "answer": 0,
@@ -4727,8 +4727,8 @@
      "prompt": "Why use complex traveling-wave solutions?",
      "choices": [
       "One complex number holds amplitude and phase; ∂ → ik, −iω",
-      "Complex waves carry more power than real waves",
-      "Real waves do not satisfy the wave equation",
+      "One complex number holds amplitude and power; ∂ → k, ω",
+      "One real number holds amplitude and phase; ∂ → −ik, iω",
       "Complex waves avoid the boundary conditions"
      ],
      "answer": 0,
@@ -4781,9 +4781,9 @@
      "prompt": "What is the general solution of the 1D wave equation?",
      "choices": [
       "d'Alembert: $f(x-vt)+g(x+vt)$",
-      "$A\\sin kx$ only, set by the boundary conditions",
+      "$A\\sin kx\\cos\\omega t$, set by the boundary conditions",
       "$e^{-x/v}$, decaying with distance",
-      "$f(x)\\,g(t)$ products only"
+      "$f(x)\\,g(t)$ products with fixed nodes"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4799,8 +4799,8 @@
      "prompt": "Why is the simple wave equation only valid under approximations?",
      "choices": [
       "Linear, lossless, non-dispersive, homogeneous media assumed",
-      "It is exact for any medium, including lossy and dispersive ones",
-      "It fails only at low frequencies",
+      "Nonlinear, lossy, dispersive, homogeneous media assumed",
+      "Linear, lossless, dispersive, anisotropic media assumed",
       "It assumes strongly nonlinear media"
      ],
      "answer": 0,
@@ -4817,7 +4817,7 @@
      "prompt": "What are boundary conditions and why do they matter?",
      "choices": [
       "Field constraints at interfaces; they set r, t and modes",
-      "Limits on the wavelength allowed in a medium",
+      "Limits on the allowed wavelength in each medium; they set n",
       "The edges of the numerical simulation grid",
       "Limits on the maximum source power"
      ],
@@ -4837,7 +4837,7 @@
       "A discontinuity needs a reflected wave; R + T = 1 if lossless",
       "Reflection needs an absorbing interface; R + T < 1 even when lossless",
       "Transmission requires matched polarizations",
-      "Waves reflect only at normal incidence"
+      "A discontinuity needs a reflected wave; R + T = 1 only at normal incidence"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4889,9 +4889,9 @@
      "prompt": "Can $r$ be negative, and what does that mean?",
      "choices": [
       "Yes: a π phase shift (low → high index for E)",
-      "No: r is a magnitude and always positive",
+      "No: r is a magnitude, so a sign has no physical meaning",
       "Yes: it means energy is absorbed",
-      "Yes: but only at metal surfaces"
+      "Yes: a π phase shift (high → low index for E)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4908,8 +4908,8 @@
      "choices": [
       "Yes (high → low index); power T = (n₂/n₁)|t|² still gives R+T=1",
       "No, because that would create energy at the interface",
-      "Yes, but only inside gain media",
-      "Yes, but only at grazing incidence"
+      "Yes (low → high index); power T = |t|² then exceeds 1 at gain",
+      "Yes (high → low index); power T = |t|² then gives R+T > 1"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -4998,8 +4998,8 @@
      "choices": [
       "Stacks become matrix products that include all multiple reflections",
       "They neglect multiple reflections to save computation",
-      "They work only for a single interface",
-      "They avoid complex numbers entirely"
+      "Each interface becomes a scalar ratio, ignoring multiple reflections",
+      "Stacks become matrix sums that exclude phase from propagation"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5015,8 +5015,8 @@
      "prompt": "How do you interpret the elements of a transmission matrix?",
      "choices": [
       "Propagation phases $e^{\\pm i\\delta}$ and interface mixing; r, t from ratios",
-      "Each element is directly a power reflectance or transmittance of one layer",
-      "Diagonal elements are absorbances of each layer",
+      "Layer powers $|r|^2$ and $|t|^2$ directly, with no phase information",
+      "Layer absorbances on the diagonal and phases off the diagonal",
       "They give the output polarization ellipse"
      ],
      "answer": 0,
@@ -5035,7 +5035,7 @@
       "Part reflects, part transmits; ω and tangential k conserved",
       "All of it transmits when the indices differ, but the frequency shifts",
       "The frequency changes on transmission",
-      "Only TE light transmits at oblique incidence"
+      "Part reflects, part transmits; λ and tangential E conserved"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5105,9 +5105,9 @@
      "prompt": "Why do oscillations, waves and interference matter in optics?",
      "choices": [
       "Light is a wave: everything follows from superposed phases",
-      "Light is only particles, so waves are irrelevant",
-      "Oscillations matter only below radio frequencies",
-      "Only geometric optics matters at visible wavelengths"
+      "Light is a particle: everything follows from photon counting",
+      "Light is a ray: everything follows from Snell's law",
+      "Light is a current: everything follows from circuit theory"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5192,9 +5192,9 @@
      "prompt": "What is a scalar field and how does it differ from a vector field?",
      "choices": [
       "Scalar: one number per point; vector: magnitude and direction",
-      "Scalar: varies only in time; vector: varies only in space and direction",
+      "Scalar: one number per point; vector: three numbers with no direction",
       "Vector fields are constant; scalar fields vary",
-      "There is no difference in three dimensions"
+      "Scalar: magnitude and direction; vector: one number per point"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5246,9 +5246,9 @@
      "prompt": "What is a basis vector?",
      "choices": [
       "An independent spanning set giving unique expansions",
-      "Any set of unit-length vectors",
+      "A set of unit-length vectors giving non-unique expansions",
       "The longest vector in a given set",
-      "Vectors pointing along the coordinate axes only"
+      "A set of axis-aligned vectors giving unique magnitudes"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5264,8 +5264,8 @@
      "prompt": "What does it mean for a coordinate system to be orthogonal?",
      "choices": [
       "Basis vectors are perpendicular everywhere: $\\hat e_i\\cdot\\hat e_j=\\delta_{ij}$",
-      "All coordinate lines are straight and share the same units everywhere",
-      "All coordinate lines are straight",
+      "Basis vectors have unit length everywhere: $|\\hat e_i|=1$",
+      "Basis vectors are fixed everywhere: $\\partial\\hat e_i/\\partial x_j=0$",
       "Basis vectors are parallel everywhere"
      ],
      "answer": 0,
@@ -5427,7 +5427,7 @@
      "choices": [
       "Uphill, ⟂ contours; E = −∇V points downhill",
       "Along contours; E = ∇V points uphill",
-      "The curvature of the terrain",
+      "Steepest curvature, ∥ contours; E = −∇²V points downhill",
       "The average height of the terrain"
      ],
      "answer": 0,
@@ -5464,7 +5464,7 @@
       "Positive: source (outflow); negative: sink (inflow)",
       "Positive: clockwise rotation; negative: counterclockwise",
       "Positive: field points right; negative: left",
-      "Both mean the field is uniform"
+      "Positive: sink (inflow); negative: source (outflow)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5534,8 +5534,8 @@
      "prompt": "Why is the curl of a gradient always zero?",
      "choices": [
       "Mixed partials commute: gradients are conservative",
-      "Gradients are always zero fields, so any derivative of them vanishes",
-      "Curl acts only on fields with sources",
+      "Gradients are divergence-free, so their curl vanishes",
+      "Mixed partials anticommute: gradients are solenoidal",
       "It isn't zero in curved coordinates"
      ],
      "answer": 0,
@@ -5552,8 +5552,8 @@
      "prompt": "Why is the divergence of a curl always zero?",
      "choices": [
       "Mixed partials commute: pure circulation has no source",
-      "Curls are always zero fields, so their divergence vanishes trivially",
-      "It holds only in two dimensions",
+      "Curls are irrotational, so their divergence vanishes",
+      "Mixed partials anticommute: pure circulation has a source",
       "Divergence ignores direction"
      ],
      "answer": 0,
@@ -5608,7 +5608,7 @@
       "$\\nabla(\\nabla\\cdot\\mathbf A)-\\nabla\\times\\nabla\\times\\mathbf A$; gives the vector wave equation",
       "$\\nabla\\times\\nabla\\times\\mathbf A-\\nabla(\\nabla\\cdot\\mathbf A)$; gives Gauss's law",
       "$\\nabla^2|\\mathbf A|$, the Laplacian of the magnitude",
-      "$\\nabla\\cdot(\\nabla\\times\\mathbf A)$, always zero"
+      "$\\nabla\\cdot(\\nabla\\times\\mathbf A)$; gives the continuity equation"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5644,7 +5644,7 @@
       "$\\iint\\mathbf F\\cdot\\hat n\\,dA$",
       "$\\int\\mathbf F\\cdot d\\mathbf l$",
       "$\\iiint|\\mathbf F|\\,dV$",
-      "$\\nabla\\cdot\\mathbf F$"
+      "$\\iint\\mathbf F\\times\\hat n\\,dA$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5697,7 +5697,7 @@
      "choices": [
       "When F = ∇φ (curl-free, simply connected)",
       "When the path is a straight line",
-      "Always, for any field",
+      "When F = ∇×A (divergence-free, any region)",
       "When F has nonzero curl"
      ],
      "answer": 0,
@@ -5752,7 +5752,7 @@
       "To turn geometric integrals into ordinary ones",
       "To make the integral path-independent",
       "To remove vector quantities",
-      "It's needed only in Cartesian coordinates"
+      "To turn ordinary integrals into geometric ones"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5806,7 +5806,7 @@
       "Divergence → sources, curl → vortices; together fix the field",
       "Divergence gives magnitude, curl gives direction",
       "Both carry the same information",
-      "They apply only to static fields"
+      "Divergence → vortices, curl → sources; together fix the field"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5822,9 +5822,9 @@
      "prompt": "Can a field have both divergence and curl?",
      "choices": [
       "Yes, e.g. a rotating source or E with ρ and changing B",
-      "No: a field with divergence is always irrotational, and vice versa",
-      "Only in one dimension",
-      "Only magnetic fields can"
+      "No: divergence forces zero curl, e.g. a point charge's E",
+      "Yes, but only for a static field in one dimension",
+      "Yes, but only for B, e.g. inside a solenoid with ρ"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5840,7 +5840,7 @@
      "prompt": "Why are line and surface integrals used in electromagnetism?",
      "choices": [
       "Maxwell's integral laws use EMF, MMF and flux integrals",
-      "Only differential forms appear in EM; integrals are used just for plotting",
+      "Maxwell's differential laws use only div and curl at points",
       "To avoid using vector calculus",
       "To compute particle masses"
      ],
@@ -5860,7 +5860,7 @@
       "Curvilinear unit vectors point differently at each point",
       "Unit vectors grow in length as you move away from the origin",
       "Unit vectors depend on time",
-      "They change only in Cartesian coordinates"
+      "Cartesian unit vectors point differently at each point"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5876,7 +5876,7 @@
      "prompt": "How does the gradient define a surface normal?",
      "choices": [
       "∇f ⟂ level surfaces, so n̂ = ∇f/|∇f|",
-      "∇f is tangent to level surfaces",
+      "∇f is tangent to level surfaces, so n̂ = ∇×f/|∇f|",
       "∇f points along contour lines",
       "Gradients have no relation to normals"
      ],
@@ -5895,7 +5895,7 @@
      "choices": [
       "It orients flux, splits normal/tangential BCs, gives rays",
       "It defines the coordinate origin and the units used for each axis",
-      "It is used only for plotting",
+      "It sets the coordinate origin, the units, and the field magnitude",
       "It sets the field magnitude"
      ],
      "answer": 0,
@@ -5948,9 +5948,9 @@
      "prompt": "What is a conservative field?",
      "choices": [
       "Path-independent: F = −∇φ, zero circulation",
-      "A field with zero divergence",
+      "Divergence-free: F = ∇×A, zero flux",
       "A field that conserves its magnitude",
-      "Any static field"
+      "Time-independent: ∂F/∂t = 0, zero circulation"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -5966,7 +5966,7 @@
      "prompt": "Give an example of a non-conservative field.",
      "choices": [
       "Induced E around changing flux: ∮E·dl ≠ 0",
-      "The electrostatic field of a point charge",
+      "Static E of a point charge: ∮E·dl = 0",
       "Uniform gravity near Earth",
       "The gradient of a temperature field"
      ],
@@ -6002,9 +6002,9 @@
      "prompt": "When do the divergence and Stokes theorems apply?",
      "choices": [
       "Smooth fields; piecewise-smooth, properly oriented surfaces",
-      "Only for constant fields defined over flat, two-dimensional regions",
-      "Only in two dimensions",
-      "Only for conservative fields"
+      "Constant fields; flat, unoriented two-dimensional regions",
+      "Smooth fields; closed curves in two dimensions",
+      "Conservative fields; surfaces with no boundary"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6038,8 +6038,8 @@
      "prompt": "Why is vector calculus essential in electromagnetism?",
      "choices": [
       "Maxwell's laws are div/curl statements; all else follows",
-      "EM fields are scalars, so vector calculus is needed only for forces",
-      "Only to compute forces",
+      "Maxwell's laws are scalar statements; vectors enter only in forces",
+      "Maxwell's laws are integral statements; div/curl add nothing new",
       "It isn't needed in electromagnetism"
      ],
      "answer": 0,
@@ -6057,8 +6057,8 @@
      "choices": [
       "Divergence: fields ↔ sources; curl: E and H coupled in time",
       "Curl: fields ↔ sources; divergence: coupling in time",
-      "Only divergence equations appear",
-      "Only curl equations appear"
+      "Divergence: E and H coupled in time; curl: fields ↔ sources",
+      "Curl: E ↔ charges; divergence: H ↔ currents in time"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6074,8 +6074,8 @@
      "prompt": "Why is vector calculus foundational for optics?",
      "choices": [
       "Light is a vector field obeying Maxwell's equations",
-      "Optics uses only scalar algebra",
-      "Vector calculus is needed only for magnets",
+      "Light is a scalar field obeying the Helmholtz equation",
+      "Light is a ray bundle obeying Fermat's principle",
       "Optics is purely geometric"
      ],
      "answer": 0,
@@ -6164,8 +6164,8 @@
      "prompt": "Why do magnetic field lines always form closed loops?",
      "choices": [
       "No monopoles: ∇·B = 0",
-      "B is always circular around wires",
-      "All currents form closed loops",
+      "B always circles current, so lines must close",
+      "Currents form closed loops: ∇·J = 0",
       "μ is constant in every material"
      ],
      "answer": 0,
@@ -6220,7 +6220,7 @@
       "$q(\\mathbf E+\\mathbf v\\times\\mathbf B)$; the magnetic part does no work",
       "$q(\\mathbf E+\\mathbf v\\times\\mathbf B)$; the electric part does no work",
       "$q(\\mathbf E\\times\\mathbf B)$; both parts do work",
-      "$q\\mathbf v\\cdot\\mathbf B$; only moving charges feel E"
+      "$q(\\mathbf v\\times\\mathbf E+\\mathbf B)$; the magnetic part does work"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6236,9 +6236,9 @@
      "prompt": "How do the integral forms of Maxwell's equations relate to the physical world?",
      "choices": [
       "Measurable finite-region statements, valid across discontinuities",
-      "They are approximations to the differential forms, valid only in vacuum",
+      "Point-by-point statements, valid only where fields are smooth",
       "Approximations of the differential forms",
-      "Valid only in vacuum"
+      "Approximate finite-region statements, valid only in vacuum"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6272,7 +6272,7 @@
      "prompt": "How does Stokes' theorem apply to Maxwell's equations?",
      "choices": [
       "Converts Faraday/Ampère between forms; thin loops give tangential BCs",
-      "It derives Gauss's law from Faraday's law and gives normal-component BCs",
+      "Converts Gauss's law between forms; thin pillboxes give normal BCs",
       "Gives the normal-component BCs",
       "Defines the charge density"
      ],
@@ -6309,7 +6309,7 @@
      "choices": [
       "Faraday on a shrinking loop: $d\\Phi_B/dt\\to0$",
       "Gauss on a shrinking pillbox: $Q_\\text{enc}\\to0$",
-      "Charges can't sit on a dielectric surface",
+      "Ampère on a shrinking loop: $I_\\text{enc}\\to0$",
       "It isn't continuous at dielectric interfaces"
      ],
      "answer": 0,
@@ -6328,7 +6328,7 @@
       "$\\hat n\\cdot(\\mathbf D_1-\\mathbf D_2)=\\rho_s$",
       "$\\hat n\\times(\\mathbf D_1-\\mathbf D_2)=\\rho_s$",
       "$\\hat n\\cdot(\\mathbf D_1-\\mathbf D_2)=\\mathbf J_s$",
-      "$\\hat n\\cdot(\\mathbf E_1-\\mathbf E_2)=0$ always"
+      "$\\hat n\\cdot(\\mathbf E_1-\\mathbf E_2)=\\rho_s/\\varepsilon_0$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6381,7 +6381,7 @@
      "choices": [
       "Changing B curls E and changing E curls H, each regenerating the other",
       "Static charges radiate because their field is time-independent",
-      "Only E changes in time while B stays fixed",
+      "Changing E curls B but changing B leaves E unchanged, so fields decay",
       "Waves need a material medium to carry the oscillation"
      ],
      "answer": 0,
@@ -6416,7 +6416,7 @@
      "prompt": "What is the physical meaning of curl of a field?",
      "choices": [
       "Circulation per area, driven by currents and changing fields",
-      "Net outward flux per unit volume, driven only by free and bound charges",
+      "Net outward flux per unit volume, driven by charges and currents",
       "Field energy density at a point",
       "The divergence squared"
      ],
@@ -6470,9 +6470,9 @@
      "prompt": "Why are Maxwell's equations the foundation of classical electromagnetism?",
      "choices": [
       "With Lorentz force and constitutive relations, they cover all classical EM",
-      "They cover only electrostatics and magnetostatics; radiation needs extra laws",
+      "With Coulomb's law and Ohm's law, they cover only quasi-static EM",
       "They include quantum effects such as photons",
-      "They apply only in vacuum, not in matter"
+      "With the Lorentz force alone, they cover EM in vacuum but not in matter"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6489,7 +6489,7 @@
      "choices": [
       "Inside E = 0; at the surface tangential E = 0",
       "Inside E is maximal; at the surface normal E = 0",
-      "Fields pass through a perfect conductor unchanged",
+      "Inside E = 0; at the surface normal E = 0 and tangential E jumps",
       "Inside B = 0 at all frequencies, including DC"
      ],
      "answer": 0,
@@ -6508,7 +6508,7 @@
       "$\\nabla\\cdot\\mathbf J+\\partial_t\\rho=0$: charge conservation",
       "$\\nabla\\times\\mathbf J+\\partial_t\\rho=0$: current conservation",
       "$\\nabla\\cdot\\mathbf J=\\rho$: current equals charge",
-      "$\\partial_t\\mathbf J=0$: currents never change"
+      "$\\nabla\\cdot\\mathbf J-\\partial_t\\rho=0$: charge creation"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6526,7 +6526,7 @@
       "Curl of Faraday + Ampère–Maxwell gives $\\nabla^2\\mathbf E=\\mu\\varepsilon\\partial_t^2\\mathbf E$",
       "Curl of Gauss + Faraday gives $\\nabla^2\\mathbf E=\\mu\\varepsilon\\partial_t\\mathbf E$",
       "The Lorentz force law gives $\\nabla^2\\mathbf E=0$",
-      "Waves appear only when sources are present"
+      "Curl of Ampère + Gauss gives $\\nabla^2\\mathbf E=\\mu\\varepsilon\\partial_t^2\\mathbf B$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6543,7 +6543,7 @@
      "choices": [
       "Spatial curvature balanced by temporal acceleration: motion at $1/\\sqrt{\\mu\\varepsilon}$",
       "Spatial curvature balanced by a first time derivative: the field diffuses at $\\sqrt{\\mu\\varepsilon}$",
-      "Fields decay exponentially from their sources",
+      "Spatial curvature balanced by temporal decay: attenuation at $1/\\sqrt{\\mu\\varepsilon}$",
       "Fields stay constant once established"
      ],
      "answer": 0,
@@ -6578,7 +6578,7 @@
      "prompt": "What happens to field energy at material boundaries?",
      "choices": [
       "Incident flux splits into reflected + transmitted (+absorbed)",
-      "All incident energy is reflected at a dielectric interface",
+      "Incident flux splits into reflected + stored at the interface (zero thickness)",
       "Energy is created at the interface to satisfy the BCs",
       "Energy is lost into the zero-thickness interface"
      ],
@@ -6615,7 +6615,7 @@
      "choices": [
       "Response ∝ field, so superposition holds",
       "Properties uniform in space",
-      "Properties identical in all directions",
+      "Response independent of direction, so D ∥ E",
       "Zero absorption at all frequencies"
      ],
      "answer": 0,
@@ -6650,7 +6650,7 @@
      "prompt": "What is an isotropic medium?",
      "choices": [
       "Same response in every direction (scalar ε, D ∥ E)",
-      "Same response at every position in the medium (scalar ε, D ∥ E only locally)",
+      "Same response at every position (uniform ε, D ∦ E allowed)",
       "Same response at every frequency",
       "Same response at every field strength"
      ],
@@ -6669,8 +6669,8 @@
      "choices": [
       "Energy becomes heat; complex k, decay $e^{-\\alpha z}$",
       "Energy is stored; real k, constant amplitude",
-      "The wave speeds up and gains amplitude",
-      "The frequency decreases along the path"
+      "Energy becomes heat; real k, decay $e^{-\\alpha t}$ in time only",
+      "Energy is reflected; imaginary ω, growth $e^{+\\alpha z}$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6688,7 +6688,7 @@
       "Folds conduction loss into ε: $\\varepsilon_c=\\varepsilon-j\\sigma/\\omega$",
       "Folds magnetic loss into ε: $\\varepsilon_c=\\varepsilon-j\\mu/\\omega$",
       "Describes gain: $\\varepsilon_c=\\varepsilon+j\\sigma\\omega$",
-      "Used only for static fields: $\\varepsilon_c=\\varepsilon\\sigma$"
+      "Folds dispersion into ε: $\\varepsilon_c=\\varepsilon+j\\,d\\varepsilon/d\\omega$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6723,8 +6723,8 @@
      "choices": [
       "Power in = d(stored energy)/dt + J·E dissipation",
       "Power in = stored energy × frequency",
-      "Charge in = charge out through any surface",
-      "Fields are always divergence-free"
+      "Power in = d(stored energy)/dt − J·E generation",
+      "Charge in = d(stored charge)/dt + ∇·J"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6742,7 +6742,7 @@
       "$e^{j\\omega t}$ makes ∂/∂t → jω: solve one frequency at a time",
       "$e^{j\\omega t}$ makes ∂/∂x → jk: solve one position at a time",
       "Assume static fields and ignore ω",
-      "Required only for nonlinear media"
+      "$e^{j\\omega t}$ makes ∂/∂t → ω²: solve all frequencies at once"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6776,9 +6776,9 @@
      "prompt": "What is the frequency domain?",
      "choices": [
       "Fourier components; LTI media act on each ω independently",
-      "Positive times only; causality enforced explicitly",
+      "Laplace components; LTI media couple different ω together",
       "The range of detector bandwidths",
-      "Monochromatic sources only"
+      "Fourier components; nonlinear media act on each ω independently"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6795,8 +6795,8 @@
      "choices": [
       "Adds loss: α ≈ (σ/2)√(μ/ε) low-loss; α = β = 1/δ good conductor",
       "Adds speed: phase velocity rises as v ≈ c(1+σ/ωε), with no attenuation",
-      "Adds gain proportional to σ",
-      "No effect at optical frequencies in any material"
+      "Adds gain: α ≈ −(σ/2)√(μ/ε), growing with σ",
+      "Adds loss only at DC: α = 0 above the plasma frequency for any σ"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6830,8 +6830,8 @@
      "prompt": "What are the boundary conditions for $\\mathbf H$?",
      "choices": [
       "Tangential: $\\hat n\\times\\Delta\\mathbf H=\\mathbf J_s$; normal: $\\mu_1H_{1n}=\\mu_2H_{2n}$",
-      "Normal: $\\hat n\\cdot\\Delta\\mathbf H=\\mathbf J_s$; tangential always continuous",
-      "Tangential H always zero; normal H continuous",
+      "Normal: $\\hat n\\cdot\\Delta\\mathbf H=J_s$; tangential: $\\mu_1H_{1t}=\\mu_2H_{2t}$",
+      "Tangential: $\\hat n\\times\\Delta\\mathbf B=\\mathbf J_s$; normal: $H_{1n}=H_{2n}$",
       "Normal: $H_{1n}=H_{2n}$; tangential: $\\mu_1H_{1t}=\\mu_2H_{2t}$"
      ],
      "answer": 0,
@@ -6848,7 +6848,7 @@
      "prompt": "What are the boundary conditions for $\\mathbf D$ and $\\mathbf E$?",
      "choices": [
       "Normal D jumps by ρ_s; tangential E continuous",
-      "Normal E always continuous; tangential D continuous",
+      "Normal E jumps by ρ_s; tangential D continuous",
       "Tangential E jumps by ρ_s; normal D continuous",
       "E = 0 at every boundary"
      ],
@@ -6868,7 +6868,7 @@
       "Tangential H jumps by $\\mathbf J_s$",
       "Normal H jumps by $\\mathbf J_s$",
       "Normal B jumps by $\\mathbf J_s$",
-      "They have no effect on H"
+      "Tangential B jumps by $\\mathbf J_s/\\mu_0$ only in vacuum, not H"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6922,7 +6922,7 @@
       "Dipole moment per volume; $\\mathbf P=\\varepsilon_0\\chi\\mathbf E$",
       "Magnetic moment per volume; $\\mathbf P=\\chi_m\\mathbf H$",
       "Free charge per volume; $\\mathbf P=\\rho\\mathbf E$",
-      "Direction of the E vector of the light"
+      "Bound charge per volume; $\\mathbf P=\\varepsilon_0\\chi\\nabla\\cdot\\mathbf E$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -6940,7 +6940,7 @@
       "Magnetic moment per volume; $\\mathbf B=\\mu_0(\\mathbf H+\\mathbf M)$",
       "Electric moment per volume; $\\mathbf D=\\varepsilon_0\\mathbf E+\\mathbf M$",
       "Magnetic force per volume; $\\mathbf F=\\mathbf M\\times\\mathbf B$",
-      "Current density; $\\mathbf J=\\nabla\\times\\mathbf M$ only"
+      "Bound current per volume; $\\mathbf B=\\mu_0\\mathbf H-\\mathbf M$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7012,7 +7012,7 @@
       "Driven currents oppose fields: screening, reflection, J²/σ loss",
       "Fields pass through conductors unchanged, but charges move on the surface",
       "Conductors amplify incident fields",
-      "Conductors respond only to DC fields"
+      "Driven currents add to fields: amplification, transmission, σE loss"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7028,9 +7028,9 @@
      "prompt": "What is the unifying theme of Maxwell's equations?",
      "choices": [
       "Sources make fields and changing fields make each other, at speed c",
-      "Electricity and magnetism are separate, linked only by the Lorentz force",
+      "Charges make fields and fields act on charges, at infinite speed",
       "Fields act instantaneously at a distance",
-      "Only static fields exist in nature"
+      "Static sources make fields; changing fields decay, at speed c"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7116,8 +7116,8 @@
      "choices": [
       "Linear, homogeneous, isotropic: scalar ε, μ, σ",
       "Lossless, homogeneous, inert: zero σ",
-      "Linear in space and time only",
-      "Vacuum and nothing else"
+      "Lossless, homogeneous, isotropic: scalar ε, μ, σ = 0",
+      "Linear, harmonic, inhomogeneous: tensor ε, scalar μ"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7133,8 +7133,8 @@
      "prompt": "Why study Maxwell's equations in LHI media first?",
      "choices": [
       "Scalar relations, decoupled Helmholtz equations, exact plane waves",
-      "Every real optical material is exactly LHI, so nothing else is ever needed",
-      "Anisotropy has no effect on propagation",
+      "Tensor relations, coupled vector equations, exact Gaussian beams",
+      "Scalar relations, coupled Helmholtz equations, approximate plane waves",
       "It includes nonlinear effects automatically"
      ],
      "answer": 0,
@@ -7151,7 +7151,7 @@
      "prompt": "What is the significance of $\\nabla\\cdot\\mathbf E=\\rho/\\varepsilon$?",
      "choices": [
       "E diverges from free charge, reduced by ε_r screening",
-      "E has no sources inside any medium; only B diverges from charges",
+      "E diverges from bound charge, increased by ε_r enhancement",
       "B diverges from magnetic charge",
       "E vanishes inside all dielectrics"
      ],
@@ -7224,7 +7224,7 @@
      "choices": [
       "$q(\\mathbf E+\\mathbf v\\times\\mathbf B)$: how fields act on charges",
       "$q(\\mathbf E\\times\\mathbf B)$: how charges act on fields",
-      "$qE$ only: magnetic fields exert no force",
+      "$q\\mathbf E$ only: how electric fields act on charges at rest",
       "$m\\mathbf g$: the gravitational force on charges"
      ],
      "answer": 0,
@@ -7241,8 +7241,8 @@
      "prompt": "Why derive wave equations from Maxwell's equations?",
      "choices": [
       "Decouple E and H into second-order equations showing propagation",
-      "To avoid solving Maxwell's equations, which are only approximate in media",
-      "Maxwell's equations are only approximate",
+      "Couple E and H into first-order equations showing diffusion",
+      "Replace Maxwell's equations, which hold only in vacuum, in matter",
       "Include quantum effects"
      ],
      "answer": 0,
@@ -7260,8 +7260,8 @@
      "choices": [
       "ρ = 0, J = 0, so ∇·E = 0 and equations are homogeneous",
       "ε = 0, so fields propagate at infinite speed",
-      "Fields set to zero everywhere",
-      "Neglect the magnetic field"
+      "ρ = 0, J ≠ 0, so ∇·E = 0 and equations stay inhomogeneous",
+      "ρ ≠ 0, J = 0, so ∇×H = 0 and B is static"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7278,8 +7278,8 @@
      "choices": [
       "$\\nabla(\\nabla\\cdot\\mathbf E)-\\nabla^2\\mathbf E$",
       "$\\nabla^2\\mathbf E-\\nabla(\\nabla\\cdot\\mathbf E)$",
-      "$\\nabla^2\\mathbf E$ only",
-      "Zero, always"
+      "$\\nabla^2\\mathbf E+\\nabla(\\nabla\\cdot\\mathbf E)$",
+      "$\\nabla\\times(\\nabla^2\\mathbf E)$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7295,8 +7295,8 @@
      "prompt": "Why is $\\nabla(\\nabla\\cdot\\mathbf E)$ zero in source-free LHI media?",
      "choices": [
       "∇·D = 0 with constant ε gives ∇·E = 0",
-      "E is uniform in source-free media",
-      "The gradient of any field is zero",
+      "∇·B = 0 with constant μ gives ∇·E = 0",
+      "∇×E = 0 with constant ε gives ∇·E = 0",
       "B is divergence-free"
      ],
      "answer": 0,
@@ -7333,7 +7333,7 @@
       "Adds damping: complex k and complex impedance",
       "Adds gain: complex k with growing amplitude",
       "Speeds up the wave without loss",
-      "No effect on propagation"
+      "Adds dispersion: real k with frequency-dependent impedance"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7349,7 +7349,7 @@
      "prompt": "Why are time-harmonic fields useful?",
      "choices": [
       "∂/∂t → jω reduces PDEs to space only",
-      "Fields become static",
+      "∂/∂x → jk reduces PDEs to time only",
       "Causality requires them",
       "They remove the boundary conditions"
      ],
@@ -7387,7 +7387,7 @@
       "Real: storage/phase velocity; imaginary: loss",
       "Real: loss; imaginary: storage/phase velocity",
       "Both parts describe magnetic response",
-      "An imaginary part always indicates gain"
+      "Real: magnetic storage; imaginary: electric loss"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7404,7 +7404,7 @@
      "choices": [
       "Decouples E and H into one easier equation",
       "Removes the magnetic field from physics",
-      "Maxwell's equations can't be solved directly",
+      "Couples E and H into two harder first-order equations",
       "Avoids boundary conditions"
      ],
      "answer": 0,
@@ -7422,7 +7422,7 @@
      "choices": [
       "$1/\\sqrt{\\mu\\varepsilon}$, generally frequency-dependent",
       "$\\sqrt{\\mu\\varepsilon}$, independent of frequency",
-      "The source frequency only",
+      "$1/\\mu\\varepsilon$, independent of frequency",
       "The field amplitude"
      ],
      "answer": 0,
@@ -7440,7 +7440,7 @@
      "choices": [
       "$\\mathbf E_0e^{i(\\mathbf k\\cdot\\mathbf r-\\omega t)}$: exact; any field is a sum of them",
       "$\\mathbf E_0e^{i(kr-\\omega t)}/r$: exact; any field is a sum of them",
-      "A localized wavepacket of finite extent",
+      "$\\mathbf E_0e^{-r^2/w^2}e^{ikz}$: approximate; any field is a sum of them",
       "A standing wave with fixed nodes"
      ],
      "answer": 0,
@@ -7457,8 +7457,8 @@
      "prompt": "What is a dispersion relation?",
      "choices": [
       "ω(k) a wave must satisfy; gives $v_\\phi$ and $v_g$",
-      "The relation between E and B amplitudes",
-      "How power splits at an interface",
+      "E(H) a wave must satisfy; gives η and the Poynting vector",
+      "R(θ) a wave must satisfy; gives Fresnel coefficients",
       "The relation between n and absorption"
      ],
      "answer": 0,
@@ -7475,7 +7475,7 @@
      "prompt": "What does the dispersion relation imply in LHI media?",
      "choices": [
       "$k=\\omega\\sqrt{\\mu\\varepsilon}$; constant ε, μ ⇒ $v_\\phi=v_g$",
-      "$k=\\omega/\\sqrt{\\mu\\varepsilon}$; always dispersive",
+      "$k=\\omega/\\sqrt{\\mu\\varepsilon}$; constant ε, μ ⇒ $v_g=2v_\\phi$",
       "$k=\\mu\\varepsilon\\omega^2$; $v_g=2v_\\phi$",
       "k independent of ω"
      ],
@@ -7493,8 +7493,8 @@
      "prompt": "What is the angular spectrum method?",
      "choices": [
       "Decompose into plane waves, multiply by $e^{ik_zz}$, recombine",
-      "Trace rays through each surface with Snell's law",
-      "Step Maxwell's equations in time on a grid",
+      "Decompose into rays, refract each with Snell's law, recombine",
+      "Discretize Maxwell's equations, step in time, read out fields",
       "Project the geometric shadow of the aperture"
      ],
      "answer": 0,
@@ -7530,8 +7530,8 @@
      "choices": [
       "Large angles: high NA, waists near λ, wide-angle scatter",
       "For very wide, well-collimated beams at long wavelengths",
-      "Long wavelengths only",
-      "Any beam with a Gaussian profile"
+      "Long wavelengths: low NA, waists ≫ λ, small-angle scatter",
+      "Gaussian profiles: any NA, any waist, any scatter angle"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7549,7 +7549,7 @@
       "Lowest paraxial mode; stays Gaussian through ABCD optics",
       "Exact non-paraxial solution with no divergence",
       "They carry no energy on axis",
-      "They are the only solutions in free space"
+      "Lowest paraxial mode; turns into a top-hat through ABCD optics"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7565,7 +7565,7 @@
      "prompt": "What happens if a Gaussian beam is tilted relative to the axis?",
      "choices": [
       "Small tilt: linear phase; large tilt breaks paraxiality about that axis",
-      "It stops propagating, because paraxial beams can't carry a tilt",
+      "Any tilt breaks paraxiality, since the beam can't carry a linear phase",
       "It becomes a plane wave",
       "It reverses direction"
      ],
@@ -7584,8 +7584,8 @@
      "choices": [
       "Paraxial $k_z\\approx k-k_\\perp^2/2k$ vs exact $\\sqrt{k^2-k_\\perp^2}$",
       "Paraxial exact $\\sqrt{k^2-k_\\perp^2}$ vs approximate $k-k_\\perp^2/2k$",
-      "They differ only in polarization",
-      "They differ only for plane waves"
+      "Paraxial $k_z\\approx k$ vs exact $k-k_\\perp^2/2k$",
+      "Paraxial $k_z=\\sqrt{k^2+k_\\perp^2}$ vs exact $k-k_\\perp^2/2k$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7602,7 +7602,7 @@
      "choices": [
       "θ ≈ λ/πw₀: small waist, large angle, paraxial fails",
       "θ ≈ πw₀/λ: a small waist gives a small angle, so paraxiality improves",
-      "Waist has no effect on paraxiality",
+      "θ ≈ w₀/λ: large waist, large angle, paraxial fails",
       "Paraxiality fails for large waists"
      ],
      "answer": 0,
@@ -7637,9 +7637,9 @@
      "prompt": "Why is polarization crucial in optics?",
      "choices": [
       "Fresnel/Brewster, birefringence, modes, phase matching, devices",
-      "Only for sunglasses and photography; it never affects reflection",
-      "It never affects reflection",
-      "Only radio antennas care about it"
+      "Fresnel/Brewster only; it doesn't affect modes or phase matching",
+      "Birefringence only; it doesn't affect reflection or devices",
+      "Radio antennas and phase matching, but not optical devices"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7675,7 +7675,7 @@
       "Equal amplitudes, ±π/2 phase: E rotates at constant length",
       "Equal amplitudes, in phase: E along 45°",
       "Unequal amplitudes, ±π/2: E traces an ellipse",
-      "One component only"
+      "Equal amplitudes, π phase: E along −45°"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7709,8 +7709,8 @@
      "prompt": "Why don't orthogonal polarizations interfere?",
      "choices": [
       "Their cross term $\\text{Re}(\\mathbf E_1\\cdot\\mathbf E_2^*)$ vanishes",
-      "Orthogonal beams always differ in frequency, so they can't beat",
-      "Orthogonal beams always differ in frequency",
+      "Their cross term $\\text{Re}(\\mathbf E_1\\times\\mathbf E_2^*)$ vanishes",
+      "Their cross term averages out because their frequencies differ",
       "Orthogonal beams travel in different directions"
      ],
      "answer": 0,
@@ -7729,7 +7729,7 @@
       "Eigenmodes gain relative phase 2πΔnL/λ, changing other states",
       "It absorbs one polarization and rotates the other by a fixed angle",
       "It rotates every polarization equally",
-      "It has no effect on polarization"
+      "Eigenmodes gain relative amplitude e^{−ΔαL}, changing other states"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7745,7 +7745,7 @@
      "prompt": "How is polarization used in LCDs?",
      "choices": [
       "TN cell rotates 90° between crossed polarizers; voltage removes it",
-      "Liquid crystals emit polarized light directly when a voltage is applied",
+      "TN cell emits polarized light when a voltage is applied",
       "Faraday rotation in the liquid crystal",
       "Polarizers alone switch each pixel"
      ],
@@ -7799,9 +7799,9 @@
      "prompt": "What is a Stokes vector?",
      "choices": [
       "(S₀,S₁,S₂,S₃) intensities; handles partial polarization",
-      "(E_x,E_y) complex amplitudes; fully polarized only",
+      "(E_x,E_y) complex amplitudes; handles partial polarization",
       "2×2 complex matrix for an element",
-      "Ellipse orientation angle only"
+      "(ψ,χ) ellipse angles; handles fully polarized light only"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7835,8 +7835,8 @@
      "prompt": "How are Stokes parameters measured?",
      "choices": [
       "Intensities through 0°, 90°, ±45° polarizers and a QWP",
-      "Directly measuring the optical field phase with a fast photodiode",
-      "One photodiode with no analyzers",
+      "A fast photodiode measuring the optical field phase at 0° and 90°",
+      "One photodiode at 0° only, with intensity normalized by S₀",
       "Measuring beam divergence"
      ],
      "answer": 0,
@@ -7853,8 +7853,8 @@
      "prompt": "Why can't optical phase be measured directly?",
      "choices": [
       "Detectors average |E|²; phase needs a reference",
-      "Light has no phase at optical frequencies, only intensity",
-      "Phase is always zero at detectors",
+      "Detectors average |E|; phase needs a second detector",
+      "Detectors respond to E itself; phase needs a faster ADC",
       "Detectors are too slow for intensity"
      ],
      "answer": 0,
@@ -7871,7 +7871,7 @@
      "prompt": "What is the polarization ellipse?",
      "choices": [
       "Curve traced by the E tip: orientation ψ, ellipticity χ",
-      "The intensity profile of the beam across its cross-section",
+      "Curve traced by the intensity peak: radius w, divergence θ",
       "Shape of the wavefront",
       "Photon trajectories"
      ],
@@ -7889,8 +7889,8 @@
      "prompt": "What determines the shape of the polarization ellipse?",
      "choices": [
       "Amplitude ratio $E_y/E_x$ and phase difference δ",
-      "The total intensity and the frequency of the light only",
-      "Frequency only",
+      "Total intensity $E_x^2+E_y^2$ and the optical frequency ω",
+      "Propagation direction k̂ and the frequency ω",
       "Propagation direction"
      ],
      "answer": 0,
@@ -7907,9 +7907,9 @@
      "prompt": "What is right-hand circular polarization?",
      "choices": [
       "Convention-dependent (optics vs IEEE are opposite)",
-      "Always counterclockwise in every convention",
+      "Counterclockwise as seen by the receiver in both conventions",
       "Circular light has no handedness",
-      "Set by the magnetic field only"
+      "Set by the sense of B rotation, which differs from E's"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -7943,8 +7943,8 @@
      "prompt": "What is a waveplate (retarder)?",
      "choices": [
       "Birefringent plate adding $\\Gamma=2\\pi\\Delta n\\,d/\\lambda$",
-      "A plate that absorbs one polarization while passing the other",
-      "Plate shifting the frequency",
+      "Dichroic plate absorbing one axis with $T=e^{-\\Delta\\alpha d}$",
+      "Acousto-optic plate shifting ν by $\\Delta f=v/\\Lambda$",
       "Mirror with a phase coating"
      ],
      "answer": 0,
@@ -7979,8 +7979,8 @@
      "prompt": "How does stress-induced birefringence work?",
      "choices": [
       "Photoelastic: Δn = C(σ₁ − σ₂)",
-      "Stress shifts the wavelength",
-      "Stress magnetizes the glass",
+      "Piezo-optic: Δλ = C(σ₁ − σ₂)",
+      "Magneto-optic: θ = V(σ₁ − σ₂)",
       "Stress absorbs one polarization"
      ],
      "answer": 0,
@@ -7997,8 +7997,8 @@
      "prompt": "Why is polarization analysis useful in materials science?",
      "choices": [
       "Reveals strain, orientation, dichroism, film n,k,d",
-      "It measures only the color and brightness of a sample",
-      "Measures mass",
+      "Reveals color, brightness, gloss, and film mass",
+      "Reveals mass, density, hardness, and film thickness",
       "Measures electrical resistance"
      ],
      "answer": 0,
@@ -8117,8 +8117,8 @@
      "prompt": "What does it mean that a waveguide is uniform in $z$?",
      "choices": [
       "Cross-section constant: $\\mathbf e(x,y)e^{i\\beta z}$",
-      "The refractive index varies smoothly along z",
-      "The guide is straight",
+      "Index varies smoothly along z: $\\mathbf e(x,y,z)e^{i\\beta(z)z}$",
+      "Axis straight: $\\mathbf e(x,y)$ uniform across the guide",
       "Fields uniform across the guide"
      ],
      "answer": 0,
@@ -8135,8 +8135,8 @@
      "prompt": "Why decompose fields into longitudinal and transverse parts?",
      "choices": [
       "With ∂z → iβ, transverse fields follow from E_z, H_z",
-      "Only longitudinal fields carry power along the guide",
-      "Transverse fields vanish",
+      "With ∂z → iβ, E_z and H_z follow from the transverse fields",
+      "With ∂z → 0, transverse fields vanish and only E_z remains",
       "It avoids boundary conditions"
      ],
      "answer": 0,
@@ -8171,9 +8171,9 @@
      "prompt": "Can hollow metallic waveguides support TEM modes?",
      "choices": [
       "No: TEM needs ≥ 2 conductors",
-      "Yes, always",
-      "Only at high frequency",
-      "Only when dielectric-filled"
+      "Yes: TEM needs one closed conductor",
+      "Yes, above cutoff: TEM needs f > f_c",
+      "Yes, if dielectric-filled: TEM needs ε_r > 1"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8207,9 +8207,9 @@
      "prompt": "What determines whether a mode is TE, TM or hybrid?",
      "choices": [
       "Geometry/BCs: pipes, slabs decouple; fibers give hybrid modes",
-      "Only the operating frequency relative to the cutoff",
-      "Only material loss",
-      "Only the source polarization"
+      "Frequency: below f_c TE, above f_c hybrid in any guide",
+      "Material loss: lossy guides give TM, lossless give TE",
+      "Source polarization: E-launch gives TM, H-launch gives TE"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8244,7 +8244,7 @@
      "choices": [
       "Below f_c β is imaginary: decay, no power",
       "Above f_c the mode is absorbed",
-      "The walls physically block the wave",
+      "Below f_c β is real but the walls absorb all the power",
       "The mode converts to TEM"
      ],
      "answer": 0,
@@ -8316,7 +8316,7 @@
      "choices": [
       "$Z_\\text{TE}=\\eta/\\sqrt{1-(f_c/f)^2}$, $Z_\\text{TM}=\\eta\\sqrt{1-(f_c/f)^2}$",
       "$Z_\\text{TE}=\\eta\\sqrt{1-(f_c/f)^2}$, $Z_\\text{TM}=\\eta/\\sqrt{1-(f_c/f)^2}$",
-      "Always 377 Ω for every mode",
+      "$Z_\\text{TE}=Z_\\text{TM}=\\eta$ for every mode, independent of f",
       "Zero for every mode"
      ],
      "answer": 0,
@@ -8333,8 +8333,8 @@
      "prompt": "What determines the propagation constant $\\beta$?",
      "choices": [
       "$\\beta=\\sqrt{k^2-k_t^2}$, between $k_0n_\\text{clad}$ and $k_0n_\\text{core}$",
-      "$\\beta=\\sqrt{k^2+k_t^2}$, always larger than $k_0n_\\text{core}$",
-      "$\\beta=k_t$, set only by geometry",
+      "$\\beta=\\sqrt{k^2+k_t^2}$, above $k_0n_\\text{core}$",
+      "$\\beta=k_t$, between $k_0n_\\text{clad}$ and $k_0n_\\text{core}$",
       "$\\beta=k-k_t$, below $k_0n_\\text{clad}$"
      ],
      "answer": 0,
@@ -8352,8 +8352,8 @@
      "choices": [
       "BCs hold at every z, so $e^{i\\beta z}$ must match",
       "The material is uniform, so every region has the same k",
-      "β differs in each region",
-      "Energy conservation only"
+      "BCs hold at one z, so β may differ by region",
+      "Energy conservation at each z requires equal k"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8369,8 +8369,8 @@
      "prompt": "Why can $k$ differ between regions?",
      "choices": [
       "k = k₀n is local; k_t² = k² − β² differs by region",
-      "Because the frequency changes from one region to the next",
-      "Frequency changes between regions",
+      "ω changes by region; k_t² = k² − β² stays the same",
+      "β = k₀n is local; k² = k_t² + β² is the same everywhere",
       "β differs between regions"
      ],
      "answer": 0,
@@ -8461,7 +8461,7 @@
       "Matching core to cladding gives a transcendental eigenvalue equation",
       "The Helmholtz equation has no solutions inside a dielectric slab",
       "The fields become nonlinear at the core–cladding interface",
-      "Slab modes exist only as numerical artifacts of discretization"
+      "Matching core to cladding gives a polynomial equation solvable by radicals"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8478,8 +8478,8 @@
      "choices": [
       "Symmetric profile ⇒ definite parity: even (cos) and odd (sin), alternating",
       "Even modes have even frequencies; odd modes have odd frequencies",
-      "Odd modes are always cut off in a symmetric slab",
-      "Even means TE and odd means TM in a symmetric slab"
+      "Symmetric profile ⇒ even modes only; odd modes radiate into the cladding",
+      "Symmetric profile ⇒ even = TE (cos) and odd = TM (sin), alternating"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8496,8 +8496,8 @@
      "choices": [
       "$V=k_0d\\sqrt{n_1^2-n_2^2}$; about ⌈V/π⌉ modes per polarization",
       "$V=k_0d(n_1-n_2)$; about V² modes per polarization",
-      "The core index alone, independent of thickness",
-      "The guide length, since longer guides hold more modes"
+      "$V=k_0n_1d$; about V/2π modes, set by the core index",
+      "$V=k_0L\\sqrt{n_1^2-n_2^2}$; about ⌈V/π⌉ modes, set by the length L"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8515,7 +8515,7 @@
       "V ∝ 1/λ: shorter λ supports more modes",
       "V ∝ λ: longer λ supports more modes",
       "Mode count is independent of wavelength",
-      "Wavelength changes only the polarization of modes"
+      "V ∝ 1/λ²: shorter λ supports fewer modes"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8531,8 +8531,8 @@
      "prompt": "Why start with TE modes?",
      "choices": [
       "Only E_y, H_x, H_z: continuity of E_y and dE_y/dx",
-      "TE modes always carry more power than TM",
-      "TM modes cannot exist in planar slabs",
+      "Only E_x, E_z, H_y: continuity of H_y and dH_y/dx",
+      "Only E_z, H_z: continuity of β and dβ/dx",
       "TE modes have no cutoff at any thickness"
      ],
      "answer": 0,
@@ -8549,8 +8549,8 @@
      "prompt": "What do the solutions of the Helmholtz equation represent in a waveguide?",
      "choices": [
       "Eigenmodes that keep their shape, changing only phase $e^{i\\beta z}$",
-      "Random field patterns whose transverse shape changes along z",
-      "Only the radiation modes that leak into the cladding",
+      "Fields whose transverse shape changes along z, coupling to other modes",
+      "Radiation modes that keep their shape, leaking power as $e^{-\\alpha z}$",
       "Fields that decay exponentially along the guide"
      ],
      "answer": 0,
@@ -8567,7 +8567,7 @@
      "prompt": "What's the significance of Bessel functions in cylindrical waveguides?",
      "choices": [
       "Radial separation gives Bessel's equation: J_l core, K_l cladding",
-      "They describe only hollow metal guides, where the field vanishes at r = a",
+      "Radial separation gives Bessel's equation: J_l core, J_l cladding (r → ∞)",
       "They give the angular $e^{il\\phi}$ dependence",
       "They arise from Cartesian separation of variables"
      ],
@@ -8585,8 +8585,8 @@
      "prompt": "Why are boundary conditions harder in circular waveguides?",
      "choices": [
       "Matching E_z, H_z, E_φ, H_φ couples TE/TM into hybrid modes",
-      "Bessel functions are undefined at the core boundary",
-      "Circular dielectric guides support no bound modes",
+      "Matching E_z and H_z only keeps TE and TM separate at the boundary",
+      "Matching E_r, H_r couples TE/TM, but no bound modes survive",
       "The index becomes complex at curved boundaries"
      ],
      "answer": 0,
@@ -8621,7 +8621,7 @@
      "prompt": "What does the Fourier transform do to a spatial signal?",
      "choices": [
       "Decomposes into spatial frequencies = plane waves at sin θ = λf",
-      "Converts the intensity pattern into a phase pattern",
+      "Decomposes into intensities = rays at tan θ = f/λ",
       "Measures the total optical power of the beam",
       "Removes all high spatial frequencies"
      ],
@@ -8639,9 +8639,9 @@
      "prompt": "Why is phase information critical in Fourier optics?",
      "choices": [
       "Phase encodes where structures are; swapping phases swaps images",
-      "Phase only shifts colors; the magnitude spectrum carries the structure",
+      "Phase sets the colors; swapping magnitudes swaps images",
       "Magnitude carries most structural information",
-      "Phase is irrelevant to image formation"
+      "Phase encodes brightness; swapping magnitudes swaps images"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8749,7 +8749,7 @@
       "More nodes, β nearer k₀n₂, more cladding power",
       "Fewer nodes and tighter confinement than the fundamental",
       "Higher β than the fundamental mode",
-      "Identical shape to the fundamental mode"
+      "More nodes, β nearer k₀n₁, more core power"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8765,7 +8765,7 @@
      "prompt": "Why do hybrid modes matter?",
      "choices": [
       "2D dielectric guides have hybrid HE/EH modes (fiber HE₁₁)",
-      "Only hollow metal guides support hybrid modes; fibers are pure TE/TM",
+      "Metal pipes have hybrid HE/EH modes; dielectric fibers have pure TE/TM",
       "Hybrid modes carry no power",
       "Hybrid modes are purely TEM"
      ],
@@ -8783,9 +8783,9 @@
      "prompt": "Why can't all frequencies propagate in a (metal) waveguide?",
      "choices": [
       "The field must fit the walls; k < k_t makes β imaginary",
-      "High frequencies are absorbed by the walls, so only low frequencies pass",
-      "The walls reflect only low frequencies",
-      "All frequencies propagate in any guide"
+      "The walls absorb high frequencies; k > k_t makes β imaginary",
+      "The walls reflect low frequencies; k < k_t makes β real",
+      "The field must fit the walls; k < k_t makes β real and larger"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8803,7 +8803,7 @@
       "$f_c=\\frac{c}{2\\sqrt{\\varepsilon_r}}\\sqrt{(m/a)^2+(n/b)^2}$",
       "$f_c=2c\\sqrt{\\varepsilon_r}\\sqrt{(m/a)^2+(n/b)^2}$",
       "$f_c=\\frac{c}{2}(m\\,a+n\\,b)$",
-      "$f_c$ set only by wall conductivity"
+      "$f_c=\\frac{c}{2\\pi}\\sqrt{(m/a)^2+(n/b)^2}$, set by wall conductivity"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8819,7 +8819,7 @@
      "prompt": "Why is the lowest TE mode of a rectangular guide TE₁₀?",
      "choices": [
       "For a > b it has the lowest cutoff, c/2a",
-      "It is the only mode a rectangular guide supports",
+      "For a > b it has the lowest cutoff, c/a",
       "It has no cutoff frequency",
       "TM₁₀ has an even lower cutoff"
      ],
@@ -8893,7 +8893,7 @@
       "Enables separation and parity/angular classes; shows which modes couple",
       "It makes all modes degenerate so that boundary conditions are unnecessary",
       "Removes the need for boundary conditions",
-      "Matters only for metal waveguides"
+      "Fixes the wavelength and loss; shows which materials couple"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8909,7 +8909,7 @@
      "prompt": "What's the connection between Fourier optics and waveguides?",
      "choices": [
       "Modes are plane-wave pairs at ±θ; coupling is an overlap integral",
-      "Waveguides Fourier-transform the time signal rather than the spatial field",
+      "Modes are single plane waves at θ = 0; coupling is a power ratio",
       "Waveguides Fourier-transform the time signal",
       "Every mode is a single plane wave"
      ],
@@ -8929,7 +8929,7 @@
       "Plane waves are eigenfunctions of linear shift-invariant propagation",
       "Detectors measure Fourier components directly at optical frequencies",
       "Detectors measure Fourier components",
-      "Only because of digital computers"
+      "Gaussian beams are eigenfunctions of linear shift-invariant propagation"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8963,9 +8963,9 @@
      "prompt": "Why are eigenmodes important?",
      "choices": [
       "A complete orthogonal set: fields expand into independent modes",
-      "They are the only fields a guide can carry; nothing else can exist in it",
+      "An incomplete orthogonal set: fields need radiation modes added",
       "They carry no energy",
-      "They matter only near cutoff"
+      "A complete non-orthogonal set: modes exchange power as they travel"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -8982,8 +8982,8 @@
      "choices": [
       "$\\gamma=\\sqrt{\\beta^2-k_0^2n_2^2}$: large for high contrast, ~0 near cutoff",
       "$\\gamma=\\sqrt{k_0^2n_1^2-\\beta^2}$: largest near cutoff, smallest far above it",
-      "The core diameter only",
-      "The source power only"
+      "$\\gamma=k_0n_2$: set by the cladding index, independent of β",
+      "$\\gamma=\\beta-k_0n_1$: large near cutoff, ~0 for high contrast"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -9087,7 +9087,7 @@
      "choices": [
       "DFT: finite samples, both domains periodic",
       "DFT: continuous functions, exact spectra",
-      "DFT and FT are identical",
+      "DFT: finite samples, only the frequency domain periodic",
       "DFT requires infinite records"
      ],
      "answer": 0,
@@ -9104,8 +9104,8 @@
      "prompt": "Why is the DFT important in optics?",
      "choices": [
       "Diffraction, OTF/PSF, interferograms, phase retrieval, spectra",
-      "Only for audio processing; optical problems are solved analytically",
-      "Only measuring optical power",
+      "Audio filtering, pitch detection, and MP3 compression",
+      "Power meters, bolometers, and thermal detectors",
       "It isn't used in optics"
      ],
      "answer": 0,
@@ -9123,7 +9123,7 @@
      "choices": [
       "Δx sets range ±1/2Δx; L sets spacing 1/L",
       "Δx sets the frequency spacing 1/Δx; L sets the range ±1/2L",
-      "Only amplitude accuracy",
+      "Δx sets the amplitude scale; L sets the phase offset",
       "No role in the spectrum"
      ],
      "answer": 0,
@@ -9141,7 +9141,7 @@
      "choices": [
       "Zero spectrum beyond f_max; recoverable if f_s > 2f_max",
       "Limited amplitude; recoverable if f_s > f_max",
-      "Finite duration; recoverable at any rate",
+      "Zero spectrum below f_min; recoverable if f_s > f_min",
       "A single frequency"
      ],
      "answer": 0,
@@ -9194,7 +9194,7 @@
      "prompt": "How can aliasing be avoided?",
      "choices": [
       "Sample above 2f_max or low-pass first",
-      "Zero-pad the data",
+      "Zero-pad to 2N before transforming",
       "Apply a window",
       "Take more samples at the same rate"
      ],
@@ -9212,8 +9212,8 @@
      "prompt": "Why are DFT outputs 'dimensionless'?",
      "choices": [
       "A pure sum with no Δx; scale by Δx, label $k/N\\Delta x$",
-      "The input samples have no units, so their transform has none either",
-      "FFTs normalize everything",
+      "The samples are normalized by N, so the sum has no units",
+      "The FFT divides by Δx, so frequency labels become indices",
       "Frequencies are dimensionless"
      ],
      "answer": 0,
@@ -9231,7 +9231,7 @@
      "choices": [
       "Δx sets max frequency; L sets resolution",
       "Δx sets resolution; L sets max frequency",
-      "Both set only amplitude",
+      "Δx sets the amplitude; L sets the phase",
       "Neither matters"
      ],
      "answer": 0,
@@ -9249,7 +9249,7 @@
      "choices": [
       "Samples are one period of an infinite repetition",
       "Data are assumed to be zero outside the window, like a rect",
-      "Only the first sample repeats",
+      "Samples repeat only at the first and last index (x₀ = x_N)",
       "No periodicity is assumed"
      ],
      "answer": 0,
@@ -9303,8 +9303,8 @@
      "choices": [
       "Δf = 1/L and f_max = 1/2Δx",
       "Δf = L and f_max = Δx",
-      "Δf and f_max are independent",
-      "Δf depends only on N"
+      "Δf = 1/Δx and f_max = 1/2L",
+      "Δf = 1/N and f_max = N/2"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -9321,7 +9321,7 @@
      "choices": [
       "Only if the record is longer: Δf = 1/NΔx",
       "Always, regardless of spacing",
-      "Denser sampling over the same L",
+      "Only if sampling is denser: Δf = Δx/N",
       "Never"
      ],
      "answer": 0,
@@ -9339,7 +9339,7 @@
      "choices": [
       "Same result; FFT is a fast algorithm for the DFT",
       "The FFT approximates the DFT, trading accuracy for speed",
-      "DFT works only for real signals",
+      "Same result; DFT is a fast algorithm for real-valued FFT input",
       "They give different results"
      ],
      "answer": 0,
@@ -9374,7 +9374,7 @@
      "prompt": "What role do complex exponentials play in the DFT?",
      "choices": [
       "Orthogonal basis; X_k is a projection onto one",
-      "They window the data to reduce leakage",
+      "Window functions; X_k is the leakage into one",
       "They window the data",
       "They are not used"
      ],
@@ -9392,9 +9392,9 @@
      "prompt": "How does the DFT handle negative frequencies?",
      "choices": [
       "k > N/2 are negative frequencies (k − N)",
-      "They are discarded",
+      "k > N/2 are aliases discarded before output",
       "They appear at negative indices",
-      "There are none"
+      "k < N/2 are negative frequencies (N − k)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -9447,8 +9447,8 @@
      "choices": [
       "|X_k| amplitude at $k/N\\Delta t$, arg phase, |X_k|² power",
       "X_k is the time at which sample k was taken, in seconds",
-      "X_k is a probability",
-      "Only the real part matters"
+      "|X_k| probability at $k\\Delta t$, arg sign, |X_k|² variance",
+      "Re X_k amplitude at $k/N$, Im X_k noise, |X_k| power"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -9464,7 +9464,7 @@
      "prompt": "What does phase in the DFT output mean?",
      "choices": [
       "Cycle position at n = 0; shifts add linear phase",
-      "The amplitude of that frequency component",
+      "Amplitude at n = 0; shifts add constant phase",
       "The component's frequency",
       "The noise level"
      ],
@@ -9484,7 +9484,7 @@
       "$\\sum|x_n|^2=\\frac1N\\sum|X_k|^2$",
       "$\\sum|x_n|^2=N\\sum|X_k|^2$",
       "$\\sum x_n=\\sum X_k$",
-      "Energy is lost in the DFT"
+      "$\\sum|x_n|=\\frac1{\\sqrt N}\\sum|X_k|$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -9500,7 +9500,7 @@
      "prompt": "What does it mean that the DFT is unitary?",
      "choices": [
       "F†F = I with 1/√N: norms preserved",
-      "F is real-valued and its determinant is zero",
+      "F = Fᵀ with 1/N: values preserved",
       "det F = 0",
       "It loses information"
      ],
@@ -9628,7 +9628,7 @@
       "$W_N=e^{-i2\\pi/N}$, $W_N^N=1$; entries $W_N^{kn}$",
       "$W_N=e^{-i2\\pi N}$ with $W_N^N=0$; entries $W_N^{k+n}$",
       "Real numbers in [0,1]",
-      "Eigenvalues of the data"
+      "$W_N=e^{i\\pi/N}$, $W_N^N=-1$; entries $W_N^{k-n}$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -9645,8 +9645,8 @@
      "choices": [
       "Series: continuous periodic, ∞ harmonics; DFT: N samples, N harmonics",
       "The DFT uses infinitely many harmonics; the series uses N",
-      "DFT has infinite harmonics",
-      "Series uses samples"
+      "Series: N samples, N harmonics; DFT: continuous periodic, ∞ harmonics",
+      "Series: continuous aperiodic, ∞ harmonics; DFT: N samples, 2N harmonics"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -9662,7 +9662,7 @@
      "prompt": "Why is the DFT periodic in both domains?",
      "choices": [
       "Sampling one domain makes the other periodic",
-      "Because physical signals are always periodic",
+      "Physical signals are periodic, so both domains inherit it",
       "Windowing",
       "It isn't periodic"
      ],
@@ -9698,8 +9698,8 @@
      "prompt": "Why do complex numbers simplify the DFT?",
      "choices": [
       "$e^{i\\theta}$ holds amplitude and phase; shifts → phases",
-      "They make the DFT approximate but faster to compute",
-      "Needed only for real data",
+      "$e^{i\\theta}$ holds amplitude only; shifts → amplitudes",
+      "$e^{i\\theta}$ halves the number of terms for real data only",
       "They add noise"
      ],
      "answer": 0,
@@ -9716,8 +9716,8 @@
      "prompt": "What is a basis function in the DFT?",
      "choices": [
       "$e^{i2\\pi kn/N}$, a sampled complex sinusoid",
-      "A sampled delta function at index k",
-      "A window",
+      "$\\delta_{nk}$, a sampled delta at index k",
+      "$w_n e^{i2\\pi kn/N}$, a windowed sinusoid",
       "A polynomial"
      ],
      "answer": 0,
@@ -9734,8 +9734,8 @@
      "prompt": "How does symmetry speed up the FFT?",
      "choices": [
       "Even/odd splitting with $W^{k+N/2}=-W^k$",
-      "Using fewer samples than the DFT needs",
-      "Approximating the DFT",
+      "Even/odd splitting with $W^{k+N/2}=W^k$",
+      "Real/imaginary splitting with $W^{-k}=W^k$",
       "Ignoring half the data"
      ],
      "answer": 0,
@@ -9844,7 +9844,7 @@
       "$\\Delta t\\Delta f\\gtrsim1$",
       "$\\Delta t\\Delta f=0$",
       "$\\Delta t=\\Delta f$",
-      "Only quantum"
+      "$\\Delta t\\Delta f\\gtrsim h$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -9879,8 +9879,8 @@
      "choices": [
       "$\\text{DFT}\\{ax+by\\}=aX+bY$",
       "The DFT is nonlinear, so components mix",
-      "It loses energy",
-      "It removes noise"
+      "$\\text{DFT}\\{ax+by\\}=aX\\cdot bY$",
+      "$\\text{DFT}\\{ax\\}=|a|X$"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -9896,7 +9896,7 @@
      "prompt": "How does the DFT relate to filtering?",
      "choices": [
       "Convolution ↔ multiplying by H_k",
-      "Filtering is impossible with the DFT",
+      "Convolution ↔ adding H_k to X_k",
       "Adds samples",
       "Zero padding"
      ],
@@ -9914,7 +9914,7 @@
      "prompt": "What does a sharp transition in real space mean in frequency space?",
      "choices": [
       "Broad high-frequency content",
-      "Only low frequencies near DC",
+      "Narrow low-frequency content",
       "No frequency content",
       "One frequency"
      ],
@@ -9932,9 +9932,9 @@
      "prompt": "Why is the DFT crucial in modern engineering?",
      "choices": [
       "Spectra, filters, OFDM, compression, imaging",
-      "Only music and audio playback devices",
-      "Theory only",
-      "Audio compression only"
+      "Audio, music players, and loudspeaker design",
+      "Proofs, theory, and textbook exercises",
+      "Compression, MP3, and JPEG"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -9951,8 +9951,8 @@
      "choices": [
       "Samples and spectrum are equivalent complete views",
       "Frequency content loses phase information",
-      "Only the time domain is fundamental",
-      "Signals are always periodic"
+      "Samples are fundamental; the spectrum is an approximation",
+      "Spectrum is fundamental; samples assume periodicity"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10057,7 +10057,7 @@
       "Amplitude sets strength; relative phase sets add vs cancel",
       "Phase sets the power; amplitude sets where fringes appear",
       "Amplitude alone decides constructive vs destructive addition",
-      "Phase matters only for pulsed or broadband light"
+      "Amplitude sets strength; absolute phase sets the frequency of beats"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10073,9 +10073,9 @@
      "prompt": "Why is superposition central to linear wave theory?",
      "choices": [
       "Sums of solutions are solutions, so basis waves can be added",
-      "Waves always add in intensity rather than in field",
-      "Superposition holds only in strongly nonlinear media",
-      "Superposition applies only to standing waves"
+      "Sums of intensities are solutions, so basis beams add in power",
+      "Products of solutions are solutions, so basis waves can be multiplied",
+      "Sums of solutions are solutions, but only for standing-wave bases"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10091,9 +10091,9 @@
      "prompt": "What is a wave packet, and why does it evolve in a dispersive medium?",
      "choices": [
       "A band of frequencies; envelope moves at v_g, spreads if k″ ≠ 0",
-      "A band of frequencies; envelope moves at v_φ, never spreads",
-      "A single frequency of finite length; unchanged in any medium",
-      "A band of frequencies; only the carrier frequency changes"
+      "A band of frequencies; envelope moves at v_φ, spreads if k′ ≠ 0",
+      "One frequency of finite length; envelope moves at c, spreads if n ≠ 1",
+      "A band of frequencies; carrier moves at v_g, chirps if k″ = 0"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10111,7 +10111,7 @@
       "η = E/H acts like Z = V/I: mismatch reflects, matching transmits",
       "η = E·H is the power absorbed per area, measured in ohms per square",
       "η is the DC resistance of the glass per meter",
-      "η matters only for metals, not dielectrics"
+      "η = E/H acts like R = V/I: mismatch absorbs, matching reflects"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10127,7 +10127,7 @@
      "prompt": "Why are boundary conditions necessary for waves, and what laws do they enforce?",
      "choices": [
       "Maxwell across interfaces: tangential E, H; normal D, B",
-      "Energy conservation only, with no field continuity",
+      "Energy conservation across interfaces: normal E, H; tangential D, B",
       "They set the wave's frequency at the interface",
       "They are arbitrary choices made for convenience"
      ],
@@ -10164,7 +10164,7 @@
      "choices": [
       "Phase: crest speed; group: envelope (energy/information) speed",
       "Group: crest speed; phase: envelope (energy/information) speed",
-      "They are always equal in any medium",
+      "Phase: envelope speed; group: carrier frequency drift",
       "Phase velocity carries the information in a pulse"
      ],
      "answer": 0,
@@ -10181,8 +10181,8 @@
      "prompt": "When can phase velocity exceed $c$ without violating relativity?",
      "choices": [
       "When n < 1: crests carry no information",
-      "Never: phase velocity is always below c",
-      "Only in vacuum, where n = 1 exactly",
+      "When n > 1: crests carry information below c",
+      "When n = 1: crests and envelope both move at c",
       "When information moves faster than c"
      ],
      "answer": 0,
@@ -10218,7 +10218,7 @@
      "choices": [
       "Changing E curls H and vice versa ⇒ $\\nabla^2\\mathbf E=\\mu_0\\varepsilon_0\\partial_t^2\\mathbf E$",
       "Divergence equations alone ⇒ $\\nabla^2\\mathbf E=\\mu_0\\varepsilon_0\\partial_t\\mathbf E$",
-      "Waves need charges present to propagate",
+      "Changing B curls E only ⇒ $\\nabla^2\\mathbf E=0$ without charges",
       "Curl equations forbid propagation in vacuum"
      ],
      "answer": 0,
@@ -10235,7 +10235,7 @@
      "prompt": "What physical insight does displacement current give?",
      "choices": [
       "Changing E sources H; keeps charge continuity, closes the wave loop",
-      "Electrons flowing through vacuum between capacitor plates",
+      "Charges crossing the gap source H; breaks continuity, opens the loop",
       "A term that removes the need for Faraday's law",
       "A current of magnetic monopoles"
      ],
@@ -10272,8 +10272,8 @@
      "choices": [
       "Changes phase velocity and impedance; μ_r ≈ 1 optically",
       "It sets the electronic band gap and therefore the absorption edge",
-      "Has no effect on electromagnetic waves",
-      "Determines only the absorption coefficient"
+      "Changes absorption and the band gap; μ_r ≫ 1 optically",
+      "Changes frequency and polarization; μ_r ≈ 0 optically"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10289,8 +10289,8 @@
      "prompt": "Why are EM waves transverse in homogeneous isotropic media?",
      "choices": [
       "Source-free Gauss laws give k·E = 0 and k·B = 0",
-      "E and B are parallel to k in vacuum",
-      "Waves are longitudinal in homogeneous media",
+      "Source-free Gauss laws give k × E = 0 and k × B = 0",
+      "Source-free curl laws give k·E = |E| and k·B = |B|",
       "The Lorentz force forbids longitudinal fields"
      ],
      "answer": 0,
@@ -10345,7 +10345,7 @@
       "Momentum flux P/c (2P/c on perfect reflection)",
       "Momentum flux P·c (P·c/2 on reflection)",
       "EM waves carry no momentum",
-      "Only absorbed light exerts a force"
+      "Momentum flux P/c only if absorbed (zero on perfect reflection)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10361,8 +10361,8 @@
      "prompt": "Why does a perfect conductor reflect completely?",
      "choices": [
       "Tangential E must vanish, so r = −1",
-      "It absorbs all incident light",
-      "Its refractive index is exactly zero",
+      "Tangential H must vanish, so r = +1",
+      "Normal E must vanish, so r = 0",
       "Its permeability is infinite"
      ],
      "answer": 0,
@@ -10379,8 +10379,8 @@
      "prompt": "How does radiation pressure arise?",
      "choices": [
       "Momentum transfer: I/c absorbed, 2I/c reflected",
-      "Heating of the illuminated surface",
-      "Electrostatic repulsion between photons",
+      "Heat transfer: I/c absorbed, zero reflected",
+      "Photon repulsion: I/c² absorbed, 2I/c² reflected",
       "The gravitational pull of photons"
      ],
      "answer": 0,
@@ -10469,7 +10469,7 @@
      "prompt": "How do birefringent materials modify polarization?",
      "choices": [
       "Eigenpolarizations gain retardance 2πΔn d/λ",
-      "They absorb one of the two polarizations",
+      "Eigenpolarizations lose amplitude e^{−Δα d}, one absorbed",
       "They shorten the wavelength of both polarizations",
       "They leave every polarization unchanged"
      ],
@@ -10506,8 +10506,8 @@
      "choices": [
       "Equal amplitudes, 90° phase; 45° polarizer + QWP",
       "Equal amplitudes, in phase; polarizer alone",
-      "Two crossed polarizers",
-      "A half-wave plate at 0°"
+      "Equal amplitudes, 90° phase; two crossed polarizers",
+      "Equal amplitudes, 180° phase; 0° polarizer + HWP"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10559,9 +10559,9 @@
      "prompt": "Why are reflection coefficients polarization-dependent at oblique incidence?",
      "choices": [
       "s and p see different BCs; Brewster tan θ_B = n₂/n₁ kills r_p",
-      "s and p see identical BCs; Brewster's angle kills r_s, not r_p",
-      "Only s light reflects at any angle",
-      "p light never transmits at oblique incidence"
+      "s and p see identical BCs; Brewster tan θ_B = n₁/n₂ kills r_s",
+      "s and p see different BCs; Brewster sin θ_B = n₂/n₁ kills r_s",
+      "s and p see different BCs; critical sin θ_c = n₂/n₁ kills r_p"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10577,8 +10577,8 @@
      "prompt": "What causes depolarization?",
      "choices": [
       "Averaging over states (scattering, random birefringence, bandwidth)",
-      "Passing light through an ideal linear polarizer at any angle",
-      "Reflection from a perfect metal mirror",
+      "An ideal linear polarizer projecting onto one state at any angle",
+      "A perfect metal mirror adding a π phase to both s and p",
       "Monochromatic propagation in isotropic glass"
      ],
      "answer": 0,
@@ -10597,7 +10597,7 @@
       "Faraday: non-reciprocal; waveplate: reciprocal",
       "Faraday: reciprocal; waveplate: non-reciprocal",
       "Both are non-reciprocal",
-      "Faraday rotators work only at DC"
+      "Faraday: reciprocal; waveplate: reciprocal, both rotating by 2θ"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10685,7 +10685,7 @@
      "prompt": "What must two waves satisfy to give stable interference fringes?",
      "choices": [
       "Stable relative phase, same frequency, non-orthogonal polarization",
-      "Equal intensities and orthogonal polarizations are all that's required",
+      "Equal intensities, different frequencies, orthogonal polarization",
       "Different frequencies",
       "Orthogonal polarizations"
      ],
@@ -10741,7 +10741,7 @@
       "Δφ = 2πΔOPL/λ resolved to tiny fractions of a fringe",
       "Intensity changes alone, with no phase information needed",
       "Weighing the sample",
-      "Broadband light only"
+      "Δφ = 2πΔI/λ resolved to tiny fractions of the intensity"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10759,7 +10759,7 @@
       "Intensity imbalance, partial coherence |γ|, polarization mismatch",
       "The wavelength alone, since shorter λ gives lower visibility",
       "The detector size alone",
-      "Nothing: visibility is always 1"
+      "Wavelength, detector area, and arm length alone"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10812,8 +10812,8 @@
      "choices": [
       "Interference only within ℓ_c: Δz ≈ 0.44λ²/Δλ",
       "Coherence sets lateral resolution: Δx ≈ λ²/Δλ",
-      "Longer coherence gives finer axial resolution",
-      "Coherence plays no role in OCT"
+      "Interference only beyond ℓ_c: Δz ≈ 2λ/Δλ",
+      "Interference only within ℓ_c: Δz ≈ Δλ²/λ"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10848,7 +10848,7 @@
      "choices": [
       "Order phases ∝ m²λz/d² all hit 2π multiples at 2d²/λ",
       "A lens images the grating at 2d²/λ",
-      "Reflection from the grating's back surface",
+      "Back-surface reflections add in phase at z = d²/2λ",
       "Nonlinear self-focusing"
      ],
      "answer": 0,
@@ -10966,7 +10966,7 @@
       "Truncation adds spatial structure: Δθ ~ λ/D",
       "Absorption at the aperture edges removes part of the wave",
       "Edges emit new light",
-      "Ray bending at the edges only"
+      "Truncation removes spatial structure: Δθ ~ D/λ"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -10984,7 +10984,7 @@
       "Fresnel number $a^2/\\lambda z$: ≳1 near field, ≪1 far field",
       "Fresnel number $\\lambda z/a^2$: ≳1 near field, ≪1 far field",
       "They differ by polarization",
-      "They differ by wavelength only"
+      "Fresnel number $a/\\lambda$: ≳1 far field, ≪1 near field"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11091,8 +11091,8 @@
      "choices": [
       "Complementary screens' fields sum to the open field",
       "Complementary screens give opposite intensities",
-      "Applies only to gratings",
-      "Diffraction is impossible"
+      "Complementary screens' intensities sum to the open intensity",
+      "Complementary screens' fields cancel in the open beam"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11109,8 +11109,8 @@
      "choices": [
       "They redistribute rather than absorb (≈40% vs ≈10% per order)",
       "They absorb less color, so they work over a broader band",
-      "Amplitude masks have no first order",
-      "Phase masks are thinner"
+      "They diffract less into zero order (≈10% vs ≈40% per order)",
+      "They use thinner substrates (≈1 µm vs ≈1 mm per order)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11127,8 +11127,8 @@
      "choices": [
       "R = mN, limited by illuminated width",
       "R = m/N, limited by the groove spacing alone",
-      "Slit width only",
-      "Wavelength only"
+      "R = N/m, limited by slit width",
+      "R = λ/Δλ = d/λ, limited by wavelength"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11319,7 +11319,7 @@
      "choices": [
       "Image = object ⊗ PSF; narrow PSF ⇒ wide OTF",
       "Image = object × PSF; wide PSF ⇒ wide OTF",
-      "PSF and resolution are unrelated",
+      "Image = object + PSF; narrow PSF ⇒ narrow OTF",
       "PSF equals the object"
      ],
      "answer": 0,
@@ -11336,8 +11336,8 @@
      "prompt": "Why does temporal Fourier analysis help characterize ultrashort pulses?",
      "choices": [
       "Need spectral phase too; FROG/SPIDER measure it",
-      "Only the power spectrum matters for a pulse",
-      "Only peak power matters",
+      "Need the power spectrum only; an autocorrelation gives the shape",
+      "Need peak power only; a fast photodiode gives the duration",
       "Pulses have no phase"
      ],
      "answer": 0,
@@ -11354,9 +11354,9 @@
      "prompt": "How does the uncertainty principle appear in Fourier optics?",
      "choices": [
       "σ_xσ_kx ≥ ½: narrow beams diverge",
-      "Narrow beams diverge less",
+      "σ_xσ_kx ≤ ½: narrow beams collimate",
       "No uncertainty in classical optics",
-      "Applies only to electrons"
+      "σ_xσ_kx ≥ ħ/2: narrow beams diverge only for electrons"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11372,9 +11372,9 @@
      "prompt": "What role does Fourier analysis play in holography?",
      "choices": [
       "|O+R|² stores OR* on a carrier",
-      "Records only |O|²",
+      "|O|² stores O on a carrier with no reference",
       "A photograph of the object",
-      "Uses incoherent light only"
+      "|O+R| stores O+R with incoherent light"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11392,7 +11392,7 @@
       "Sparse signals from few incoherent measurements (ℓ₁)",
       "Compressing image files after a full Nyquist acquisition",
       "Sampling at the Nyquist rate",
-      "Fourier sampling only"
+      "Dense signals from many Fourier measurements (ℓ₂)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11462,7 +11462,7 @@
      "prompt": "What is chromatic dispersion and what causes it?",
      "choices": [
       "n (and β) vary with λ: different group velocities",
-      "Scattering by impurities that varies with wavelength",
+      "Scattering varies with λ (∝ λ⁻⁴): different attenuations",
       "Absorption by water",
       "Polarization changes"
      ],
@@ -11499,7 +11499,7 @@
      "choices": [
       "Normal: red faster (up-chirp); anomalous: blue faster",
       "Normal: blue faster; anomalous: red faster",
-      "Normal compresses all pulses",
+      "Normal: both faster (no chirp); anomalous: both slower",
       "They act identically"
      ],
      "answer": 0,
@@ -11517,8 +11517,8 @@
      "choices": [
       "Total β₂ = 0: ~1.31 µm SMF, 1.55 µm DSF",
       "Minimum loss point: 1.55 µm in SMF",
-      "The cutoff wavelength",
-      "Where n = 1"
+      "Total β₁ = 0: ~1.55 µm SMF, 1.31 µm DSF",
+      "Total n = 1: ~1.06 µm SMF, 2 µm DSF"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11534,8 +11534,8 @@
      "prompt": "How does dispersion create group delay in a filter?",
      "choices": [
       "$\\tau_g=-d\\phi/d\\omega$, large near sharp resonances",
-      "Absorbing slower frequencies so the faster ones arrive first",
-      "Changing c in vacuum",
+      "$\\tau_g=-d\\alpha/d\\omega$, large far from resonances",
+      "$\\tau_g=\\phi/\\omega$, constant for any filter",
       "Filters have no group delay"
      ],
      "answer": 0,
@@ -11588,7 +11588,7 @@
      "prompt": "How is dispersion compensated in long links?",
      "choices": [
       "DCF, chirped FBGs, DSP equalization",
-      "Adding more amplifiers along the link",
+      "More EDFAs, brighter lasers, longer spans",
       "Brighter lasers",
       "Longer fiber"
      ],
@@ -11606,9 +11606,9 @@
      "prompt": "What ultimately limits transmission rate due to dispersion?",
      "choices": [
       "Broadening must fit in the bit slot",
-      "Fiber absorption only, never dispersion",
-      "Detector noise only",
-      "Polarization only"
+      "Absorption must fit in the power budget",
+      "Detector noise must fit under the signal",
+      "Polarization drift must fit in the bit slot"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11624,7 +11624,7 @@
      "prompt": "How do prism pairs introduce adjustable dispersion?",
      "choices": [
       "Angular dispersion ⇒ negative GDD",
-      "They add positive GDD only",
+      "Angular dispersion ⇒ positive GDD only",
       "They filter wavelengths",
       "They rotate polarization"
      ],
@@ -11642,8 +11642,8 @@
      "prompt": "What defines a waveguide mode?",
      "choices": [
       "Field shape unchanged except $e^{i\\beta z}$",
-      "Any field distribution launched into the guide",
-      "A pulse shape",
+      "Field shape changing along z except at the input",
+      "Pulse shape unchanged except a delay $z/v_g$",
       "A radiation pattern"
      ],
      "answer": 0,
@@ -11661,7 +11661,7 @@
      "choices": [
       "Self-adjoint eigenproblem with distinct β",
       "They have different polarizations",
-      "They never overlap spatially",
+      "Hermitian eigenproblem with identical β",
       "They are not orthogonal"
      ],
      "answer": 0,
@@ -11678,9 +11678,9 @@
      "prompt": "How does TIR confine light in dielectric waveguides?",
      "choices": [
       "β > k₀n_clad: cladding field decays",
-      "Metal coatings reflect light",
+      "β < k₀n_clad: metal coating reflects the field",
       "Cladding absorbs stray light",
-      "Cladding index is higher"
+      "β > k₀n_core: cladding field grows"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11697,8 +11697,8 @@
      "choices": [
       "V > the mode's Bessel-zero cutoff; LP₁₁ at 2.405",
       "All modes cut off at V = 1 regardless of order",
-      "Cutoff depends only on length",
-      "V > 10 for any guidance"
+      "V > the mode's Bessel-zero cutoff; LP₀₁ at 2.405",
+      "V < the mode's Bessel-zero cutoff; LP₁₁ at 3.832"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11750,7 +11750,7 @@
      "prompt": "How does evanescent coupling transfer power between waveguides?",
      "choices": [
       "Overlapping tails: P₂ = P₀ sin²κz",
-      "Scattering between cores",
+      "Core scattering: P₂ = P₀ κz, growing linearly",
       "Absorption and re-emission",
       "Touching cores required"
      ],
@@ -11770,7 +11770,7 @@
       "V < 2.405",
       "V > 2.405",
       "Core > 50 µm",
-      "Any V with low loss"
+      "V < 3.832"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11806,7 +11806,7 @@
       "High-contrast lithographic, CMOS-compatible guides",
       "They are lossless by construction at all wavelengths",
       "Cheap fibers",
-      "Visible-only devices"
+      "Low-contrast diffused, visible-only, glass guides"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11823,7 +11823,7 @@
      "choices": [
       "Graded index equalizes ray transit times",
       "Step index has less modal dispersion",
-      "Both identical",
+      "Graded index equalizes ray wavelengths",
       "Graded index removes material dispersion"
      ],
      "answer": 0,
@@ -11859,8 +11859,8 @@
      "choices": [
       "Couples ±z modes at λ_B = 2n_effΛ",
       "It absorbs a narrow band centered at λ_B",
-      "Filters polarization",
-      "Converts frequency"
+      "Couples TE and TM modes at λ_B = 2Λ/n_eff",
+      "Couples core and cladding at λ_B = n_effΛ/2"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11896,7 +11896,7 @@
       "γPL_eff ≈ 1 rad",
       "Power above 1 W",
       "Length above 1 km",
-      "Zero loss"
+      "αL_eff ≈ 1 (zero loss)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11912,7 +11912,7 @@
      "prompt": "How does Raman amplification extend link reach?",
      "choices": [
       "Pump ~13 THz above signal: distributed SRS gain",
-      "Er³⁺ doping of the transmission fiber itself",
+      "Pump ~13 THz below signal: Er³⁺-doped fiber gain",
       "Brillouin scattering",
       "Semiconductor gain"
      ],
@@ -11932,7 +11932,7 @@
       "Many wavelengths share one fiber",
       "Many fibers bundled into one cable",
       "Time slots per user",
-      "Polarization only"
+      "Many polarizations share one fiber"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -11949,7 +11949,7 @@
      "choices": [
       "Er³⁺ gain matching the 1550 nm window",
       "They convert optical signals to electrical and back",
-      "Works at 1310 nm only",
+      "Er³⁺ gain matching the 1310 nm window",
       "Needs regeneration"
      ],
      "answer": 0,
@@ -11967,8 +11967,8 @@
      "choices": [
       "~10 µm MFD needs sub-µm, sub-mrad alignment",
       "Single-mode cores are too large to fill efficiently",
-      "Accepts any beam",
-      "Only power matters"
+      "~50 µm MFD needs mm, degree-level alignment",
+      "~10 µm MFD needs only matched power, not alignment"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -12118,7 +12118,7 @@
       "P has higher powers of E: new frequencies",
       "They absorb more light at every frequency",
       "Slower response",
-      "No difference"
+      "P has lower powers of E: same frequencies"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -12134,9 +12134,9 @@
      "prompt": "Explain phase matching in frequency conversion.",
      "choices": [
       "Generated wave stays in phase with its source: Δk = 0",
-      "Matching the frequencies of the input beams only",
+      "Generated wave stays at the input frequency: Δω = 0",
       "Matching beam sizes",
-      "Matching polarizations only"
+      "Generated wave matches the input polarization: Δψ = 0"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -12152,8 +12152,8 @@
      "prompt": "How does SPM broaden a pulse spectrum?",
      "choices": [
       "φ_NL(t) ∝ P(t): red/blue frequency shifts",
-      "Dispersion broadens the spectrum of the pulse",
-      "Absorption removes the center",
+      "φ_NL(t) ∝ dP/dt: uniform blue shift",
+      "φ_NL(ω) ∝ P(ω): central absorption",
       "No spectral change"
      ],
      "answer": 0,
@@ -12172,7 +12172,7 @@
       "n = n₀ + n₂I: bright center self-focuses",
       "Intense light lowers n, defocusing the beam center",
       "A magnetic effect",
-      "Only heating changes n"
+      "n = n₀ + n₂T: heated center self-focuses"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -12188,7 +12188,7 @@
      "prompt": "What is SHG used for?",
      "choices": [
       "IR→visible conversion, autocorrelation, SHG microscopy",
-      "Amplifying weak signals at the fundamental",
+      "Visible→IR conversion, amplification, Raman microscopy",
       "Absorption measurement",
       "Electro-optic modulation"
      ],
@@ -12207,7 +12207,7 @@
      "choices": [
       "Inversion flips P and E but not χ⁽²⁾E²",
       "Centrosymmetric media absorb strongly at 2ω",
-      "Phase matching impossible",
+      "Inversion flips P and E, so Δk can never vanish",
       "n is isotropic"
      ],
      "answer": 0,
@@ -12224,8 +12224,8 @@
      "prompt": "What is four-wave mixing (FWM)?",
      "choices": [
       "χ⁽³⁾: ω_s + ω_i = 2ω_p",
-      "χ⁽²⁾ SFG",
-      "Four-photon absorption",
+      "χ⁽²⁾: ω_s + ω_i = ω_p",
+      "χ⁽³⁾: four photons absorbed at 4ω_p",
       "Four-beam interference"
      ],
      "answer": 0,
@@ -12242,7 +12242,7 @@
      "prompt": "How do solitons form in optical fibers?",
      "choices": [
       "Anomalous dispersion compresses the SPM chirp; N = 1 balance",
-      "Normal dispersion acting without any nonlinearity",
+      "Normal dispersion compresses the SPM chirp; N = 1 balance",
       "Gain balancing loss",
       "Polarization locking"
      ],
@@ -12260,8 +12260,8 @@
      "prompt": "Explain optical parametric amplification (OPA).",
      "choices": [
       "Pump amplifies signal in χ⁽²⁾; idler ω_p − ω_s",
-      "Stimulated emission in a gain medium",
-      "Raman gain",
+      "Pump inverts a gain medium; idler ω_p + ω_s",
+      "Pump amplifies signal in χ⁽³⁾; Stokes at ω_p − Ω",
       "EDFA amplification"
      ],
      "answer": 0,
@@ -12278,7 +12278,7 @@
      "prompt": "What limits nonlinear efficiency at high intensity?",
      "choices": [
       "Depletion, TPA/free carriers, heating, walk-off, competition",
-      "Too little intensity in the nonlinear crystal",
+      "Low intensity, perfect phase matching, and no walk-off",
       "Perfect phase matching, which stops all energy transfer",
       "Zero dispersion, which removes walk-off and saturation"
      ],
@@ -12333,7 +12333,7 @@
      "choices": [
       "SHG of pulse + delayed copy; width via shape factor",
       "Direct measurement of the intensity with a fast photodiode",
-      "Spectrum only",
+      "Spectrum of the pulse; width via the time–bandwidth product",
       "CW interferometry"
      ],
      "answer": 0,
@@ -12369,7 +12369,7 @@
      "choices": [
       "Envelope-to-carrier offset; slips by 2πf_ceo/f_rep",
       "The curvature of the spectral phase, φ″(ω)",
-      "Polarization angle",
+      "Polarization angle of the carrier; slips by 2πf_rep/f_ceo",
       "Pulse energy"
      ],
      "answer": 0,
@@ -12386,7 +12386,7 @@
      "prompt": "How does chirped-pulse amplification (CPA) prevent damage?",
      "choices": [
       "Stretch, amplify, recompress",
-      "Larger crystals only",
+      "Larger crystals: spread, amplify, refocus",
       "Cooling the amplifier",
       "Amplify short pulses directly"
      ],
@@ -12404,7 +12404,7 @@
      "prompt": "What sets the transform-limited pulse width?",
      "choices": [
       "Bandwidth with flat phase: ΔtΔν = K",
-      "The cavity length divided by the speed of light",
+      "Cavity round-trip time with flat phase: Δt = 2L/c",
       "Pump power",
       "Detector response"
      ],
@@ -12422,7 +12422,7 @@
      "prompt": "How do SPM and fiber effects create a supercontinuum in PCF?",
      "choices": [
       "SPM, soliton fission, dispersive waves, Raman shift",
-      "Linear dispersion acting alone on the pulse",
+      "Linear dispersion, mode coupling, loss, and scattering",
       "Absorption and re-emission",
       "Thermal emission"
      ],
@@ -12460,7 +12460,7 @@
       "Same-laser pump and probe with a delay stage",
       "Fast photodiodes and oscilloscopes",
       "Two independent lasers",
-      "Streak cameras only"
+      "Two-laser pump and probe with electronic delay"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -12494,7 +12494,7 @@
      "prompt": "Which devices act as stretchers and compressors?",
      "choices": [
       "Grating pairs, Öffner stretchers, prisms, chirped mirrors",
-      "Lenses and polarizers only",
+      "Lenses and polarizers in a telescope configuration",
       "Lenses and polarizers arranged in a 4f relay",
       "Beam splitters and fiber delay lines in parallel"
      ],
@@ -12530,8 +12530,8 @@
      "prompt": "Define the B-integral and its significance.",
      "choices": [
       "$B=\\frac{2\\pi}{\\lambda}\\int n_2I\\,dz$; > 1–3 rad distorts",
-      "The linear phase accumulated in the amplifier",
-      "The gain integral",
+      "$B=\\frac{2\\pi}{\\lambda}\\int n_0\\,dz$; > 1–3 rad distorts",
+      "$B=\\int g(z)\\,dz$; > 1–3 nepers saturates",
       "The beam's magnetic field"
      ],
      "answer": 0,
@@ -12550,7 +12550,7 @@
       "N > 1 solitons compress, split and re-form",
       "They propagate unchanged, like the fundamental",
       "Monotonic broadening",
-      "Normal dispersion only"
+      "N > 1 solitons broaden monotonically in normal dispersion"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -12585,7 +12585,7 @@
      "choices": [
       "Gain/loss and dispersion/nonlinearity balance, plus filtering",
       "Dispersion–nonlinearity balance alone, no gain or loss",
-      "Absorption only",
+      "Absorption and dispersion balance, with no gain or filtering",
       "Linear propagation"
      ],
      "answer": 0,
@@ -12604,7 +12604,7 @@
       "Higher-order solitons narrow first; cut there",
       "Normal dispersion without nonlinearity",
       "Gratings required",
-      "Solitons never compress"
+      "Fundamental solitons narrow continuously; no cut needed"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -12772,7 +12772,7 @@
       "Temporal: delay correlation (bandwidth); spatial: two-point correlation (source size)",
       "Temporal: two-point correlation (source size); spatial: delay correlation (bandwidth)",
       "They are the same quantity measured two ways",
-      "Temporal coherence applies only to pulsed sources"
+      "Temporal: intensity correlation (pulse length); spatial: beam divergence (waist)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -12807,8 +12807,8 @@
      "choices": [
       "$\\langle E^*(\\mathbf r_1,t)E(\\mathbf r_2,t+\\tau)\\rangle$; |γ₁₂| sets visibility",
       "$\\langle I(\\mathbf r_1)I(\\mathbf r_2)\\rangle$; it sets the total power",
-      "The FT of the beam's transverse profile",
-      "The power spectrum at a single point only"
+      "$\\langle E(\\mathbf r_1,t)E(\\mathbf r_2,t)\\rangle$ at τ = 0; it sets the beam waist",
+      "$|E(\\omega)|^2$ at one point; its width sets the visibility"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -12824,7 +12824,7 @@
      "prompt": "Why are lasers highly coherent?",
      "choices": [
       "Stimulated emission + mode selection: narrow line, one mode",
-      "Spontaneous emission from many atoms with random phases",
+      "Spontaneous emission + broad gain: wide line, many modes",
       "They emit exactly one photon at a time",
       "Their spectrum is intrinsically very broad"
      ],
@@ -12842,9 +12842,9 @@
      "prompt": "What role does partial coherence play in imaging systems?",
      "choices": [
       "Condenser coherence σ changes ringing and cutoff (NA/λ vs 2NA/λ)",
-      "Coherence changes only brightness, not image structure",
-      "Coherence changes only the color balance",
-      "Partially coherent imaging is identical to coherent"
+      "Condenser coherence σ changes brightness only (cutoff fixed at NA/λ)",
+      "Condenser coherence σ changes color balance (cutoff fixed at 2NA/λ)",
+      "Condenser coherence σ changes nothing: coherent and partial match"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -12914,8 +12914,8 @@
      "prompt": "How does heterodyne detection exploit coherence?",
      "choices": [
       "LO beat ∝ 2√(P_LO P_s) keeps phase, with LO gain",
-      "It measures only intensity, discarding phase",
-      "The LO removes the signal's phase information",
+      "LO beat ∝ P_LO + P_s keeps intensity, discarding phase",
+      "LO beat ∝ √(P_LO/P_s) removes phase, with LO loss",
       "It works with an incoherent LO"
      ],
      "answer": 0,
@@ -12932,8 +12932,8 @@
      "prompt": "What is coherence gating in OCT?",
      "choices": [
       "Only reflections within ±ℓ_c/2 of the reference interfere",
-      "Gating the detector electronically in time with each reflected pulse",
-      "Gating by a confocal pinhole",
+      "Only reflections arriving within a gated time window are detected",
+      "Only reflections passing a confocal pinhole within ±z_R are detected",
       "Gating by a polarization analyzer"
      ],
      "answer": 0,
@@ -12988,7 +12988,7 @@
       "Current with no light; adds shot noise 2qI_dB",
       "Photocurrent from stray room light leaking around the detector housing",
       "Signal current at saturation",
-      "Current from the bias source only"
+      "Current from bias with light present; adds Johnson noise 4kT/R"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -13005,7 +13005,7 @@
      "choices": [
       "APD: gain M with excess noise F(M); PIN: unity gain",
       "APD: unity gain; PIN: gain M with excess noise",
-      "APDs have lower noise than PINs at every level",
+      "APD: gain M with no excess noise; PIN: gain M with F(M)",
       "PINs have internal avalanche gain"
      ],
      "answer": 0,
@@ -13058,9 +13058,9 @@
      "prompt": "What sets photodiode bandwidth?",
      "choices": [
       "Transit time and RC charging",
-      "Optical power only",
-      "Wavelength only",
-      "Detector area has no effect"
+      "Optical power and responsivity",
+      "Wavelength and quantum efficiency",
+      "Transit time only, independent of area"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -13096,7 +13096,7 @@
       "Subtracting complementary outputs cancels common noise",
       "Adding the two outputs doubles the signal and halves the noise",
       "It removes shot noise",
-      "Only for incoherent light"
+      "Subtracting complementary outputs cancels shot noise and the signal"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -13112,7 +13112,7 @@
      "prompt": "Define noise-equivalent power (NEP).",
      "choices": [
       "Power for SNR = 1 in 1 Hz (W/√Hz)",
-      "Maximum power before saturation (W)",
+      "Power at saturation for SNR = 1 (W)",
       "Average dark current (A)",
       "Damage threshold (W/cm²)"
      ],
@@ -13231,7 +13231,7 @@
       "Gain medium, pump, resonator",
       "Lens, mirror, filter",
       "Diode, resistor, capacitor",
-      "Gain medium only"
+      "Gain medium, pump, polarizer"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -13248,7 +13248,7 @@
      "choices": [
       "Equilibrium N₂/N₁ < g₂/g₁; inversion needs non-thermal pumping",
       "Thermal equilibrium at high temperature naturally gives N₂ > N₁",
-      "They are identical states",
+      "Equilibrium N₂/N₁ > g₂/g₁; inversion needs cooling below 0 K",
       "Equilibrium has N₂ > N₁"
      ],
      "answer": 0,
@@ -13321,7 +13321,7 @@
       "Δt ≥ K/Δν: broad gain allows short pulses",
       "Narrow gain gives short pulses",
       "Gain bandwidth sets repetition rate",
-      "It sets output power only"
+      "Δt ≥ K·Δν: narrow gain allows short pulses"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -13356,7 +13356,7 @@
      "choices": [
       "Thermal effects, ASE, damage, pump brightness",
       "Mirror reflectivity alone, independent of thermal effects",
-      "Wavelength only",
+      "Wavelength, cavity length, and output-coupler size",
       "Speed of light"
      ],
      "answer": 0,
@@ -13373,8 +13373,8 @@
      "prompt": "Why are diode lasers tunable?",
      "choices": [
       "T and current shift gain peak and modes",
-      "Their wavelength is fixed; only external gratings tune them",
-      "External gratings only",
+      "Fixed λ; only cavity length and external gratings shift modes",
+      "External gratings shift the band gap and cavity modes",
       "Changing the material"
      ],
      "answer": 0,
@@ -13463,7 +13463,7 @@
      "prompt": "What benefits do photonic integrated circuits (PICs) offer?",
      "choices": [
       "Many functions on one small, stable, scalable chip",
-      "Higher power handling than fiber systems",
+      "Higher power handling and lower loss than fiber systems",
       "Zero loss",
       "No fabrication needed"
      ],
@@ -13481,7 +13481,7 @@
      "prompt": "Why is silicon a favored PIC platform despite lacking $\\chi^{(2)}$?",
      "choices": [
       "High contrast, CMOS fab; plasma-dispersion modulation",
-      "A large χ⁽²⁾ that enables Pockels modulators",
+      "Large χ⁽²⁾ and efficient emission; Pockels modulation",
       "Efficient light emission",
       "Visible transparency"
      ],
@@ -13535,8 +13535,8 @@
      "prompt": "How do ring resonators filter wavelengths?",
      "choices": [
       "Resonance at n_eff L = mλ: drop/notch",
-      "Absorption inside the ring at resonance",
-      "Diffraction from the ring",
+      "Absorption at n_eff L = mλ: transmission peak",
+      "Diffraction at n_eff L = λ/2: broadband drop",
       "Polarization rotation"
      ],
      "answer": 0,
@@ -13571,8 +13571,8 @@
      "prompt": "Describe on-chip Mach–Zehnder modulation.",
      "choices": [
       "Split, phase-shift, recombine: cos²(Δφ/2)",
-      "Absorption modulation by injected carriers",
-      "Frequency doubling",
+      "Carrier absorption in one arm: e^{−αL} amplitude",
+      "Split, double, recombine: frequency at 2ω",
       "Polarization switching"
      ],
      "answer": 0,
@@ -13608,8 +13608,8 @@
      "choices": [
       "Bonding, monolithic epitaxy, or transfer printing",
       "Silicon itself provides efficient optical gain",
-      "Erbium doping only",
-      "External fibers only"
+      "Erbium doping, rare-earth implantation, or fiber splicing",
+      "External fiber gain, free-space coupling, or wire bonding"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -13661,8 +13661,8 @@
      "prompt": "Explain Hong–Ou–Mandel interference.",
      "choices": [
       "Indistinguishable photons at a 50:50 BS bunch",
-      "Photons always exit opposite output ports",
-      "Photons are absorbed",
+      "Indistinguishable photons at a 50:50 BS anti-bunch",
+      "Distinguishable photons at a 50:50 BS are absorbed",
       "Classical field interference"
      ],
      "answer": 0,
@@ -13697,7 +13697,7 @@
      "prompt": "Describe spontaneous parametric down-conversion (SPDC).",
      "choices": [
       "Pump photon → signal + idler (energy, momentum conserved)",
-      "Two pump photons combine into one",
+      "Two pump photons → one photon at 2ω (energy conserved)",
       "Absorption followed by broadband fluorescence emission",
       "Raman scattering of the pump off a lattice phonon"
      ],
@@ -13715,7 +13715,7 @@
      "prompt": "What does entanglement signify?",
      "choices": [
       "Non-product joint state; correlations beyond local models",
-      "Two particles in identical product states",
+      "Product joint state; correlations within local models",
       "Classical correlation from a shared random variable",
       "Strong interaction between particles that keeps them close"
      ],
@@ -13751,7 +13751,7 @@
      "prompt": "What sets the quantum-limited noise figure of an amplifier?",
      "choices": [
       "Phase-insensitive amps add noise: NF → 3 dB",
-      "0 dB is reachable for any amplifier type",
+      "Phase-insensitive amps add no noise: NF → 0 dB",
       "Set by pump wavelength",
       "No added noise"
      ],
@@ -13771,7 +13771,7 @@
       "Random non-orthogonal bases; eavesdropping causes errors",
       "Classical key encryption over bright pulses",
       "Bright pulses in one fixed basis; security from rate",
-      "Entanglement only; security from the speed of light"
+      "Entangled bases; security from the speed of light"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -13825,7 +13825,7 @@
       "Sub-λ scatterers impose abrupt local phase",
       "Phase accumulated through thickness",
       "Thicker lenses",
-      "Absorb only"
+      "Super-λ scatterers impose gradual absorption"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -13915,7 +13915,7 @@
       "Edge modes protected by a bulk invariant",
       "Modes on curved surfaces",
       "Fiber modes guided by total internal reflection",
-      "Bulk modes that propagate only in the interior"
+      "Bulk modes protected by an edge invariant"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -13951,7 +13951,7 @@
       "Low decoherence, room temperature; gates are hard",
       "Strong photon–photon interactions",
       "Easy deterministic two-photon gates in linear optics",
-      "No loss in fibers or waveguides at any length"
+      "Low loss, strong interactions; gates are easy"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -13967,7 +13967,7 @@
      "prompt": "How do optical tweezers trap microscopic particles?",
      "choices": [
       "Gradient force pulls high-index particles to focus",
-      "Radiation pressure only pushes particles",
+      "Scattering force pushes particles along the beam axis",
       "Electrostatic forces",
       "Magnetic forces"
      ],
@@ -14120,7 +14120,7 @@
      "prompt": "Why can't magnification alone improve resolution?",
      "choices": [
       "Pupil cutoff NA/λ limits; magnification adds nothing",
-      "Magnification always improves resolution",
+      "Magnification raises the cutoff NA/λ; detectors add nothing",
       "Magnification alone sets resolution",
       "Detectors limit nothing"
      ],
@@ -14157,7 +14157,7 @@
      "choices": [
       "Pinhole rejects out-of-focus light: sectioning",
       "Faster imaging of large fields",
-      "Higher magnification than any widefield objective",
+      "Pinhole raises magnification: smaller field of view",
       "Color imaging by scanning a white-light focus"
      ],
      "answer": 0,
@@ -14192,7 +14192,7 @@
      "prompt": "Why can single-molecule localization reach nm precision?",
      "choices": [
       "Centroid precision ≈ σ_PSF/√N",
-      "A narrower PSF from higher magnification",
+      "Centroid precision ≈ σ_PSF·√N",
       "Larger NA alone",
       "Shorter wavelength"
      ],
@@ -14229,7 +14229,7 @@
      "choices": [
       "Tiny NA of X-ray optics",
       "Short wavelength",
-      "X-rays can't be focused",
+      "Tiny wavelength of X-ray sources limits the PSF",
       "Detector noise"
      ],
      "answer": 0,
@@ -14264,8 +14264,8 @@
      "prompt": "Explain the Rayleigh criterion's physical meaning.",
      "choices": [
       "Peak on the other's first zero: 1.22λ/D",
-      "Peaks separated by the PSF's FWHM",
-      "Peaks separated by λ",
+      "Peaks separated by the FWHM: 0.51λ/NA",
+      "Peaks separated by λ: λ/D",
       "No overlap at all"
      ],
      "answer": 0,
@@ -14318,9 +14318,9 @@
      "prompt": "Why is low latency vital in AO systems?",
      "choices": [
       "Turbulence changes on τ₀ ≈ 0.31r₀/v",
-      "Latency doesn't affect correction",
+      "Turbulence changes on τ₀ ≈ r₀/c",
       "Static turbulence",
-      "Brightness only"
+      "Brightness changes on τ₀ ≈ 0.31v/r₀"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -14336,9 +14336,9 @@
      "prompt": "Compare deformable mirrors with spatial light modulators.",
      "choices": [
       "DM: stroke, speed, achromatic; SLM: pixels, slow, chromatic",
-      "SLMs are faster and achromatic",
+      "SLM: stroke, speed, achromatic; DM: pixels, slow, chromatic",
       "DMs have many more pixels; SLMs give larger stroke",
-      "They are identical apart from the reflective coating"
+      "DM: pixels, slow, chromatic; SLM: stroke, speed, achromatic"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -14356,7 +14356,7 @@
       "Modal: mode basis; zonal: local actuators",
       "Modal control uses a single actuator",
       "Zonal uses Zernikes",
-      "No difference"
+      "Modal: local actuators; zonal: mode basis"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -14426,7 +14426,7 @@
      "prompt": "Why are MEMS deformable mirrors appealing?",
      "choices": [
       "Many actuators, compact, fast, no hysteresis",
-      "Large stroke with few actuators",
+      "Few actuators, large stroke, slow, with hysteresis",
       "Slow response but very large stroke per actuator",
       "Costly and large, with strong actuator hysteresis"
      ],
@@ -14561,7 +14561,7 @@
      "prompt": "What is a vector space and why is it relevant in imaging optics?",
      "choices": [
       "A set closed under addition and scaling; fields and Jones vectors live in one",
-      "A set closed under multiplication only; only real numbers qualify",
+      "A set closed under multiplication; intensities and Stokes vectors live in one",
       "A set in which every pair of vectors is orthogonal",
       "A set of images that share the same pixel grid"
      ],
@@ -14581,7 +14581,7 @@
       "No nontrivial combination vanishes; each mode is a new degree of freedom",
       "All pairs are perpendicular; each mode carries equal power",
       "All vectors have equal norm; modes are interchangeable",
-      "Vectors never change under propagation"
+      "Some nontrivial combination vanishes; each mode repeats an existing one"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -14597,8 +14597,8 @@
      "prompt": "What does it mean for vectors to form a basis?",
      "choices": [
       "An independent spanning set: unique expansions",
-      "Any orthogonal set, even if it doesn't span",
-      "Any spanning set, even if dependent",
+      "An orthogonal set that need not span: unique expansions",
+      "A spanning set that may be dependent: unique expansions",
       "The set of the longest vectors"
      ],
      "answer": 0,
@@ -14616,7 +14616,7 @@
      "choices": [
       "Exchange lemma: independent ≤ spanning, so all bases match",
       "Gram–Schmidt makes every basis orthonormal, so sizes match",
-      "The dimension is defined as the size of the smallest basis",
+      "The dimension is set by the first basis found, so later ones must match",
       "Each basis must contain the zero vector, fixing its size"
      ],
      "answer": 0,
@@ -14670,7 +14670,7 @@
      "choices": [
       "|⟨u,v⟩| ≤ ‖u‖‖v‖ ⇒ |γ₁₂| ≤ 1",
       "|⟨u,v⟩| ≥ ‖u‖‖v‖ ⇒ |γ₁₂| ≥ 1",
-      "⟨u,v⟩ = ‖u‖+‖v‖ ⇒ V = 1 always",
+      "|⟨u,v⟩| = ‖u‖+‖v‖ ⇒ |γ₁₂| ≤ 2",
       "It sets the coherence length"
      ],
      "answer": 0,
@@ -14688,8 +14688,8 @@
      "choices": [
       "e₁†e₂ = 0 (x/y, ±45°, R/L)",
       "Linear states 45° apart",
-      "Any two linear states",
-      "States with equal intensity"
+      "e₁ᵀe₂ = 0 with no conjugate (x/y, ±45°, but not R/L)",
+      "|e₁| = |e₂| (equal intensity, any relative phase)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -14723,9 +14723,9 @@
      "prompt": "What is a linear operator? Give an optical example.",
      "choices": [
       "L(au+bv) = aL(u)+bL(v): Jones, ABCD, propagation",
-      "Any operator that preserves power, e.g. a detector",
+      "‖L(u)‖ = ‖u‖: power-preserving, e.g. a lossless detector",
       "A nonlinear crystal producing harmonics",
-      "Any operator with real eigenvalues"
+      "L(u) = λu: real eigenvalues, e.g. a square-law detector"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -14888,9 +14888,9 @@
      "prompt": "Why is the paraxial approximation inadequate for high-NA objectives?",
      "choices": [
       "Small-angle approximations fail; need sine condition, apodization, vectors",
-      "Paraxial optics stays exact; only the detector sampling must change",
-      "It only misestimates brightness; the PSF shape is still correct",
-      "It fails only for long wavelengths, where diffraction dominates"
+      "Small-angle approximations hold; need finer detector sampling",
+      "Small-angle approximations hold; need a brightness correction",
+      "Long-wavelength approximations fail; need scalar diffraction"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -14979,8 +14979,8 @@
      "choices": [
       "Image = object ∗ PSF ⇒ spectra multiply",
       "Image = object × PSF ⇒ spectra convolve",
-      "Applies only to coherent light",
-      "Applies only to nonlinear systems"
+      "Image = object ∗ PSF ⇒ spectra add, for coherent light",
+      "Image = object ∗ PSF ⇒ spectra multiply, for nonlinear systems"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -14997,7 +14997,7 @@
      "choices": [
       "Back focal field = scaled FT of the front focal field",
       "Front focal field = squared magnitude of the back focal field",
-      "Image-plane field = FT of the object field at any distance",
+      "Image-plane field = FT of the object field at the lens surface",
       "Back focal intensity = inverse FT of the pupil function"
      ],
      "answer": 0,
@@ -15033,8 +15033,8 @@
      "choices": [
       "No nonzero function is both; finite objects have infinite spectra",
       "Every function is both, once it is sampled at the Nyquist rate",
-      "Band-limited functions always have finite spatial support",
-      "Space-limited functions are always band-limited as well"
+      "Band-limited functions have finite support, so spectra are finite",
+      "Space-limited functions are band-limited, so spectra are finite"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -15069,7 +15069,7 @@
      "choices": [
       "π/2 shift on DC turns quadrature diffracted light into intensity",
       "π shift on diffracted light cancels the DC to show absorption",
-      "π/2 shift on diffracted light removes the background entirely",
+      "π/2 shift on diffracted light removes DC and shows absorption",
       "Blocking DC makes the weak phase visible as bright features"
      ],
      "answer": 0,
@@ -15240,8 +15240,8 @@
      "choices": [
       "Self-correlation vs delay; τ_c ≈ 1/Δν",
       "Two-point correlation in space; set by source size",
-      "Beam divergence",
-      "Pulse energy"
+      "Divergence vs distance; θ ≈ λ/w₀",
+      "Energy vs delay; τ_c ≈ E/Δν"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -15259,7 +15259,7 @@
       "Two-point correlation; width ≈ λ/α",
       "Delay correlation; width ≈ c/Δν",
       "Grows with source size",
-      "Unrelated to source size"
+      "Two-point correlation; width ≈ α/λ (grows with source size)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -15277,7 +15277,7 @@
       "Far-field coherence = normalized FT of source intensity",
       "Coherence is constant everywhere",
       "Source amplitude transforms to the far field",
-      "Applies only to lasers"
+      "Far-field coherence = FT of source amplitude, for lasers"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -15295,7 +15295,7 @@
       "σ trades contrast/DoF against resolution/sectioning",
       "σ = 0 maximizes both resolution and sectioning",
       "Partial coherence removes interference completely",
-      "Lamps are coherent, so σ cannot be changed"
+      "σ trades brightness against color balance"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -15366,8 +15366,8 @@
      "choices": [
       "Tissue scattering creates masking speckle",
       "Coherent light damages tissue",
-      "Tissue absorbs only coherent light",
-      "Coherence always improves contrast"
+      "Tissue absorbs coherent light preferentially, heating it",
+      "Coherence raises speckle contrast that improves edges"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -15401,7 +15401,7 @@
      "prompt": "What are the Wolf equations?",
      "choices": [
       "Γ obeys a wave equation in each spatial variable",
-      "Γ obeys a diffusion equation in the time delay only",
+      "Γ obeys a diffusion equation in each spatial variable",
       "The laser rate equations for coherent populations",
       "The Fresnel equations for partially coherent light"
      ],
@@ -15531,8 +15531,8 @@
      "choices": [
       "Best image lies on a curved Petzval surface",
       "Image is displaced sideways but stays sharp",
-      "Color fringes appear only at the field edge",
-      "Blur occurs only at the center of the field"
+      "Image is sharp on a flat plane, with color at the edges",
+      "Best image lies on a flat plane, blurred at the center"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -15584,8 +15584,8 @@
      "prompt": "How do achromatic doublets correct axial color?",
      "choices": [
       "Crown + flint with φ₁/V₁ + φ₂/V₂ = 0",
-      "Two identical crown lenses",
-      "Lenses with equal Abbe numbers",
+      "Two crown lenses with φ₁/V₁ = φ₂/V₂",
+      "Crown + flint with φ₁V₁ + φ₂V₂ = 0",
       "One aspheric lens"
      ],
      "answer": 0,
@@ -15710,9 +15710,9 @@
      "prompt": "Why is Jones calculus insufficient for partially polarized light?",
      "choices": [
       "Partial polarization needs coherency/Stokes/Mueller",
-      "Jones vectors already handle any degree of polarization",
+      "Jones vectors handle partial polarization via complex norm",
       "Jones calculus ignores the relative phase of E_x, E_y",
-      "Jones calculus works only for circular polarization"
+      "Jones calculus handles only circular states, not linear"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -15747,7 +15747,7 @@
      "choices": [
       "π/2 retardance on 45° linear input",
       "Rotates linear light by 90°",
-      "Absorbs one component",
+      "π retardance on 45° linear input",
       "Needs 0° input"
      ],
      "answer": 0,
@@ -15766,7 +15766,7 @@
       "Polarization-dependent index: o/e modes, walk-off",
       "Polarization-dependent absorption: one mode is lost",
       "Wavelength-dependent index: colors split angularly",
-      "Polarization-dependent frequency shift of the wave"
+      "Polarization-dependent frequency: o/e modes shift by Δn·c"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -15800,7 +15800,7 @@
      "prompt": "How do liquid-crystal SLMs modulate phase?",
      "choices": [
       "Voltage tilts the director, changing n_e per pixel",
-      "Voltage moves each pixel mirror up and down",
+      "Voltage tilts each pixel mirror, changing the path per pixel",
       "Voltage changes each pixel's absorption",
       "A magnetic field rotates the polarization per pixel"
      ],
@@ -15820,7 +15820,7 @@
       "Birefringent structures show between crossed polarizers",
       "Polarized light improves the diffraction-limited resolution",
       "Polarization adds false color to isotropic specimens",
-      "Anisotropic specimens look identical in any polarization"
+      "Isotropic structures show between crossed polarizers"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -15837,7 +15837,7 @@
      "choices": [
       "Retarders rotate the sphere about equatorial axes",
       "Retarders move states along lines toward the poles",
-      "Only linear states appear, around the equator",
+      "Retarders rotate the sphere about the polar axis only",
       "Polarizers rotate the sphere about the polar axis"
      ],
      "answer": 0,
@@ -15926,8 +15926,8 @@
      "prompt": "Define responsivity and its units.",
      "choices": [
       "A/W: $\\eta q\\lambda/hc$",
-      "Seconds: response time",
-      "Amps: dark current",
+      "s: $hc/\\eta q\\lambda$",
+      "A: $\\eta q$",
       "W/√Hz: noise"
      ],
      "answer": 0,
@@ -15944,9 +15944,9 @@
      "prompt": "What sets photodetector quantum efficiency?",
      "choices": [
       "(1−R)(1−e^{−αd})ζ",
-      "Detector area only",
-      "Amplifier gain only",
-      "Temperature only"
+      "Area A and aperture: A/λ²",
+      "Amplifier gain G and bandwidth: G·B",
+      "Temperature T and bias: e^{−E_g/kT}"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -15981,7 +15981,7 @@
      "choices": [
       "∝ e^{−E_g/2kT}; cool the sensor",
       "∝ e^{+E_g/2kT}; heat the sensor",
-      "∝ T only; it is set by light leaks",
+      "∝ T; cool the optics, not the sensor",
       "Independent of T; set by the ADC"
      ],
      "answer": 0,
@@ -16000,7 +16000,7 @@
       "Per-readout: amplifier, kTC, ADC",
       "Per-photon: Poisson arrival statistics",
       "Per-second: thermally generated carriers",
-      "Per-pixel: fixed gain mismatch only"
+      "Per-pixel: gain mismatch, PRNU, vignetting"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -16052,7 +16052,7 @@
      "prompt": "Define noise-equivalent power (NEP).",
      "choices": [
       "Power for SNR = 1 in 1 Hz",
-      "Maximum detectable power",
+      "Power for SNR = 1 at saturation",
       "Dark current",
       "Saturation power"
      ],
@@ -16161,8 +16161,8 @@
      "choices": [
       "Optics MTF × pixel sinc × electronics",
       "Optics MTF + pixel sinc + electronics",
-      "Optics MTF only; pixels do not filter",
-      "Pixel sinc only; optics are ideal"
+      "Optics MTF × electronics; pixels act as ideal samplers",
+      "Pixel sinc × electronics; optics act as ideal imagers"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -16198,7 +16198,7 @@
       "Rolling: rows at different times (skew); global: simultaneous",
       "Global: rows at different times (skew); rolling: simultaneous",
       "Rolling: all rows at once, more read noise; global: skew",
-      "No difference in artifacts; only frame rate differs"
+      "Rolling: rows simultaneous, more read noise; global: rows at different times"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -16233,7 +16233,7 @@
      "choices": [
       "Merge weighted short and long exposures",
       "Use one long exposure at high gain",
-      "Average many identical exposures",
+      "Average many equal exposures to raise dynamic range",
       "Use one short exposure at low gain"
      ],
      "answer": 0,
@@ -16252,7 +16252,7 @@
       "Lower Nyquist would alias; filter first",
       "Filtering first raises the resolution",
       "Filtering is optional if pixels are small",
-      "Filtering only removes shot noise"
+      "Filtering lowers shot noise; aliasing doesn't change"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -16431,7 +16431,7 @@
      "choices": [
       "Broadband, fast; ~2.3% absorption per layer",
       "Narrowband, slow; ~23% absorption per layer",
-      "Visible-only, fast; ~2.3% absorption per layer",
+      "Visible-only, slow; ~2.3% absorption per layer",
       "Broadband, slow; ~97% absorption per layer"
      ],
      "answer": 0,
@@ -16580,9 +16580,9 @@
      "prompt": "Define radiance and why it's conserved.",
      "choices": [
       "Power/(projected area·sr); L/n² conserved",
-      "Power/area; conserved through any lens",
+      "Power/area; L·n conserved through lenses",
       "Power/sr; L·n² conserved in media",
-      "Power/(area·sr); L conserved only in air"
+      "Power/(area·sr); L conserved in air, L·n² in media"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -16672,7 +16672,7 @@
       "Lower coherence: less DoF, less ringing",
       "Lower coherence: more DoF, more ringing",
       "Higher coherence: less DoF, less speckle",
-      "Coherence has no effect on sectioning"
+      "Lower coherence: same DoF, same ringing"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -16688,7 +16688,7 @@
      "prompt": "What is irradiance and how is it measured?",
      "choices": [
       "Power per area (W/m²)",
-      "Power per steradian",
+      "Power per steradian (W/sr)",
       "Total power",
       "Power per area per sr"
      ],
@@ -16726,7 +16726,7 @@
       "Broadens (~1.8kT) and red-shifts",
       "Narrows (~1.8kT) and blue-shifts",
       "Broadens (~kT/2) and blue-shifts",
-      "Stays fixed; only intensity drops"
+      "Shifts blue (~kT) with constant width"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -16743,7 +16743,7 @@
      "choices": [
       "E = I/r²; fails near extended sources",
       "E = I/r; fails far from point sources",
-      "E = I/r²; fails only for lasers",
+      "E = I/r²; fails far from lasers",
       "E = I·r²; holds at every distance"
      ],
      "answer": 0,
@@ -16760,7 +16760,7 @@
      "prompt": "Define optical bandwidth in imaging systems.",
      "choices": [
       "Spatial frequencies passed up to 2NA/λ",
-      "Wavelength range passed by the optics",
+      "Wavelengths passed by the optics, up to the cutoff λ",
       "Temporal frequencies set by frame rate",
       "Pixel count across the field of view"
      ],
@@ -16779,8 +16779,8 @@
      "choices": [
       "Mid-frequency MTF dominates sharpness",
       "Cutoff alone specifies quality",
-      "Contrast irrelevant",
-      "MTF matters only at cutoff"
+      "High-frequency MTF near cutoff dominates sharpness",
+      "Low-frequency MTF at DC dominates sharpness"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -16814,7 +16814,7 @@
      "prompt": "What is optical multiplexing? Give an example.",
      "choices": [
       "Several measurements per exposure (Fellgett)",
-      "Several cameras each taking one image",
+      "Several cameras per measurement, one exposure each",
       "One measurement repeated many times",
       "One long exposure per measurement"
      ],
@@ -16834,7 +16834,7 @@
       "Move signal off 1/f noise; narrow demodulation",
       "Move signal into 1/f noise; wide demodulation",
       "Amplify signal and noise equally at DC",
-      "Average longer without any modulation"
+      "Average longer at DC; narrow low-pass filter"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -16850,8 +16850,8 @@
      "prompt": "Why is heterodyne detection phase-sensitive?",
      "choices": [
       "Beat carries signal phase relative to LO",
-      "Beat carries only the signal intensity",
-      "Mixing removes the signal phase entirely",
+      "Beat carries signal intensity relative to LO",
+      "Mixing carries LO phase, cancelling the signal phase",
       "An incoherent LO preserves the phase"
      ],
      "answer": 0,
@@ -16904,7 +16904,7 @@
      "prompt": "Why does computational imaging relax hardware constraints?",
      "choices": [
       "Co-designed optics and algorithms ease hardware",
-      "Algorithms replace detectors and optics entirely",
+      "Algorithms replace optics; hardware becomes unnecessary",
       "Better optics reduce the need for computation",
       "Costlier lenses are needed to feed algorithms"
      ],
@@ -17060,7 +17060,7 @@
      "prompt": "Why are point-scanning systems slower than widefield?",
      "choices": [
       "One voxel at a time: dwell × pixels",
-      "Larger detectors take longer to read",
+      "One frame at a time: readout × frames",
       "They need many light sources",
       "Their lenses move slowly"
      ],
@@ -17151,8 +17151,8 @@
      "choices": [
       "15 cm/ns round trip: sub-ns timing or phase",
       "30 cm/ns round trip: µs timing is enough",
-      "Only to cut motion blur in bright scenes",
-      "Only to block ambient light; depth is from focus"
+      "1.5 cm/ns round trip: ms timing for motion blur",
+      "15 cm/ns one way: ambient light needs gating"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -17260,7 +17260,7 @@
       "Alternate projections enforcing magnitudes and constraints",
       "Directly measure phase with a phase-sensitive detector",
       "Interfere with a reference beam and read the hologram",
-      "Phase cannot be recovered from intensity in any way"
+      "Single-shot inversion of |FT|² with no constraints"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -17330,7 +17330,7 @@
      "prompt": "How does regularization stabilize inverse imaging?",
      "choices": [
       "‖Ax−y‖² + λR(x) with priors",
-      "More iterations without priors",
+      "‖Ax−y‖² alone, iterated longer without priors",
       "More noise",
       "Bigger pixels"
      ],
@@ -17367,8 +17367,8 @@
      "choices": [
       "Physics constrains the network: less data, better generalization",
       "Physics replaces training data, so no learning is needed at all",
-      "Pure data-driven learning always generalizes better than hybrids",
-      "Physics only slows training; generalization is the same"
+      "Data constrains the physics: more data, worse generalization",
+      "Physics slows the network: same data, same generalization"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -17403,7 +17403,7 @@
      "choices": [
       "Ramp-filter projections, then back-project",
       "Back-project, then ramp-filter the image",
-      "Back-project unfiltered projections only",
+      "Back-project projections, then sharpen the image",
       "Low-pass filter projections, then back-project"
      ],
      "answer": 0,
@@ -17420,7 +17420,7 @@
      "prompt": "Why is iterative reconstruction preferred at low dose?",
      "choices": [
       "Models Poisson noise, physics, priors",
-      "Runs faster than FBP at any dose",
+      "Models Gaussian noise, ignores physics, no priors",
       "Needs more dose to converge reliably",
       "Ignores noise and fits data exactly"
      ],
@@ -17530,7 +17530,7 @@
       "Function + anatomy, co-registered",
       "Two copies of the same contrast",
       "Lower cost with lower resolution",
-      "Anatomy only, at higher dose"
+      "Anatomy + anatomy, at higher dose"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -17734,7 +17734,7 @@
       "ms turbulence and imperfect calibration: correct the residual",
       "Turbulence is static, so one open-loop shape is enough",
       "Open loop is faster and more accurate for astronomy",
-      "Closed loop only reduces detector noise, not aberrations"
+      "Detector noise and photon counting: average the residual"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -17751,7 +17751,7 @@
      "choices": [
       "$f_G\\approx0.43v/r_0$",
       "$f_G\\approx r_0/v$",
-      "DM resonance frequency",
+      "$f_G\\approx0.43r_0/v$",
       "Camera frame rate"
      ],
      "answer": 0,
@@ -17769,7 +17769,7 @@
      "choices": [
       "Few ballistic photons; field-varying aberrations",
       "Too much signal saturates the wavefront sensor",
-      "Tissue has no aberrations, only absorption",
+      "Many ballistic photons; field-uniform aberrations",
       "Unlimited DM stroke causes overcorrection"
      ],
      "answer": 0,
@@ -17804,7 +17804,7 @@
      "prompt": "How do pupil-segmentation methods handle large or complex aberrations?",
      "choices": [
       "Track each pupil segment's beamlet shift",
-      "Measure the whole pupil's mean tilt only",
+      "Measure the whole pupil's mean tilt per frame",
       "Use interferometric phase of the full pupil",
       "Correct defocus and ignore higher orders"
      ],
@@ -17824,7 +17824,7 @@
       "Dense, small, fast, no hysteresis",
       "Huge stroke, few actuators",
       "Slow and costly",
-      "Vacuum only"
+      "Large, slow, with strong hysteresis"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -17984,8 +17984,8 @@
      "prompt": "Why is phase unwrapping necessary and challenging?",
      "choices": [
       "Phase wrapped to (−π, π]; noise and jumps break it",
-      "Phase wrapped to (0, 2π]; it is always trivial to fix",
-      "Phase is continuous; unwrapping removes only noise",
+      "Phase wrapped to (0, 2π]; noise-free data unwrap trivially",
+      "Phase continuous to ±∞; noise and jumps add offsets",
       "Phase wrapped to (−π, π]; amplitude data fixes it"
      ],
      "answer": 0,
@@ -18142,7 +18142,7 @@
       "Coherent 2ω from ordered non-centrosymmetric structures",
       "Incoherent 2ω fluorescence from centrosymmetric dyes",
       "Coherent 3ω from interfaces in isotropic media",
-      "Coherent 2ω from any isotropic, disordered tissue"
+      "Coherent 2ω from disordered centrosymmetric tissue"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -18158,8 +18158,8 @@
      "prompt": "Why are femtosecond lasers needed for multiphoton imaging?",
      "choices": [
       "⟨I²⟩ = ⟨I⟩²/(f_rep τ) ~10⁵ gain",
-      "Longer pulses give more signal",
-      "CW suffices",
+      "⟨I²⟩ = ⟨I⟩² f_rep τ ~10⁻⁵ loss",
+      "⟨I⟩ = P/(f_rep τ) sets one-photon gain",
       "To lower resolution"
      ],
      "answer": 0,
@@ -18195,7 +18195,7 @@
      "choices": [
       "Gouy phase cancels THG except at interfaces",
       "Gouy phase enhances THG uniformly in bulk",
-      "THG needs χ⁽²⁾, present only at interfaces",
+      "THG needs χ⁽²⁾, which interfaces lack",
       "Interfaces absorb the fundamental strongly"
      ],
      "answer": 0,
@@ -18374,8 +18374,8 @@
      "prompt": "What limits the spectral resolution of time-stretch DFT?",
      "choices": [
       "δλ ≈ δt/(D·L)",
-      "Groove density",
-      "Detector size",
+      "δλ ≈ D·L/δt",
+      "δλ ≈ δt·D·L",
       "Pulse energy"
      ],
      "answer": 0,
@@ -18430,7 +18430,7 @@
       "Net GDD + nonlinearity set the pulse regime",
       "Cavity length alone sets the pulse regime",
       "Repetition rate alone sets the pulse width",
-      "Dispersion has no effect in fiber lasers"
+      "Repetition rate + loss set the pulse regime"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -18567,7 +18567,7 @@
      "choices": [
       "PRNU, vignetting, dust: divide by a flat",
       "Defocus, blur: multiply by a flat",
-      "Dark current only: subtract a flat",
+      "Dark current, read noise: subtract a flat",
       "Color cast: add a flat"
      ],
      "answer": 0,
@@ -18584,9 +18584,9 @@
      "prompt": "What is tolerance stack-up in optical alignment?",
      "choices": [
       "Element errors add (worst case vs RSS)",
-      "Element errors cancel (always to zero)",
-      "Only thermal errors add in quadrature",
-      "Lens stacking height in a barrel only"
+      "Element errors cancel (RSS vs best case)",
+      "Thermal errors add (in quadrature only)",
+      "Barrel heights add (mechanical, not optical)"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -18620,9 +18620,9 @@
      "prompt": "Explain stray-light analysis and mitigation.",
      "choices": [
       "Scatter modeling; baffles and coatings",
-      "Ray tracing only; bigger apertures",
+      "Ray tracing; bigger apertures and brighter sources",
       "Scatter is unmodelable; brighter sources",
-      "Ghost modeling only; thicker lenses"
+      "Ghost modeling; thicker lenses and slower f-numbers"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -18820,7 +18820,7 @@
       "Each surface adds glare and ghosts",
       "Each element adds chromatic aberration",
       "Each element absorbs most of the light",
-      "More elements always raise contrast"
+      "Each surface adds sharpness and contrast"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -18874,7 +18874,7 @@
       "Correction across zoom range is a compromise",
       "Zooms use fewer elements than primes",
       "Zooms are sharper than primes at every focal length",
-      "Zooming has no effect on MTF"
+      "Zooming changes only distortion, not MTF"
      ],
      "answer": 0,
      "difficulty": 1,
@@ -18890,7 +18890,7 @@
      "prompt": "What's the design challenge of wide-angle lenses on mirrorless cameras?",
      "choices": [
       "Lenses sit close, but sensors want near-normal rays",
-      "Lenses sit far, and sensors accept any ray angle",
+      "Lenses sit far, and sensors want oblique rays",
       "Lenses sit close, so vignetting disappears",
       "Wide angles need longer flange distances"
      ],
@@ -18909,8 +18909,8 @@
      "choices": [
       "Processing compensates small, simple optics",
       "Processing requires larger, more complex optics",
-      "Processing replaces the sensor entirely",
-      "Optics become irrelevant to image quality"
+      "Processing replaces the sensor with simpler optics",
+      "Processing raises optics cost to match the sensor"
      ],
      "answer": 0,
      "difficulty": 1,

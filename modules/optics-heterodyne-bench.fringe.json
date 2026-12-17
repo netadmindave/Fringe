@@ -5,7 +5,7 @@
  "title": "Optics for the dn/dT Bench",
  "icon": "🔬",
  "color": "#3fd0ff",
- "moduleVersion": "1.2.0",
+ "moduleVersion": "1.3.0",
  "author": "Built for Dave · CREOL",
  "description": "Frequency combs, beat notes, laser locking, AOMs, RF, phase noise, IQ, Mach–Zehnder interferometry, photodetection, refractive index and dn/dT, uncertainty, fiber, cryogenics, DSP, and the end-to-end committee story, all tied to your GPS-referenced comb + cryogenic heterodyne MZI experiment.",
  "units": [
@@ -36,8 +36,8 @@
      "choices": [
       "$f_n=n f_\\text{rep}+f_\\text{ceo}$",
       "$f_n=n f_\\text{ceo}+f_\\text{rep}$",
-      "$f_n=f_\\text{rep}/n+f_\\text{ceo}$",
-      "$f_n=c/(n f_\\text{rep})$"
+      "$f_n=n f_\\text{rep}-2f_\\text{ceo}$",
+      "$f_n=(n+f_\\text{ceo})f_\\text{rep}$"
      ],
      "answer": 0,
      "explain": "Teeth are spaced by $f_\\text{rep}$, and the whole comb is offset from zero by $f_\\text{ceo}$.",
@@ -64,10 +64,10 @@
      "type": "mcq",
      "prompt": "What physically causes a nonzero $f_\\text{ceo}$?",
      "choices": [
-      "Group and phase velocities differ in the cavity, so the carrier slips against the envelope every round trip",
-      "The pump laser's frequency noise",
-      "Thermal drift of the cavity length",
-      "Spontaneous emission in the gain fiber"
+      "Group and phase velocities differ, so the carrier slips under the envelope each round trip",
+      "Pump-current noise shifts every tooth by the same amount, so the comb is offset from zero",
+      "Cavity length drifts thermally, so the pulse train is offset from an integer number of cycles",
+      "Spontaneous emission adds a random phase each round trip, so the carrier is offset from zero"
      ],
      "answer": 0,
      "explain": "The slip per pulse, $\\Delta\\varphi_\\text{ce}$, shows up as a common frequency offset $f_\\text{ceo}=f_\\text{rep}\\Delta\\varphi_\\text{ce}/2\\pi$.",
@@ -94,10 +94,10 @@
      "type": "mcq",
      "prompt": "Why must an f-2f self-referenced comb span an octave?",
      "choices": [
-      "You beat the doubled tooth $2f_n$ against tooth $f_{2n}$, and both must exist in the spectrum",
-      "To make $f_\\text{rep}$ detectable",
-      "To reduce the timing jitter",
-      "An octave is needed to lock to GPS"
+      "The doubled tooth $2f_n$ must beat with tooth $f_{2n}$, so light must exist at both",
+      "The tooth $f_n$ must beat with $f_\\text{rep}$ itself, so light must reach the RF band",
+      "Timing jitter averages down over an octave, so a narrower span broadens $f_\\text{ceo}$",
+      "The GPS reference sits an octave below the comb, so the span must reach down to it"
      ],
      "answer": 0,
      "explain": "$2f_n-f_{2n}=f_\\text{ceo}$ only works if light exists at both $f_n$ and $2f_n$.",
@@ -175,9 +175,9 @@
      "prompt": "Usual actuators: $f_\\text{rep}$ is controlled by ___ and $f_\\text{ceo}$ by ___.",
      "choices": [
       "cavity length (piezo/intracavity element); pump current",
-      "pump current; cavity length",
-      "temperature of the HNLF; pump current",
-      "an external AOM; a piezo"
+      "pump current; cavity length (piezo/intracavity element)",
+      "HNLF temperature; cavity length (piezo/intracavity element)",
+      "cavity length (piezo/intracavity element); an external AOM"
      ],
      "answer": 0,
      "explain": "Cavity length sets the round-trip time. Pump power changes the intracavity dispersion and nonlinearity, and with them the CE phase slip.",
@@ -280,10 +280,10 @@
      "type": "mcq",
      "prompt": "A photodiode illuminated by two lasers at $\\nu_1$ and $\\nu_2$ outputs a current at $|\\nu_1-\\nu_2|$ but not at $\\nu_1+\\nu_2$ because…",
      "choices": [
-      "The sum frequency is far beyond the detector's bandwidth and averages out",
-      "The sum term cancels by energy conservation",
-      "The photodiode is linear in field",
-      "Only one polarization contributes"
+      "The sum term oscillates far beyond the detector bandwidth and averages to zero",
+      "The sum term cancels exactly because the photodiode responds linearly to the field",
+      "The sum term is forbidden by energy conservation in the photon absorption step",
+      "The sum term is suppressed when the two beams have parallel polarizations"
      ],
      "answer": 0,
      "explain": "Square-law detection produces both terms. Only the difference falls inside the electrical bandwidth.",
@@ -310,10 +310,10 @@
      "type": "mcq",
      "prompt": "For a 100 MHz comb, what coarse-frequency accuracy do you need to identify the tooth unambiguously?",
      "choices": [
-      "Comfortably better than $\\pm f_\\text{rep}/2=\\pm50\\ \\text{MHz}$ (in practice $\\lesssim$25 to 50 MHz)",
-      "Better than $\\pm1\\ \\text{GHz}$",
-      "Better than $\\pm1\\ \\text{kHz}$",
-      "Better than the tooth linewidth"
+      "Better than $\\pm f_\\text{rep}/2=\\pm50$ MHz, in practice about $\\pm25$ MHz",
+      "Better than $\\pm f_\\text{rep}=\\pm100$ MHz, in practice about $\\pm1$ GHz",
+      "Better than $\\pm f_\\text{ceo}/2$, in practice about $\\pm1$ kHz",
+      "Better than the tooth linewidth, in practice about $\\pm1$ Hz"
      ],
      "answer": 0,
      "explain": "The coarse estimate only has to pick the right integer $n$, which means landing within half a tooth spacing with margin.",
@@ -327,10 +327,10 @@
      "type": "mcq",
      "prompt": "You raise $f_\\text{rep}$ slightly and the beat note $f_b$ **decreases**. Where is the laser relative to tooth $n$?",
      "choices": [
-      "Above it",
-      "Below it",
-      "Exactly on it",
-      "Can't tell without changing $f_\\text{ceo}$"
+      "Above tooth $n$: $f_b=\\nu-f_n$ shrinks as $f_n$ rises",
+      "Below tooth $n$: $f_b=f_n-\\nu$ shrinks as $f_n$ rises",
+      "Exactly on tooth $n$: $f_b$ follows $f_\\text{rep}$ downward",
+      "Undetermined: the sign needs a change of $f_\\text{ceo}$ too"
      ],
      "answer": 0,
      "explain": "Tooth $n$ moved up. The gap shrank, so the tooth moved toward the laser, which means the laser sits above it.",
@@ -368,10 +368,10 @@
      "type": "mcq",
      "prompt": "Why put the ITU Ch.34 filter on the comb light before the beat photodiode?",
      "choices": [
-      "To remove teeth that don't contribute, cutting DC photocurrent, saturation, and shot noise so the beat SNR improves",
-      "To narrow each tooth's linewidth",
-      "To lock $f_\\text{ceo}$",
-      "To convert the comb into a CW laser"
+      "It removes unused teeth, cutting DC photocurrent and shot noise so beat SNR rises",
+      "It narrows each tooth's linewidth, cutting phase noise so the beat note sharpens",
+      "It removes the carrier offset, cutting the need to lock f_ceo before the beat",
+      "It selects one tooth, converting the comb into a CW laser for the beat detector"
      ],
      "answer": 0,
      "explain": "Only the nearest tooth makes your beat. The other teeth add noise and use up the detector's dynamic range.",
@@ -398,10 +398,10 @@
      "type": "mcq",
      "prompt": "Besides $f_b$, which line is always present in the RF spectrum of a comb–CW beat, even with the CW laser blocked?",
      "choices": [
-      "$f_\\text{rep}$ (and its harmonics)",
-      "$f_\\text{rep}-f_b$",
-      "$f_\\text{ceo}$",
-      "$2f_b$"
+      "$f_\\text{rep}$ and its harmonics, from the comb teeth beating with each other",
+      "$f_\\text{rep}-f_b$, the image of the beat folded around the Nyquist frequency",
+      "$f_\\text{ceo}$, from the comb's carrier slip appearing directly in the photocurrent",
+      "$2f_b$, the second harmonic of the beat produced in the photodiode itself"
      ],
      "answer": 0,
      "explain": "The pulse train itself makes $mf_\\text{rep}$ on any photodiode.",
@@ -415,10 +415,10 @@
      "type": "mcq",
      "prompt": "Why park the lock's beat at 25 MHz rather than near 0 or 50 MHz (for $f_\\text{rep}=100$ MHz)?",
      "choices": [
-      "Away from DC/1/f noise, and away from $f_\\text{rep}/2$ where $f_b$ and its image $f_\\text{rep}-f_b$ overlap",
-      "25 MHz is the only frequency the DDS can make",
-      "It maximizes the photodiode responsivity",
-      "It cancels $f_\\text{ceo}$"
+      "It avoids DC/1/f noise and the $f_\\text{rep}/2$ point where $f_b$ meets its image",
+      "It avoids DDS spurs and the $f_\\text{rep}/4$ point where $f_\\text{ceo}$ meets $f_b$",
+      "It matches the photodiode's peak responsivity, which falls off above 30 MHz",
+      "It cancels $f_\\text{ceo}$ exactly, since $f_\\text{ceo}$ is fixed at 25 MHz"
      ],
      "answer": 0,
      "explain": "At $f_\\text{rep}/2$ the two beats can't be separated by filtering, and near DC there is 1/f noise and drift.",
@@ -519,10 +519,10 @@
      "type": "mcq",
      "prompt": "Why add an integrator (the I in PI) to a laser lock?",
      "choices": [
-      "Infinite DC gain → zero steady-state error against constant offsets/drift",
-      "It increases the loop bandwidth",
-      "It adds phase margin",
-      "It removes the need for an actuator"
+      "Infinite DC gain, so constant offsets and drift give zero steady-state error",
+      "Extra high-frequency gain, so the loop bandwidth rises and noise is suppressed",
+      "Extra phase lead near unity gain, so the phase margin grows and peaking falls",
+      "A built-in frequency reference, so the loop can run without a separate actuator"
      ],
      "answer": 0,
      "explain": "Proportional-only loops leave a residual error proportional to the disturbance.",
@@ -563,9 +563,9 @@
      "prompt": "In an OPLL where the actuator changes laser **frequency**, the actuator appears in the phase loop as…",
      "choices": [
       "An integrator ($1/s$), because phase is the integral of frequency",
-      "A differentiator",
-      "A pure gain",
-      "A delay"
+      "A differentiator ($s$), because frequency is the integral of phase",
+      "A pure gain ($K$), because frequency and phase are proportional",
+      "A delay ($e^{-s\\tau}$), because the laser responds after a lag"
      ],
      "answer": 0,
      "explain": "This is why P-only control already gives zero frequency error.",
@@ -579,10 +579,10 @@
      "type": "mcq",
      "prompt": "Your FSC lock showed a steady ±3–4 MHz oscillation. What is the most sensible first fix?",
      "choices": [
-      "Reduce actuator gain (resistive divider on FSC), trading range for resolution/noise",
-      "Increase the servo gain",
-      "Remove the integrator",
-      "Raise the beat frequency to 49 MHz"
+      "Reduce the actuator gain with a divider, trading tuning range for resolution",
+      "Raise the servo gain so the loop tracks faster and damps the oscillation",
+      "Remove the integrator so the loop is first order and better damped",
+      "Move the beat to 49 MHz so the bandpass filter rejects the oscillation"
      ],
      "answer": 0,
      "explain": "At 250 MHz/V, millivolts of servo noise are hundreds of kHz. High gain plus a nonlinearity gives a limit cycle.",
@@ -607,10 +607,10 @@
      "type": "mcq",
      "prompt": "A 'servo bump' in the locked beat spectrum is…",
      "choices": [
-      "Noise peaking near the unity-gain frequency from low phase margin",
-      "Harmonics of $f_\\text{rep}$",
-      "A cycle slip",
-      "The DDS spur"
+      "Noise peaking near the unity-gain frequency, caused by low phase margin",
+      "Harmonics of the repetition rate leaking through the beat bandpass filter",
+      "A single cycle slip that briefly spreads the beat into a broad pedestal",
+      "A DDS spur from the reference that sits at a fixed offset from the beat"
      ],
      "answer": 0,
      "explain": "Near the UGF, $|1+G|$ can drop below 1 and noise is amplified.",
@@ -637,10 +637,10 @@
      "type": "mcq",
      "prompt": "The laser drifts 300 MHz/h but the AOM actuator covers only ±50 MHz. The right architecture is…",
      "choices": [
-      "A slow second loop that offloads the AOM's average correction to the laser (GPIB step, temperature, or piezo)",
-      "More gain on the AOM loop",
-      "A wider beat filter",
-      "Locking to a different tooth every few minutes by hand"
+      "A slow second loop that offloads the AOM's mean correction to the laser",
+      "A higher gain on the AOM loop so it covers the drift without saturating",
+      "A wider beat bandpass filter so the loop keeps the beat as it drifts away",
+      "A manual tooth change every few minutes so the AOM stays inside its range"
      ],
      "answer": 0,
      "explain": "Fast actuator for bandwidth, slow actuator for range.",
@@ -654,10 +654,10 @@
      "type": "mcq",
      "prompt": "Capture range vs hold range:",
      "choices": [
-      "Capture: initial offsets from which the loop acquires lock; hold: how far it tracks once locked",
-      "They are the same thing",
-      "Capture is always larger",
-      "Hold range applies only to FLLs"
+      "Capture: offsets from which lock is acquired; hold: how far it tracks once locked",
+      "Capture: how far it tracks once locked; hold: offsets from which lock is acquired",
+      "Capture and hold are the same range, set by the actuator's full tuning span",
+      "Capture: offsets from which lock is acquired; hold: the FLL's pull-in range"
      ],
      "answer": 0,
      "explain": "A PFD greatly extends the capture range.",
@@ -684,10 +684,10 @@
      "type": "mcq",
      "prompt": "What is a cycle slip?",
      "choices": [
-      "The phase error jumps by $2\\pi$: one cycle is gained or lost, a frequency-count error of 1 cycle",
-      "A mode hop of the laser",
-      "Loss of $f_\\text{ceo}$ lock",
-      "A change of comb tooth by $n$"
+      "The phase error jumps by $2\\pi$, so one cycle is gained or lost in the count",
+      "The laser hops one cavity mode, so the beat jumps by the laser's FSR",
+      "The $f_\\text{ceo}$ lock drops, so every comb tooth shifts by the same amount",
+      "The beat moves to a neighboring tooth, so $n$ changes by one in the count"
      ],
      "answer": 0,
      "explain": "Count beat cycles against the reference over the same gate to detect them.",
@@ -806,8 +806,8 @@
      "choices": [
       "$\\nu+f_\\text{RF}$",
       "$\\nu+2f_\\text{RF}$",
-      "$\\nu\\,(1+v/c)$",
-      "$\\nu$ (only the direction changes)"
+      "$\\nu-f_\\text{RF}$",
+      "$\\nu-2f_\\text{RF}$"
      ],
      "answer": 0,
      "explain": "Energy conservation in photon + phonon absorption.",
@@ -821,10 +821,10 @@
      "type": "mcq",
      "prompt": "How does Bragg diffraction efficiency behave as RF power increases past $P_\\text{sat}$?",
      "choices": [
-      "It decreases (overdriving): $\\eta=\\sin^2(\\tfrac{\\pi}{2}\\sqrt{P/P_\\text{sat}})$",
-      "It saturates flat at 100%",
-      "It increases linearly",
-      "It becomes Raman–Nath"
+      "It falls (overdriving), since $\\eta=\\sin^2(\\tfrac{\\pi}{2}\\sqrt{P/P_\\text{sat}})$",
+      "It stays at 100% (saturated), since $\\eta=1-e^{-P/P_\\text{sat}}$",
+      "It keeps rising linearly, since $\\eta=\\tfrac{\\pi^2}{4}P/P_\\text{sat}$",
+      "It splits into many orders (Raman–Nath), since $Q$ drops with $P$"
      ],
      "answer": 0,
      "explain": "The sin² form oscillates. Past the first maximum, light is driven back into the 0 order.",
@@ -865,9 +865,9 @@
      "prompt": "Main purpose of a double-pass (cat-eye) AOM configuration:",
      "choices": [
       "Cancel the beam-angle change with frequency and double the shift",
-      "Increase efficiency above 100%",
-      "Remove the frequency shift",
-      "Convert AM to FM"
+      "Cancel the frequency shift and double the diffraction efficiency",
+      "Cancel the amplitude modulation and double the RF bandwidth",
+      "Cancel the polarization rotation and double the beam deflection"
      ],
      "answer": 0,
      "explain": "The retro-reflected beam retraces its path regardless of $\\theta_B$.",
@@ -892,10 +892,10 @@
      "type": "mcq",
      "prompt": "Why is a fiber-coupled AOM's frequency tuning range limited (e.g., ±50 MHz)?",
      "choices": [
-      "Deflection angle changes with frequency, reducing coupling into the output fiber",
-      "The piezo can't oscillate off resonance at all",
-      "The crystal's index changes",
-      "The optical frequency can't exceed $\\nu+50$ MHz by physics"
+      "The deflection angle changes with frequency, so fiber coupling drops",
+      "The transducer resonance is narrow, so drive power drops off-center",
+      "The crystal index changes with frequency, so Bragg matching is lost",
+      "The optical shift is capped at 50 MHz by acoustic-velocity physics"
      ],
      "answer": 0,
      "explain": "Bandwidth is set by angular acceptance versus beam divergence and by fiber coupling.",
@@ -922,10 +922,10 @@
      "type": "mcq",
      "prompt": "Why put the 80 MHz AOM in one arm of the cryostat MZI?",
      "choices": [
-      "To create an 80 MHz heterodyne carrier: phase measured away from DC/1/f, with unambiguous direction",
-      "To lock the laser",
-      "To filter the comb",
-      "To increase optical power"
+      "It makes an 80 MHz heterodyne carrier, so phase is read away from DC with a known sign",
+      "It frequency-shifts one arm, so the laser can be locked to the interferometer fringe",
+      "It filters one arm, so the comb tooth nearest the laser reaches the detector",
+      "It amplitude-modulates one arm, so the arm powers can be balanced for visibility"
      ],
      "answer": 0,
      "explain": "Heterodyne interferometry.",
@@ -952,10 +952,10 @@
      "type": "mcq",
      "prompt": "In the Bragg regime, the Klein–Cook parameter $Q$ is…",
      "choices": [
-      "$\\gg1$, giving a single dominant diffracted order",
-      "$\\ll1$, giving many orders",
-      "Exactly 1",
-      "Irrelevant"
+      "$Q\\gg1$, giving a single dominant diffracted order",
+      "$Q\\ll1$, giving a single dominant diffracted order",
+      "$Q\\ll1$, giving many symmetric diffracted orders",
+      "$Q\\approx1$, giving two equal diffracted orders"
      ],
      "answer": 0,
      "explain": "$Q=2\\pi\\lambda Lf^2/(nv^2)$. A long interaction length and high frequency put you in the Bragg regime.",
@@ -1122,9 +1122,9 @@
      "prompt": "An ideal mixer with inputs at $f_\\text{RF}$ and $f_\\text{LO}$ produces…",
      "choices": [
       "$f_\\text{RF}-f_\\text{LO}$ and $f_\\text{RF}+f_\\text{LO}$",
-      "Only $f_\\text{RF}-f_\\text{LO}$",
-      "$f_\\text{RF}\\cdot f_\\text{LO}$",
-      "$2f_\\text{RF}$ only"
+      "$f_\\text{RF}-f_\\text{LO}$ and $2f_\\text{RF}$",
+      "$f_\\text{RF}\\cdot f_\\text{LO}$ and $f_\\text{RF}/f_\\text{LO}$",
+      "$2f_\\text{RF}$ and $2f_\\text{LO}$"
      ],
      "answer": 0,
      "explain": "Product of cosines.",
@@ -1177,10 +1177,10 @@
      "type": "mcq",
      "prompt": "Why measure a ~2.8 W AOM driver through a 10 W-rated 20 dB attenuator rather than a 2 W part?",
      "choices": [
-      "The attenuator absorbs ~99% of the input power (~2.8 W), above a 2 W rating",
-      "20 dB pads only exist in 10 W versions",
-      "To improve the return loss",
-      "The spectrum analyzer needs 10 W"
+      "The pad dissipates ~99% of the 2.8 W input, above a 2 W rating",
+      "The pad passes ~99% of the 2.8 W input, so the analyzer sees 2.8 W",
+      "The pad dissipates ~20% of the 2.8 W input, so 0.6 W reaches it",
+      "The pad's return loss is poor below 10 W, so smaller parts reflect"
      ],
      "answer": 0,
      "explain": "The pad dissipates nearly all the power.",
@@ -1207,10 +1207,10 @@
      "type": "mcq",
      "prompt": "Why combine an OCXO with GPS in a GPSDO?",
      "choices": [
-      "OCXO: low short-term noise; GPS: long-term accuracy/traceability",
-      "GPS has better short-term stability",
-      "The OCXO provides traceability",
-      "To double the frequency"
+      "OCXO: low short-term noise; GPS: long-term accuracy and traceability",
+      "GPS: low short-term noise; OCXO: long-term accuracy and traceability",
+      "OCXO: long-term accuracy; GPS: low short-term noise and frequency doubling",
+      "OCXO and GPS: both low short-term noise, combined to double the output"
      ],
      "answer": 0,
      "explain": "Each covers the other's weakness across averaging time.",
@@ -1320,8 +1320,8 @@
      "choices": [
       "White frequency noise",
       "White phase noise",
-      "Flicker FM",
-      "Random-walk FM"
+      "Flicker frequency noise",
+      "Random-walk frequency noise"
      ],
      "answer": 0,
      "explain": "White FM averages down like a random walk in phase.",
@@ -1335,10 +1335,10 @@
      "type": "mcq",
      "prompt": "Why use Allan deviation instead of the standard deviation of frequency?",
      "choices": [
-      "The standard variance doesn't converge for flicker and random-walk FM; ADEV does, and its slope identifies noise types",
-      "ADEV is always smaller",
-      "Std can't be computed on frequency data",
-      "ADEV removes drift automatically"
+      "Standard variance diverges for flicker and random-walk FM; ADEV converges and its slope names the noise",
+      "Standard variance is biased by white PM; ADEV removes linear drift and its slope names the noise",
+      "Standard variance needs evenly sampled data; ADEV works on gappy data and its value names the noise",
+      "Standard variance overestimates white FM; ADEV is smaller and its value names the noise"
      ],
      "answer": 0,
      "explain": "",
@@ -1379,9 +1379,9 @@
      "prompt": "In your pipeline, the Hilbert transform is used to…",
      "choices": [
       "Build the analytic signal so the instantaneous phase is $\\arg z$",
-      "Low-pass filter the data",
-      "Remove the carrier frequency",
-      "Compute the PSD"
+      "Remove the carrier so the baseband phase is $\\operatorname{Re} z$",
+      "Low-pass the signal so the slow phase is $|z|$ over the carrier",
+      "Compute the PSD so the phase noise is $|Z(f)|^2$ at each offset"
      ],
      "answer": 0,
      "explain": "",
@@ -1395,10 +1395,10 @@
      "type": "mcq",
      "prompt": "After $\\varphi(t)=\\arg z$, what must you do before taking the PSD?",
      "choices": [
-      "Unwrap and remove the linear $2\\pi f_ct$ ramp (fit the carrier)",
-      "Square it",
-      "Take its derivative only",
-      "Nothing"
+      "Unwrap it and subtract the fitted $2\\pi f_ct$ carrier ramp",
+      "Wrap it to $(-\\pi,\\pi]$ and subtract its mean value",
+      "Differentiate it and subtract the fitted carrier frequency",
+      "Square it and subtract the fitted $2\\pi f_ct$ carrier ramp"
      ],
      "answer": 0,
      "explain": "Otherwise the ramp dominates the PSD as a huge $1/f^2$ leakage.",
@@ -1462,10 +1462,10 @@
      "type": "mcq",
      "prompt": "An Allan deviation plot flattens to $\\tau^0$ at long times. That is…",
      "choices": [
-      "Flicker FM ('flicker floor')",
-      "White PM",
-      "Perfect locking",
-      "A cycle slip"
+      "Flicker FM, the 'flicker floor' with $\\sigma_y\\propto\\tau^0$",
+      "White PM, which gives $\\sigma_y\\propto\\tau^{-1}$ at long times",
+      "Random-walk FM, which gives $\\sigma_y\\propto\\tau^{0}$ at short times",
+      "A perfect lock, which gives $\\sigma_y\\propto\\tau^{0}$ at all times"
      ],
      "answer": 0,
      "explain": "",
@@ -1553,10 +1553,10 @@
      "type": "mcq",
      "prompt": "Why compute phase with atan2(Q, I) rather than atan(Q/I)?",
      "choices": [
-      "atan2 resolves all four quadrants (−π to π)",
-      "atan2 is faster",
-      "atan is undefined for Q < 0",
-      "They give identical results"
+      "atan2 uses both signs to resolve all four quadrants (−π to π)",
+      "atan2 uses a lookup table and is faster than dividing Q by I",
+      "atan2 handles Q < 0, where atan(Q/I) is undefined (−π/2 to π/2)",
+      "atan2 and atan(Q/I) agree everywhere; atan2 is just a convention"
      ],
      "answer": 0,
      "explain": "",
@@ -1585,8 +1585,8 @@
      "choices": [
       "Once per fringe (period 2π)",
       "Twice per fringe (period π)",
-      "Never (it's constant)",
-      "Four times per fringe"
+      "Four times per fringe (period π/2)",
+      "Zero times per fringe: a constant offset"
      ],
      "answer": 0,
      "explain": "The circle's center is displaced.",
@@ -1601,9 +1601,9 @@
      "prompt": "Gain imbalance and quadrature error produce phase errors that repeat…",
      "choices": [
       "Twice per fringe (period π)",
-      "Once per fringe",
-      "Only at φ = 0",
-      "Randomly"
+      "Once per fringe (period 2π)",
+      "Four times per fringe (period π/2)",
+      "Zero times per fringe: a constant offset"
      ],
      "answer": 0,
      "explain": "Ellipticity is symmetric under φ → φ + π.",
@@ -1654,10 +1654,10 @@
      "type": "mcq",
      "prompt": "Why use the AOM driver's own RF source as the IQ LO?",
      "choices": [
-      "Driver phase noise is common to signal and LO and cancels",
-      "It has a higher frequency",
-      "It avoids needing a 90° hybrid",
-      "It increases optical power"
+      "Its phase noise is common to the signal and LO, so it cancels",
+      "Its frequency is higher than the beat, so the IF lands at DC",
+      "Its output is already in quadrature, so no 90° hybrid is needed",
+      "Its power is higher, so the photodiode signal level increases"
      ],
      "answer": 0,
      "explain": "",
@@ -1671,10 +1671,10 @@
      "type": "mcq",
      "prompt": "A Heydemann ellipse fit requires…",
      "choices": [
-      "Data whose phase covers the full ellipse (≥2π sweep)",
-      "A single point",
-      "Perfect quadrature",
-      "A homodyne setup"
+      "Data whose phase sweeps at least 2π, tracing the full ellipse",
+      "Data at a single phase point, repeated to average down noise",
+      "Data with perfect I/Q quadrature, so the ellipse is a circle",
+      "Data from a homodyne setup, so the ellipse is centered at DC"
      ],
      "answer": 0,
      "explain": "",
@@ -1714,10 +1714,10 @@
      "type": "mcq",
      "prompt": "Main advantage of heterodyne (80 MHz carrier) over homodyne (DC) detection:",
      "choices": [
-      "Signal away from DC drift and 1/f noise; intensity changes aren't mistaken for phase; direction is unambiguous",
-      "Better quantum efficiency",
-      "No need for a laser lock",
-      "No need for IQ demodulation"
+      "Signal sits away from DC drift and 1/f; intensity isn't read as phase; sign is unambiguous",
+      "Detector quantum efficiency rises at 80 MHz, so shot-noise-limited SNR improves by √2",
+      "Laser frequency noise cancels at the carrier, so no laser lock is needed at all",
+      "The carrier is demodulated optically, so no IQ mixer or ADC is needed downstream"
      ],
      "answer": 0,
      "explain": "",
@@ -1813,10 +1813,10 @@
      "type": "mcq",
      "prompt": "Why are the two MZI outputs 180° out of phase?",
      "choices": [
-      "Energy conservation / beamsplitter unitarity: the outputs must sum to the input",
-      "Because one detector is inverted",
-      "Because of the AOM",
-      "Because of the Gouy phase"
+      "Beamsplitter unitarity: the two output powers must sum to the input",
+      "Detector polarity: one photodiode is wired with inverted current sign",
+      "AOM shift: the 80 MHz offset puts the two outputs half a cycle apart",
+      "Gouy phase: the focused beams pick up π relative phase at one output"
      ],
      "answer": 0,
      "explain": "",
@@ -1830,10 +1830,10 @@
      "type": "mcq",
      "prompt": "Balanced detection of the two outputs…",
      "choices": [
-      "Doubles the interference signal and cancels common-mode intensity noise on the DC terms",
-      "Removes laser frequency noise",
-      "Doubles the visibility",
-      "Makes the interferometer insensitive to arm length"
+      "Doubles the fringe signal and cancels common-mode intensity noise",
+      "Doubles the fringe visibility and cancels laser frequency noise",
+      "Doubles the shot noise and cancels the interference signal",
+      "Halves the fringe signal and cancels arm-length sensitivity"
      ],
      "answer": 0,
      "explain": "",
@@ -1897,10 +1897,10 @@
      "type": "mcq",
      "prompt": "Which reduces MZI visibility?",
      "choices": [
-      "All of these",
-      "Unequal arm powers",
-      "Polarization mismatch between arms",
-      "Poor spatial overlap"
+      "Unequal arm powers, polarization mismatch, and poor overlap",
+      "Polarization mismatch and poor overlap, but not unequal powers",
+      "Unequal arm powers and poor overlap, but not polarization",
+      "Unequal powers and polarization, but not spatial overlap"
      ],
      "answer": 0,
      "explain": "",
@@ -1953,10 +1953,10 @@
      "type": "mcq",
      "prompt": "Best way to separate a real sample signal from interferometer-arm drift during cooldown:",
      "choices": [
-      "A reference run with the sample out of the beam (stage) under the same thermal cycle",
-      "Higher laser power",
-      "Faster cooling",
-      "A wider bandpass filter"
+      "A sample-out reference run through the same thermal cycle",
+      "A higher laser power so drift is small next to the signal",
+      "A faster cooldown so arm drift has no time to accumulate",
+      "A wider bandpass filter so slow drift is filtered out"
      ],
      "answer": 0,
      "explain": "",
@@ -2136,10 +2136,10 @@
      "type": "mcq",
      "prompt": "Why InGaAs rather than Si for 1550 nm?",
      "choices": [
-      "Si's bandgap (1.12 eV) is too large to absorb 0.8 eV photons; InGaAs absorbs to ~1.7 µm",
-      "Si is too fast",
-      "InGaAs has lower capacitance always",
-      "Si can't be fiber-coupled"
+      "Si's 1.12 eV gap can't absorb 0.8 eV photons; InGaAs absorbs to ~1.7 µm",
+      "Si's 0.8 eV gap absorbs too weakly at 1.12 eV; InGaAs absorbs to ~1.1 µm",
+      "Si's response is too fast for 1550 nm beats; InGaAs is slower to ~1.7 µm",
+      "Si can't be fiber-coupled at 1550 nm; InGaAs has lower capacitance always"
      ],
      "answer": 0,
      "explain": "",
@@ -2153,10 +2153,10 @@
      "type": "mcq",
      "prompt": "Heterodyne detection reaches the shot-noise limit when…",
      "choices": [
-      "The LO is strong enough that its shot noise dominates thermal/TIA noise",
-      "The signal is stronger than the LO",
-      "The PD is cooled",
-      "The beat frequency is zero"
+      "The LO is strong enough that its shot noise exceeds the thermal/TIA noise",
+      "The signal is stronger than the LO, so its shot noise exceeds the TIA noise",
+      "The photodiode is cooled, so its dark current falls below the shot noise",
+      "The beat frequency is zero, so the TIA noise is filtered out at DC"
      ],
      "answer": 0,
      "explain": "",
@@ -2194,10 +2194,10 @@
      "type": "mcq",
      "prompt": "In a balanced detector, shot noise from the two photodiodes…",
      "choices": [
-      "Adds (it is uncorrelated), while classical common-mode intensity noise cancels",
-      "Cancels like RIN",
-      "Disappears at high power",
-      "Doubles the signal"
+      "Adds, being uncorrelated, while common-mode intensity noise cancels",
+      "Cancels, being correlated, just like the common-mode intensity noise",
+      "Adds, being correlated, while the interference signal cancels",
+      "Cancels, being uncorrelated, while the intensity noise adds"
      ],
      "answer": 0,
      "explain": "",
@@ -2279,10 +2279,10 @@
      "type": "mcq",
      "prompt": "Scanning the laser frequency and measuring $d\\varphi/d\\nu$ of the sample-arm phase gives…",
      "choices": [
-      "$(n_g-1)L$: the **group** index",
-      "$(n-1)L$: the phase index",
-      "$nL$",
-      "$dn/dT$"
+      "$(n_g-1)L$, the group index",
+      "$(n-1)L$, the phase index",
+      "$n_gL$, the group delay",
+      "$L\\,dn/dT$, the thermo-optic term"
      ],
      "answer": 0,
      "explain": "$\\varphi=2\\pi\\nu(n-1)L/c\\Rightarrow d\\varphi/d\\nu=2\\pi(n+\\nu\\,dn/d\\nu-1)L/c$.",
@@ -2309,10 +2309,10 @@
      "type": "mcq",
      "prompt": "Physically, two competing effects set dn/dT. Which pair?",
      "choices": [
-      "Density decrease from thermal expansion (lowers n) vs polarizability increase as the band gap shifts (raises n)",
-      "Fresnel loss vs absorption",
-      "Group vs phase velocity",
-      "Photoelastic vs electro-optic effect"
+      "Expansion lowers the density (n falls) vs band-gap shift raising polarizability (n rises)",
+      "Expansion raises the density (n rises) vs band-gap shift lowering polarizability (n falls)",
+      "Fresnel loss rising with T (n falls) vs absorption edge moving closer (n rises)",
+      "Photoelastic strain from cooling (n rises) vs electro-optic field from charges (n falls)"
      ],
      "answer": 0,
      "explain": "See Lorentz–Lorenz / Prod'homme.",
@@ -2363,10 +2363,10 @@
      "type": "mcq",
      "prompt": "Why does measuring the *absolute* index need more than tracking phase?",
      "choices": [
-      "Phase is only known modulo 2π; you must find the integer fringe order",
-      "The laser isn't stable enough",
-      "dn/dT is undefined at 300 K",
-      "The comb can't measure absolute frequency"
+      "Phase is known only modulo 2π, so the integer fringe order is missing",
+      "Laser frequency isn't stable enough, so the phase drifts over the run",
+      "Phase depends on dn/dT, which is undefined at room temperature",
+      "The comb measures only frequency ratios, not absolute frequencies"
      ],
      "answer": 0,
      "explain": "",
@@ -2393,10 +2393,10 @@
      "type": "mcq",
      "prompt": "The Lorentz–Lorenz relation links…",
      "choices": [
-      "Macroscopic index to number density × molecular polarizability",
-      "Index to absorption via causality",
-      "Group index to phase index",
-      "Index to temperature directly"
+      "Index to number density × molecular polarizability",
+      "Index to absorption through the causality relations",
+      "Group index to phase index through the dispersion",
+      "Index to temperature through the thermal expansion"
      ],
      "answer": 0,
      "explain": "Kramers–Kronig is the causality one.",
@@ -2410,10 +2410,10 @@
      "type": "mcq",
      "prompt": "Why are cryogenic index data needed for IR astronomy instruments?",
      "choices": [
-      "Instruments are cooled to cut thermal background; lens designs need n at operating T, and room-T data give focus/aberration errors",
-      "Cooling improves the comb",
-      "Indices don't change with T",
-      "To reduce Fresnel losses"
+      "Instruments run cold to cut background, and room-T indices give focus errors",
+      "Instruments run cold to improve the comb, and room-T indices give locking errors",
+      "Instruments run warm to avoid frost, and cold indices give Fresnel loss errors",
+      "Indices don't change with T, but cold data are needed for coating designs"
      ],
      "answer": 0,
      "explain": "",
@@ -2427,10 +2427,10 @@
      "type": "mcq",
      "prompt": "Advantage of minimum-deviation (CHARMS-style) over interferometric index measurement:",
      "choices": [
-      "Directly yields absolute n without a fringe-order ambiguity",
-      "Better relative precision for dn/dT",
-      "No prism needed",
-      "Works without windows"
+      "It gives absolute n directly, with no fringe-order ambiguity",
+      "It gives better relative precision on dn/dT than interferometry",
+      "It needs no prism, so the sample can be a flat window",
+      "It needs no cryostat windows, so there are no etalons"
      ],
      "answer": 0,
      "explain": "Interferometry wins on relative precision; prisms on directness of absolute n.",
@@ -2587,9 +2587,9 @@
      "prompt": "Metrological traceability means…",
      "choices": [
       "An unbroken chain of calibrations to SI units, each with stated uncertainty",
-      "Using an expensive instrument",
-      "Repeating a measurement many times",
-      "Logging data with timestamps"
+      "An unbroken series of repeat measurements, each with the same instrument",
+      "A chain of calibrations to a manufacturer standard, with no uncertainty stated",
+      "A complete timestamped log of the data, each point with its raw file"
      ],
      "answer": 0,
      "explain": "",
@@ -2616,10 +2616,10 @@
      "type": "mcq",
      "prompt": "Cooling and warming curves of φ(T) don't overlap. Most likely cause and test?",
      "choices": [
-      "Thermal lag/gradient between sensor and sample: slow the ramp, add dwells, compare directions",
-      "Comb unlock",
-      "Shot noise",
-      "Wrong Sellmeier"
+      "Thermal lag between sensor and sample: slow the ramp, add dwells, compare directions",
+      "Comb unlocking during the ramp: check the lock log, relock, and repeat both directions",
+      "Shot noise growing at low T: raise the power, average longer, compare directions",
+      "Wrong Sellmeier coefficients: refit the dispersion model and compare directions"
      ],
      "answer": 0,
      "explain": "",
@@ -2645,8 +2645,8 @@
      "prompt": "In $dn/dT=\\frac{\\lambda}{2\\pi L}\\varphi'-(n-1)\\alpha$, the sensitivity coefficient for $\\alpha$ is…",
      "choices": [
       "$-(n-1)$",
+      "$+(n-1)$",
       "$\\lambda/2\\pi L$",
-      "$1/L$",
       "$-\\alpha$"
      ],
      "answer": 0,
@@ -2753,10 +2753,10 @@
      "type": "mcq",
      "prompt": "Why use FC/APC connectors in this system?",
      "choices": [
-      "The 8° angle sends reflections out of the core, so back-reflections are about −60 dB: fewer parasitic etalons and less laser feedback",
-      "Lower insertion loss than any other connector",
-      "They maintain polarization",
-      "They're required for single-mode operation"
+      "The 8° face sends reflections out of the core (~−60 dB), cutting etalons and feedback",
+      "The 8° face lowers insertion loss below PC types (~0.01 dB), cutting power drift",
+      "The 8° face keeps the polarization axis aligned (~30 dB PER), cutting fading",
+      "The 8° face is needed for single-mode guidance (~9 µm core), cutting mode noise"
      ],
      "answer": 0,
      "explain": "",
@@ -2783,10 +2783,10 @@
      "type": "mcq",
      "prompt": "Visibility in a fiber interferometer slowly fades and recovers. Most likely cause?",
      "choices": [
-      "Temperature/stress-driven birefringence changing the relative polarization",
-      "Comb f_ceo drift",
-      "Shot noise",
-      "The AOM's frequency"
+      "Temperature/stress birefringence changing the relative polarization",
+      "Comb f_ceo drift changing the beat frequency seen by both arms",
+      "Shot noise rising and falling as the laser power slowly drifts",
+      "AOM frequency drift changing the carrier frequency of one arm"
      ],
      "answer": 0,
      "explain": "",
@@ -2824,10 +2824,10 @@
      "type": "mcq",
      "prompt": "Which fiber sections matter for the cryostat MZI phase?",
      "choices": [
-      "Only fiber between the split and the recombination (non-common path); leads before/after are common mode",
-      "All fiber in the lab",
-      "Only the comb fiber",
-      "Only the fiber feedthrough"
+      "Only fiber between the split and recombination; leads outside are common mode",
+      "All fiber in the lab, including comb and laser leads before the split",
+      "Only the comb fiber, since the beat note sets the measured phase",
+      "Only the vacuum feedthrough fiber, since it crosses the thermal gradient"
      ],
      "answer": 0,
      "explain": "",
@@ -2903,10 +2903,10 @@
      "type": "mcq",
      "prompt": "Main reasons the sample space is under vacuum:",
      "choices": [
-      "Eliminate convection/gas conduction (thermal control and stable optical path) and prevent frost on optics",
-      "Make the laser single-mode",
-      "Increase the index",
-      "Reduce shot noise"
+      "Remove convection and gas conduction, and prevent frost on the optics",
+      "Remove air dispersion so the laser stays single-mode during cooling",
+      "Remove the air's index so the sample index reads higher than in air",
+      "Remove gas scattering so shot noise at the detector is reduced"
      ],
      "answer": 0,
      "explain": "",
@@ -2934,9 +2934,9 @@
      "prompt": "Good sensor choices for precise temperature near 77 K:",
      "choices": [
       "Platinum RTD, silicon diode, or Cernox with 4-wire readout",
-      "A thermocouple taped to the cryostat wall",
-      "An IR thermometer through a window",
-      "The cryostat's pressure gauge"
+      "Type-K thermocouple, taped to the wall, with 2-wire readout",
+      "IR thermometer through a window, with emissivity correction",
+      "Pressure gauge reading converted to temperature by vapor curve"
      ],
      "answer": 0,
      "explain": "",
@@ -2961,10 +2961,10 @@
      "type": "mcq",
      "prompt": "A main advantage of putting the whole MZI inside the cryostat with no windows:",
      "choices": [
-      "No window thermo-optic drift, stress birefringence, or etalons in the beam paths",
-      "Easier alignment during the run",
-      "Faster cooldown",
-      "Higher laser power"
+      "No window thermo-optic drift, stress birefringence, or etalons in the beams",
+      "Easier alignment during the run, since the optics stay reachable through ports",
+      "Faster cooldown, since the interferometer adds no thermal mass to the stage",
+      "Higher optical power, since windows would absorb most of the 1550 nm light"
      ],
      "answer": 0,
      "explain": "",
@@ -3078,10 +3078,10 @@
      "type": "mcq",
      "prompt": "Purpose of applying a Hann window before an FFT:",
      "choices": [
-      "Reduce spectral leakage from non-integer-period signals",
-      "Increase frequency resolution",
-      "Remove DC",
-      "Prevent aliasing"
+      "Reduce spectral leakage from signals that aren't periodic in the record",
+      "Increase frequency resolution beyond the 1/T limit set by the record",
+      "Remove the DC offset so the zero-frequency bin doesn't dominate",
+      "Prevent aliasing of signals above the Nyquist frequency"
      ],
      "answer": 0,
      "explain": "",
@@ -3095,10 +3095,10 @@
      "type": "mcq",
      "prompt": "Your scope isn't referenced to 10 MHz and its clock is off by δ ppm. Effect on a measured beat frequency f?",
      "choices": [
-      "A fractional error δ in f (and added clock phase noise)",
-      "None, because the FFT is exact",
-      "Only an amplitude error",
-      "A constant 1 Hz offset"
+      "A fractional error δ in f, plus added clock phase noise",
+      "No error, since the FFT bin frequencies are exact",
+      "An amplitude error of δ; the frequency reads correctly",
+      "A constant offset of δ Hz, independent of f"
      ],
      "answer": 0,
      "explain": "",
@@ -3182,10 +3182,10 @@
      "type": "mcq",
      "prompt": "Why is the comb needed at all, rather than just a free-running tunable laser?",
      "choices": [
-      "It makes the laser frequency known, stable, and traceable, and calibrates frequency scans for absolute n and L",
-      "It increases laser power",
-      "It narrows the sample's absorption",
-      "It's needed for balanced detection"
+      "It makes the laser frequency known, stable, and traceable, calibrating scans for n and L",
+      "It raises the laser power and cleans its spectrum, improving the fringe visibility",
+      "It narrows the laser linewidth and keeps it single-mode, improving sample contrast",
+      "It references the balanced detector to shot noise, removing laser intensity noise"
      ],
      "answer": 0,
      "explain": "",
@@ -3199,10 +3199,10 @@
      "type": "mcq",
      "prompt": "What does the motorized sample stage enable?",
      "choices": [
-      "Sample-in/sample-out reference measurements to separate sample phase from interferometer drift and to measure (n−1)L",
-      "Faster cooling",
-      "Laser locking",
-      "Comb tooth identification"
+      "Sample-in/sample-out runs that separate sample phase from drift and give (n−1)L",
+      "Sample tilt scans that find the Brewster angle and give the phase index n directly",
+      "Sample translation that moves the beam across teeth and identifies the comb tooth",
+      "Sample retraction during cooldown that speeds cooling and protects the laser lock"
      ],
      "answer": 0,
      "explain": "",
@@ -3216,10 +3216,10 @@
      "type": "mcq",
      "prompt": "Why are the HCN cells not used for locking in the current design?",
      "choices": [
-      "Their absorption lines fall outside the ITU Ch.34 passband used for the comb beat, so they only check the wavemeter calibration",
-      "They're too narrow",
-      "They only work at 77 K",
-      "They saturate the photodiode"
+      "Their lines fall outside the Ch.34 passband, so they only check the wavemeter",
+      "Their lines are too narrow to lock to, so they only check the comb tooth",
+      "Their lines appear only at 77 K, so they only check the cryostat sensor",
+      "Their lines saturate the photodiode, so they only check the beat power"
      ],
      "answer": 0,
      "explain": "",
