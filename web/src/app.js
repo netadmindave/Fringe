@@ -302,10 +302,22 @@ BIND.lesson=({mid,ui,li})=>{
 
 /* ---------------- sessions ---------------- */
 let sess=null;
+// Mixes (more than one unit) skew toward the earliest units you haven't learned yet: weight falls
+// linearly from 1 (first unlearned unit) to MIX_LAST_W (last). Learned units (3-star mastery for
+// this kind) drop to MIX_LAST_W and don't count, so the focus moves on as you master sections.
+// Due and unseen questions are still favored within that; known questions are never picked.
+const MIX_LAST_W=0.2,LEARNED=0.9;
 function pickForPractice(mid,units,n,kind){
-  const d=today();const pool=[];
-  for(const u of units)for(const q of openQs(mid,autoQs(u,kind))){const st=qState(mid,q);
-    const pri=st.n===0?1:(st.d<=d?0:2+st.b+Math.random());pool.push({mid,u,q,pri:pri+Math.random()*.5})}
+  const d=today();const pool=[];const N=units.length;
+  const learned=units.map(u=>{const m=unitMastery(mid,u,kind);return m!=null&&m>=LEARNED});
+  const open=learned.filter(x=>!x).length;let rank=0;
+  units.forEach((u,ui)=>{let uw=1;if(N>1){if(learned[ui])uw=MIX_LAST_W;else{uw=open>1?1-(1-MIX_LAST_W)*rank/(open-1):1;rank++}}
+    const qs=openQs(mid,autoQs(u,kind));if(N>1&&qs.length)uw/=qs.length; // each unit's total weight ∝ uw, whatever its size
+    for(const q of qs){const st=qState(mid,q);
+      const pri=st.n===0?1:(st.d<=d?0:2+st.b+Math.random());
+      const tw=st.n===0?2:(st.d<=d?4:1/(1+st.b));
+      pool.push({mid,u,q,pri:pri+Math.random()*.5,key:Math.pow(Math.random(),1/(tw*uw))})}});
+  if(N>1){pool.sort((a,b)=>b.key-a.key);return shuffle(pool.slice(0,n))}
   pool.sort((a,b)=>a.pri-b.pri);return shuffle(pool.slice(0,n));
 }
 function newSess(kind,title,items,extra){sess=Object.assign({kind,title,items,i:0,combo:0,maxCombo:0,xp:0,right:0,wrong:0,answered:false,done:false,start:S.xp,grades:[]},extra||{});levelUps=[];pendingBadges=[];go('quiz')}
