@@ -1,0 +1,22 @@
+"""Tiny DSL for the bench-equipment modules. Each module file calls begin(), then U()/L()/MC()/TF()/NQ()/OR()
+as top-level statements, so build_bench.py can also read NQ answer expressions to make calculator keystrokes."""
+from math import pi, sqrt, log10, log, exp, sin, cos, tan, asin, acos, atan, radians, degrees
+c = 299792458.0; h = 6.62607015e-34; hb = h/(2*pi); q = 1.602176634e-19; kB = 1.380649e-23
+MOD = {}
+def begin(mid, title, icon, color, version, description):
+    MOD.clear(); MOD.update(id=mid, title=title, icon=icon, color=color, moduleVersion=version, description=description, units=[])
+def _u(): return MOD['units'][-1]
+def U(uid, title, icon, summary):
+    MOD['units'].append(dict(id=uid, title=title, icon=icon, summary=summary, lessons=[], questions=[]))
+def L(lid, title, minutes, body):
+    _u()['lessons'].append(dict(id=lid, title=title, minutes=minutes, body=body.strip('\n')))
+def MC(qid, prompt, correct, d1, d2, d3, sol, hint, d=1):
+    ch = [correct, d1, d2, d3]; assert len(set(ch)) == 4, qid
+    _u()['questions'].append(dict(id=qid, type='mcq', prompt=prompt, choices=ch, answer=0, difficulty=d, kind='concept', solution=sol.strip(), hint=hint))
+def TF(qid, prompt, answer, sol, hint, d=1):
+    _u()['questions'].append(dict(id=qid, type='tf', prompt=prompt, answer=bool(answer), difficulty=d, kind='concept', solution=sol.strip(), hint=hint))
+def NQ(qid, prompt, ans, unit, sol, hint, tol=0.02, d=2):
+    _u()['questions'].append(dict(id=qid, type='numeric', prompt=prompt, answer=float(ans), unit=unit, tol=tol, difficulty=d, kind='math', solution=sol.strip(), hint=hint))
+def OR(qid, prompt, model, keypoints, d=2):
+    _u()['questions'].append(dict(id=qid, type='oral', prompt=prompt, model=model.strip(), keypoints=keypoints, followups=[], difficulty=d,
+                                 hint=f"Aim for about {len(keypoints)} points. Start with: {keypoints[0]}"))
