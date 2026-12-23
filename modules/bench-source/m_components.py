@@ -1,6 +1,6 @@
 from common import *
 
-begin('bench-components', 'Optical Parts: Paddles, AOMs, Detectors', '🧩', '#36d399', '1.0.0',
+begin('bench-components', 'Optical Parts: Paddles, AOMs, Detectors', '🧩', '#36d399', '1.1.0',
       r"Fiber polarization paddles, the Brimrose fiber AOM (your lock actuator), the AeroDIODE free-space 80 MHz AOM and its driver, "
       r"and your InGaAs amplified photodetectors: how each works, what the settings and specs mean, correct configuration, limits, "
       r"and how to calculate power, beat amplitude and SNR through them.")
@@ -23,6 +23,9 @@ Together they can reach **any** polarization from any input. Real paddles aren't
 
 ## The Poincaré sphere view
 Every polarization is a point on a sphere: linear states on the equator, circular at the poles. A wave plate rotates the sphere about an axis on the equator (set by the paddle angle) by its retardance. Your job is to rotate the laser's point onto the point that best matches the comb (for a beat) or the PM fiber's axis (for the AOM).
+
+Try it: rotate the paddles one at a time and watch the output point move toward the comb's state. The bar is the beat power.
+[[widget:poincare]]
 
 ## What polarization does to a beat
 Only the matching components interfere. For linear states at angle $\theta$:
@@ -78,6 +81,14 @@ MC('pa-8', r"On the Poincaré sphere, what does turning one paddle do?",
    r"Rotates the state about the polar axis by twice the paddle's angle",
    r"A linear retarder rotates the sphere about an axis in the equatorial plane (its fast axis); turning the paddle changes that axis, while the loops set the rotation amount (retardance). Depolarization would move states inside the sphere, which ideal paddles don't do.",
    "Wave plates are rotations about axes on the equator.")
+
+MC('pd-sim1', r"In the Poincaré-sphere simulator, why does moving a single paddle trace a circle on the sphere?",
+   r"A paddle is a fixed wave plate whose fast axis you rotate, which turns the state about an axis on the equator",
+   r"A paddle changes the retardance continuously, which moves the state along a meridian toward a pole",
+   r"A paddle changes the optical power, which moves the state toward the center of the sphere",
+   r"A paddle adds a fixed phase to both polarizations, which spins the state around the polar axis",
+   r"Each paddle has fixed retardance (λ/4 or λ/2). Rotating it changes the axis direction $(\cos2\theta,\sin2\theta,0)$, and the state rotates about that axis by the retardance, so you sweep an arc. Power is not on the sphere; a common phase moves nothing.",
+   "What stays fixed in a paddle, and what does rotating it change?", d=2)
 
 # =====================================================================
 U('brim', 'The Brimrose fiber AOM (lock actuator)', '🎚️',
@@ -163,6 +174,9 @@ L('aero-1', 'A fixed 80 MHz heterodyne shifter', 11, r"""
 # Its job
 In the cryostat Mach–Zehnder, the **AeroDIODE 1550FSAOM-80-0.5** shifts the sample-arm light by **80 MHz**. When the arms recombine, the detectors see an **80 MHz beat** whose **phase** carries the optical path difference (heterodyne instead of homodyne). That gets the signal away from DC drift and 1/f noise, keeps intensity changes from looking like phase, and gives the phase an unambiguous sign.
 
+[[diagram:mzi]]
+
+
 ## Free-space Bragg AOM
 Unlike the Brimrose, it's a bare TeO₂ crystal: you align a beam through it.
 - **Bragg angle:** $\theta_B\approx\dfrac{\lambda f}{2v}$. With $v\approx4200$ m/s, $f=80$ MHz, $\lambda=1550$ nm: $\theta_B\approx15$ mrad; the 0th and 1st orders separate by $2\theta_B\approx30$ mrad (≈1.7°).
@@ -226,6 +240,24 @@ MC('ae-8', r"What should you confirm with AeroDIODE before relying on the 'SYNC'
    r"That the port is a 24 V supply input that also synchronizes the fan",
    r"On some AeroDIODE drivers 'Synchro Input' means an analog/TTL modulation input. Feeding 10 MHz into that would modulate the RF, not lock it. Ask whether it's a phase-lock reference, what level/waveform it needs, and whether there's an RF monitor output for the LO.",
    "Names can mislead; what function do you need?")
+
+DG('mzi')
+DQ('azd', 'mzi', [
+ ('Beam splitter 1', 'Splits the light into the two arms.',
+  r"It splits the locked light into the sample arm and the reference arm."),
+ ('Sample', 'Its optical path changes with temperature.',
+  r"The sample's index $n(T)$ and length $L(T)$ set the phase you measure; $dn/dT$ is what you are after."),
+ ('AeroDIODE AOM', 'Shifts one arm by 80 MHz.',
+  r"The free-space AOM shifts the sample arm by 80 MHz, so the recombined light beats at 80 MHz (heterodyne)."),
+ ('Beam splitter 2', 'Recombines the two arms.',
+  r"Its two outputs carry the 80 MHz beat 180° apart."),
+ ('180° combine', 'Subtracts the two detector signals.',
+  r"Combining the two outputs 180° apart doubles the beat and cancels common intensity noise."),
+ ('I/Q demodulator', 'Turns the 80 MHz beat into a phase.',
+  r"Mixing with the AOM drive (as LO) in quadrature gives I and Q; $\varphi=\operatorname{atan2}(Q,I)$ tracks the optical path."),
+ ('Rigol (GPS clock)', 'Records the result on a traceable time base.',
+  r"The scope digitizes the outputs on the GPS-referenced clock."),
+])
 
 # =====================================================================
 U('det', 'Your InGaAs amplified photodetectors', '🔆',

@@ -1,6 +1,6 @@
 from common import *
 
-begin('bench-instruments', 'RF Instruments: HP 8563E & Rigol MHO5104', '📡', '#ffb020', '1.0.0',
+begin('bench-instruments', 'RF Instruments: HP 8563E & Rigol MHO5104', '📡', '#ffb020', '1.1.0',
       r"How your spectrum analyzer and oscilloscope work inside, what every important setting does and what it costs you, "
       r"how to read their output correctly, and their real limits. Includes dB/dBm/linear units, sampling and aliasing, "
       r"and how to set both instruments up for beat notes, locks and phase-noise captures on your bench.")
@@ -109,6 +109,8 @@ L('sa-how-1', 'A tunable radio with a screen', 10, r"""
 The HP 8563E is a **swept-tuned superheterodyne** spectrum analyzer covering 30 Hz (9 kHz without option 006) to 26.5 GHz. It's essentially a very good radio receiver whose tuning knob is swept across the span, plotting received power versus frequency.
 
 ## The signal path
+[[diagram:sa-path]]
+
 1. **Input attenuator** (0–70 dB in 10 dB steps). Protects and sets the level reaching the mixer.
 2. **Mixer + local oscillator (LO).** The mixer multiplies your input by a swept LO. A signal at $f_\text{in}$ appears at a fixed intermediate frequency $f_\text{IF}=|f_\text{LO}-f_\text{in}|$. As the LO sweeps, each input frequency takes its turn passing through the IF.
 3. **IF amplifiers and the resolution-bandwidth (RBW) filter.** The narrow bandpass at the IF decides how much spectrum is "heard" at each instant. This is the **resolution**.
@@ -166,6 +168,26 @@ MC('sh-6', r"With GPS 10 MHz connected to the 8563E rear 10 MHz REF IN, what imp
 TF('sh-7', r"For RBW ≤ 100 Hz the 8563E switches to digital IF filters, which have a sharper shape factor (under 5:1) than the analog filters.", True,
    r"Analog RBWs (≥300 Hz) have shape factors up to 15:1; the digital ones (1–100 Hz) are under 5:1. They let you see very close-in structure, but sweeps get long, so keep spans small.",
    "Look at the shape-factor numbers in the lesson.")
+
+DG('sa-path')
+DQ('sad', 'sa-path', [
+ ('Input attenuator', 'The first block your signal meets; it protects the next one.',
+  r"It sets the level at the mixer in 10 dB steps. Too little attenuation compresses the mixer and creates false harmonics; too much raises the displayed noise floor."),
+ ('Mixer', 'Where your input meets the swept oscillator.',
+  r"The mixer multiplies the input by the LO, so the difference frequency lands in the fixed IF. It is the part an overload damages."),
+ ('Swept LO', 'Its frequency decides which input frequency is being looked at right now.',
+  r"The local oscillator sweeps across the span. Locked to the 10 MHz reference, it sets the accuracy of every frequency marker."),
+ ('RBW filter (IF)', 'This filter decides how close two tones can be and still look separate.',
+  r"The resolution-bandwidth filter. A narrower RBW separates closer tones and lowers the noise floor by $10\log_{10}$ of the RBW ratio, but sweep time grows as span/RBW²."),
+ ('Log amplifier', 'This block is why the screen reads in dB.',
+  r"It compresses the IF amplitude logarithmically, so the screen can show 80+ dB of range."),
+ ('Envelope detector', 'Turns the IF sine wave into a slowly varying voltage.',
+  r"It rectifies the IF into its envelope, the video signal."),
+ ('VBW filter', 'Smooths the trace but does not separate tones.',
+  r"The video bandwidth averages the detected trace. Lower VBW makes noisy levels readable and slows the sweep; it does not improve resolution."),
+ ('Display detector', 'Chooses one value from each frequency bucket: peak, sample or negative peak.',
+  r"Each of the 601 trace points covers span/601. The detector picks one value from that bucket. Use sample for noise, peak for tones."),
+])
 
 # =====================================================================
 U('sa-set', '8563E settings and their trade-offs', '🎛️',

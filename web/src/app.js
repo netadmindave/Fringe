@@ -11,7 +11,7 @@ const MAXBOX=6;
 
 /* ---------------- state ---------------- */
 function fresh(){return{v:1,modules:{},order:[],prog:{},lessons:{},xp:0,days:{},streak:0,best:0,lastDay:null,badges:{},crowns:{},
-  settings:{goal:150,sound:true,haptic:true},stats:{answered:0,correct:0,bestCombo:0,committee:0,bosses:0,perfect:0}}}
+  settings:{goal:150,sound:true,haptic:true,retention:0.9,cap:100,think:true},rl:{},calcHist:[],stats:{answered:0,correct:0,bestCombo:0,committee:0,bosses:0,perfect:0}}}
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
 S=Object.assign(fresh(),S);S.settings=Object.assign(fresh().settings,S.settings);S.stats=Object.assign(fresh().stats,S.stats);
@@ -98,12 +98,18 @@ function inline(s){
   // s already html-escaped, math replaced with tokens
   return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>');
 }
+function diagOf(id){for(const k in S.modules){const d=S.modules[k].diagrams;if(d&&d[id])return d[id]}return null}
+const svgURI=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+function diagHTML(D,opts){opts=opts||{};// image + optional masks over the labels
+  const masks=opts.mask?D.boxes.map((b,i)=>i!==opts.ask?'':`<g class="dm${i===opts.ask?' tgt':''}" data-b="${i}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6"/>${i===opts.ask?`<text x="${b.x+b.w/2}" y="${b.y+b.h/2}" dominant-baseline="central" text-anchor="middle">?</text>`:''}</g>`).join(''):'';
+  return `<div class="diag"><img src="${svgURI(D.svg)}" alt="${esc(D.title||'diagram')}">${masks?`<svg class="dov" viewBox="0 0 ${D.w} ${D.h}" preserveAspectRatio="xMidYMid meet">${masks}</svg>`:''}</div>`}
 function imgSrc(id){for(const k in S.modules){const im=S.modules[k].images;if(im&&im[id])return im[id]}return null}
 function md(src,opts){
   opts=opts||{};const M=[];const W=[];
   src=String(src||'').replace(/\$\$([\s\S]+?)\$\$/g,(_,m)=>{M.push(tex(m.trim(),true));return '\u0001'+(M.length-1)+'\u0001'})
     .replace(/\$([^\$\n]+?)\$/g,(_,m)=>{M.push(tex(m,false));return '\u0001'+(M.length-1)+'\u0001'})
     .replace(/\[\[widget:([a-z0-9_-]+)\]\]/gi,(_,w)=>{W.push(w);return '\u0002'+(W.length-1)+'\u0002'})
+    .replace(/\[\[diagram:([\w-]+)\]\]/g,(_,id)=>{const D=diagOf(id);M.push(D?diagHTML(D):`<span class="dim">[missing diagram ${esc(id)}]</span>`);return '\u0001'+(M.length-1)+'\u0001'})
     .replace(/!\[([^\]]*)\]\(img:([\w-]+)\)/g,(_,alt,id)=>{const src=imgSrc(id);M.push(src?`<img class="fig" alt="${esc(alt)}" src="${src}">`:`<span class="dim">[missing figure ${esc(id)}]</span>`);return '\u0001'+(M.length-1)+'\u0001'});
   const lines=esc(src).split('\n');let out='',i=0;
   const para=[];const flush=()=>{if(para.length){out+='<p>'+inline(para.join(' '))+'</p>';para.length=0}};
@@ -141,7 +147,8 @@ function validate(m){
     u.questions.forEach((q,qi)=>{
       if(!q.id)q.id=u.id+'-q'+qi;
       if(ids.has(q.id))throw Error('Duplicate question id '+q.id);ids.add(q.id);
-      if(!['mcq','tf','numeric','oral','card'].includes(q.type))throw Error(`Question ${q.id}: unknown type "${q.type}"`);
+      if(!['mcq','tf','numeric','oral','card','diagram'].includes(q.type))throw Error(`Question ${q.id}: unknown type "${q.type}"`);
+      if(q.type==='diagram'){const D=(m.diagrams||{})[q.diagram];if(!D||!Array.isArray(D.boxes)||!D.boxes[q.ask])throw Error(`Question ${q.id}: diagram "${q.diagram}" or box ${q.ask} missing`)}
       if(q.type==='mcq'&&(!Array.isArray(q.choices)||typeof q.answer!=='number'))throw Error(`Question ${q.id}: mcq needs choices[] and answer index`);
       if(q.type==='numeric'&&typeof q.answer!=='number')throw Error(`Question ${q.id}: numeric needs numeric answer`);
       if(q.type==='card'&&typeof q.answer!=='string')throw Error(`Question ${q.id}: card needs answer text`);
@@ -175,12 +182,21 @@ function autoQs(u,kind){return u.questions.filter(q=>q.type!=='oral'&&(!kind||ki
 function openQs(mid,qs){return qs.filter(q=>!isKnown(mid,q))}
 function knownCount(mid,units){let n=0;for(const u of units)for(const q of u.questions)if(isKnown(mid,q))n++;return n}
 function oralQs(u){return u.questions.filter(q=>q.type==='oral')}
-// Mastery: first correct answer = 70%, each later spaced-review success adds 10% (100% at box 4). Wrong last time = 20%. Unseen = 0. Oral questions are excluded.
+// Mastery: first correct answer = 70%, each later correct review adds 10% (100% after three). Wrong last time = 20%. Unseen = 0. Oral questions are excluded.
 function qScore(st){if(!st||!st.n)return 0;if(st.k)return 1;const last=st.l!=null?st.l:(st.c>0?2:0);if(last===0)return .2;return Math.min(1,.6+.1*st.b)}
 function unitMastery(mid,u,kind){const qs=autoQs(u,kind);if(!qs.length)return kind?null:0;let s=0;for(const q of qs)s+=isKnown(mid,q)?1:qScore(P(mid,q.id));return s/qs.length}
 function moduleMastery(m){if(!m.units.length)return 0;return m.units.reduce((a,u)=>a+unitMastery(m.id,u),0)/m.units.length}
 function stars(p){return p>=.9?3:p>=.7?2:p>=.4?1:0}
 function lessonDone(mid,uid,lid){return !!S.lessons[mid+'/'+uid+'/'+lid]}
+// Module activity: practice answers and lesson visits (reviews don't count). Modules idle for
+// INACTIVE_DAYS are left out of Review until you practice them again; their schedule keeps running.
+const INACTIVE_DAYS=30;
+function markActive(mid){(S.act||(S.act={}))[mid]=today()}
+function lastActive(mid){const a=S.act||(S.act={});if(a[mid]!=null)return a[mid];let best=null;const pre=mid+'/';
+  for(const k in S.prog)if(k.startsWith(pre)){const st=S.prog[k];const d=st.lr!=null?st.lr:(st.n?st.d-(BOX_DAYS[st.b]||1):null);if(d!=null&&(best==null||d>best))best=d}
+  for(const k in S.lessons)if(k.startsWith(pre)){const d=Math.floor((S.lessons[k]-new Date().getTimezoneOffset()*6e4)/864e5);if(best==null||d>best)best=d}
+  if(best!=null)a[mid]=best;return best}
+function modActive(mid){const d=lastActive(mid);return d==null||today()-d<=INACTIVE_DAYS}
 function dueItems(filter){const d=today(),out=[];
   for(const mid of S.order){const m=S.modules[mid];if(!m)continue;for(const u of m.units)for(const q of u.questions){
     const st=P(mid,q.id);if(st&&st.n>0&&st.d<=d&&!isKnown(mid,q)&&(!filter||filter(q)))out.push({mid,u,q,st})}}
@@ -188,7 +204,7 @@ function dueItems(filter){const d=today(),out=[];
 
 /* ---------------- router ---------------- */
 let route={name:'home',p:{}};const hist=[];
-function go(name,p,replace){arranging=false;if(!replace&&route.name!=='quiz')hist.push(route);route={name,p:p||{}};stopTimers();render();scrollTo(0,0)}
+function go(name,p,replace){arranging=false;document.querySelectorAll('.calcwrap,.padwrap').forEach(x=>x.remove());if(!replace&&route.name!=='quiz')hist.push(route);route={name,p:p||{}};stopTimers();render();scrollTo(0,0)}
 let quitOK=false;
 function back(){if(route.name==='quiz'&&sess&&!sess.done&&!quitOK){ask('Quit this session? Answers so far are kept.',()=>{quitOK=true;back();quitOK=false},'Quit');return true}
   if(!hist.length){if(route.name!=='home'){route={name:'home',p:{}};render();return true}return false}
@@ -197,7 +213,7 @@ window.fringeBack=()=>back();
 let timers=[];function stopTimers(){timers.forEach(clearInterval);timers=[]}
 
 function topbar(title,right){return `<div class="top"><button class="back" data-a="back">←</button><div class="title">${title}</div>${right||''}</div>`}
-function nav(on){return `<div class="nav"><button data-go="home" class="${on==='home'?'on':''}"><b>🏠</b>Home</button><button data-go="review" class="${on==='review'?'on':''}"><b>🔁</b>Review</button><button data-go="badges" class="${on==='badges'?'on':''}"><b>🏅</b>Badges</button><button data-go="settings" class="${on==='settings'?'on':''}"><b>⚙️</b>Settings</button></div>`}
+function nav(on){return `<div class="nav"><button data-go="home" class="${on==='home'?'on':''}"><b>🏠</b>Home</button><button data-go="review" class="${on==='review'?'on':''}"><b>🔁</b>Review</button><button data-go="stats" class="${on==='stats'||on==='problems'?'on':''}"><b>📊</b>Stats</button><button data-go="badges" class="${on==='badges'?'on':''}"><b>🏅</b>Badges</button><button data-go="settings" class="${on==='settings'?'on':''}"><b>⚙️</b>Settings</button></div>`}
 
 function render(){
   const app=$('#app');const f=SCREENS[route.name]||SCREENS.home;app.innerHTML=f(route.p);
@@ -213,7 +229,7 @@ const SCREENS={},BIND={};
 SCREENS.home=()=>{
   const L=levelOf(S.xp),lo=xpFor(L),hi=xpFor(L+1),pct=Math.round(100*(S.xp-lo)/(hi-lo));
   const td=S.days[today()]||0,g=S.settings.goal,gp=Math.min(1,td/g);
-  const due=dueItems(q=>q.type!=='oral').length;
+  const rp=reviewPlan(),due=rp.all.length;
   const ids=S.order.filter(id=>S.modules[id]);
   const mods=ids.map((id,k)=>{const m=S.modules[id],mm=moduleMastery(m);
     const nq=m.units.reduce((a,u)=>a+u.questions.length,0),nl=m.units.reduce((a,u)=>a+u.lessons.length,0);
@@ -226,7 +242,8 @@ SCREENS.home=()=>{
     </div>
     <div class="chips"><span class="chip">🔥 ${streakAlive()} day${streakAlive()===1?'':'s'}</span><span class="chip">⚡ ${td}/${g} today</span><span class="chip">🏅 ${BADGES.filter(b=>S.badges[b[0]]).length}/${BADGES.length}</span><span class="chip">👑 ${Object.keys(S.crowns).length}</span></div>
   </div>
-  <div style="margin-top:12px"><button class="btn pri" data-go="review">🔁 Review${due?` (${due} due)`:''}</button></div>
+  <div style="margin-top:12px"><button class="btn pri" data-go="review">🔁 Review${due?` (${Math.min(due,rp.left)} today${due>rp.left?` · ${due} due`:''})`:''}</button></div>
+  ${leeches().length?`<button class="btn" data-go="problems" style="margin-top:8px">🩹 Problem questions (${leeches().length})</button>`:''}
   <div class="hrow"><h2>Modules</h2>${ids.length>1?`<button class="btn sm ghost" id="arrange" style="width:auto">${arranging?'✓ Done':'⇅ Arrange'}</button>`:''}</div>
   ${mods||`<div class="card empty">No modules yet.<br>Import a <b>.json</b> module file to start learning.</div>`}
   <div class="grid2"><button class="btn" id="imp">📥 Import module</button><button class="btn" id="paste">📋 Paste JSON</button></div>
@@ -297,7 +314,7 @@ SCREENS.lesson=({mid,ui,li})=>{
   <div class="grid2"><button class="btn" id="prac">🎯 Practice unit</button><button class="btn" id="next" ${next?'':'disabled'}>Next lesson →</button></div>`;
 };
 BIND.lesson=({mid,ui,li})=>{
-  const m=S.modules[mid],u=m.units[ui],l=u.lessons[li];const k=mid+'/'+u.id+'/'+l.id;
+  const m=S.modules[mid],u=m.units[ui],l=u.lessons[li];const k=mid+'/'+u.id+'/'+l.id;markActive(mid);save();
   const complete=()=>{if(!S.lessons[k]){S.lessons[k]=Date.now();addXP(25);floatText('+25 XP');sfx('ok');
     const n=Object.keys(S.lessons).length;if(n>=5)award('read5');if(n>=20)award('read20');save()}};
   $('#done').onclick=()=>{complete();render()};
@@ -327,9 +344,19 @@ function pickForPractice(mid,units,n,kind){
 }
 function newSess(kind,title,items,extra){sess=Object.assign({kind,title,items,i:0,combo:0,maxCombo:0,xp:0,right:0,wrong:0,answered:false,done:false,start:S.xp,grades:[]},extra||{});levelUps=[];pendingBadges=[];go('quiz')}
 function startPractice(mid,units,title,kind){const it=pickForPractice(mid,units,10,kind);if(!it.length)return toast(knownCount(mid,units)?'All known here 🎉 — reset known questions on the unit page to drill again':'No questions here');newSess('practice',title,it,{pkind:kind})}
-function startReview(){const it=shuffle(dueItems(q=>q.type!=='oral')).slice(0,20);
-  if(!it.length){go('reviewEmpty',{},route.name==='reviewEmpty');return}newSess('review','Review',it)}
-SCREENS.reviewEmpty=()=>`${topbar('Review')}<div class="card empty"><div class="big">🧘</div>Nothing is due right now.<br>Questions return here on a spaced schedule (1, 2, 4, 8, 16, 32 days) as you answer them correctly.</div>${nav('review')}`;
+// Review: everything due, most at-risk first (lowest predicted recall), limited by the daily cap.
+function reviewPlan(){const due=dueItems(q=>q.type!=='oral');const now=today();const all=due.filter(x=>modActive(x.mid)),paused={};
+  due.forEach(x=>{if(!modActive(x.mid))paused[x.mid]=(paused[x.mid]||0)+1});
+  all.forEach(x=>{fsrsMigrate(x.st);x.r=retNow(x.st,now)});all.sort((a,b)=>a.r-b.r);
+  const done=(S.rl[now]||[])[4]||0,cap=S.settings.cap>0?S.settings.cap:Infinity;return {all,done,cap,left:Math.max(0,cap-done),paused}}
+function startReview(){const p=reviewPlan();
+  if(!p.all.length||!p.left){go('reviewEmpty',{},route.name==='reviewEmpty');return}
+  newSess('review','Review',shuffle(p.all.slice(0,Math.min(20,p.left))))}
+function pausedNote(p){const ids=Object.keys(p.paused||{});if(!ids.length)return '';const n=ids.reduce((a,k)=>a+p.paused[k],0);
+  return `<div class="card dim" style="margin-top:10px">⏸ ${n} due question${n>1?'s':''} in module${ids.length>1?'s':''} you haven't used for ${INACTIVE_DAYS}+ days are left out of Review: ${ids.map(k=>'<b>'+esc((S.modules[k]||{}).title||k)+'</b>').join(', ')}. Practice or open a lesson in a module to bring its reviews back.</div>`}
+SCREENS.reviewEmpty=()=>{const p=reviewPlan();
+  const capped=p.all.length&&!p.left;const days=capped?Math.ceil(p.all.length/p.cap):0;
+  return `${topbar('Review')}<div class="card empty"><div class="big">${capped?'🛑':'🧘'}</div>${capped?`Today's review cap (${p.cap}) is reached.<br><b>${p.all.length}</b> still due; at this pace that's about <b>${days} day${days>1?'s':''}</b> of catch-up. The most at-risk questions come first each day.<br><span class="dim">Raise the cap in Settings if you want to do more today.</span>`:`Nothing is due right now.<br>Questions come back when the scheduler predicts your recall has dropped to ${Math.round(100*(S.settings.retention||.9))}% (set in Settings).`}</div>${pausedNote(p)}${nav('review')}`};
 function startBoss(mid,u){
   let qs=openQs(mid,autoQs(u));if(qs.length<4)qs=autoQs(u);qs=shuffle(qs).sort((a,b)=>(b.difficulty||1)-(a.difficulty||1)).slice(0,12);
   newSess('boss','Boss · '+u.title,shuffle(qs).map(q=>({mid,u,q})),{hearts:3,bossKey:mid+'/'+u.id});
@@ -352,12 +379,43 @@ function startCommittee(mid){const mods=mid?[mid]:S.order.filter(i=>S.modules[i]
   if(!it.length)return toast('No oral questions available');newSess('committee','Committee',it,{cmid:mid})}
 BIND.committeeIntro=({mid})=>{$('#go').onclick=()=>startCommittee(mid)};
 
-function schedule(mid,q,quality){ // quality: 0 wrong,1 partial/hinted,2 right
-  const k=mid+'/'+q.id;const st=S.prog[k]||{b:0,d:0,n:0,c:0,s:0};streakOf(st);st.n++;st.l=quality;
+/* ---------------- FSRS-5 scheduler ----------------
+   Each question keeps stability fs (days until recall probability falls to 90%), difficulty fd (1–10)
+   and the day of its last review lr. Grades: 1 Again (wrong), 2 Hard (hinted, partial or guessed), 3 Good.
+   The next review is placed where predicted recall drops to the desired retention (Settings). */
+const FW=[0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621];
+const F_DECAY=-0.5,F_FACTOR=19/81;
+const clampD=d=>Math.min(10,Math.max(1,d));
+const fD0=g=>clampD(FW[4]-Math.exp(FW[5]*(g-1))+1);
+function fRet(t,S){return Math.pow(1+F_FACTOR*t/S,F_DECAY)}
+function fInterval(stab){const r=S.settings.retention||0.9;return Math.min(3650,Math.max(1,Math.round(stab/F_FACTOR*(Math.pow(r,1/F_DECAY)-1))))}
+function fsrsMigrate(st){ // old Leitner progress → FSRS state, once
+  if(st.fs!=null||!st.n)return;const iv=Math.max(1,BOX_DAYS[st.b]||1);st.fs=iv;st.fd=clampD(5+4*(1-(st.c||0)/Math.max(1,st.n)));st.lr=(st.d||today())-iv}
+function retNow(st,now){if(st.fs==null)return st.n?0.5:1;return fRet(Math.max(0,now-(st.lr??now)),st.fs)}
+function fsrsUpdate(st,g,now){
+  if(st.fs==null){st.fs=FW[g-1];st.fd=fD0(g)}
+  else{const t=Math.max(0,now-(st.lr??now)),Sv=st.fs,D=st.fd,R0=fRet(t,Sv);
+    if(t===0)st.fs=Sv*Math.exp(FW[17]*(g-3+FW[18]));
+    else if(g===1)st.fs=Math.min(Sv,FW[11]*Math.pow(D,-FW[12])*(Math.pow(Sv+1,FW[13])-1)*Math.exp(FW[14]*(1-R0)));
+    else st.fs=Sv*(1+Math.exp(FW[8])*(11-D)*Math.pow(Sv,-FW[9])*(Math.exp(FW[10]*(1-R0))-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1));
+    const dd=-FW[6]*(g-3);st.fd=clampD(FW[7]*fD0(4)+(1-FW[7])*(D+dd*(10-D)/9))}
+  st.fs=Math.max(0.1,st.fs);st.lr=now;
+  st.d=now+(g===1?1:fInterval(st.fs));
+}
+const LEECH_AT=5;
+function logReview(kind,ok,old){const d=today();const r=S.rl[d]||(S.rl[d]=[0,0,0,0,0]);r[0]++;if(ok)r[1]++;if(old){r[2]++;if(ok)r[3]++}if(kind==='review')r[4]++}
+function schedule(mid,q,quality){ // quality: 0 wrong, 1 partial/hinted/guessed, 2 right
+  const k=mid+'/'+q.id;const st=S.prog[k]||{b:0,d:0,n:0,c:0,s:0};streakOf(st);fsrsMigrate(st);const now=today();
+  const old=st.n>0&&st.lr!=null&&now-st.lr>=1;if(!sess||sess.kind!=='review')markActive(mid);
+  st.n++;st.l=quality;
   if(quality===2)st.s++;else if(quality===0)st.s=0;
   const newly=!st.k&&st.s>=KNOWN_AT;if(newly)st.k=1;
+  if(quality===0&&st.c>0){st.lp=(st.lp||0)+1}
+  let leech=false;if(!st.lx&&(st.lp||0)>=LEECH_AT&&!st.k){st.lx=1;leech=true}
+  if(st.lx&&st.s>=3)st.lx=0;
   if(quality===2){st.b=Math.min(MAXBOX,st.b+1);st.c++}else if(quality===1){st.b=Math.max(1,st.b)}else st.b=1;
-  st.d=today()+BOX_DAYS[st.b];S.prog[k]=st;return newly;
+  fsrsUpdate(st,quality===2?3:quality===1?2:1,now);
+  S.prog[k]=st;logReview(sess&&sess.kind,quality===2,old);return {newly,leech};
 }
 function gradeXP(q,quality){const d=q.difficulty||1;const base=q.type==='numeric'?15:q.type==='oral'?20:q.type==='card'?8:10;
   return quality===2?base*d:quality===1?Math.round(base*d*.4):0}
@@ -367,18 +425,23 @@ SCREENS.quiz=()=>{
   if(sess.done)return summaryHTML();
   const it=sess.items[sess.i],q=it.q;const pct=Math.round(100*sess.i/sess.items.length);
   const head=`<div class="qhead"><button class="qx" data-a="back">✕</button><div class="bar"><i style="width:${pct}%"></i></div>
-    ${sess.kind==='boss'?`<span class="hearts">${'❤'.repeat(sess.hearts)}${'♡'.repeat(3-sess.hearts)}</span>`:''}<span class="combo">${sess.combo>=2?'🔥'+sess.combo:''}</span></div>`;
+    ${sess.kind==='boss'?`<span class="hearts">${'❤'.repeat(sess.hearts)}${'♡'.repeat(3-sess.hearts)}</span>`:''}<span class="combo">${sess.combo>=2?'🔥'+sess.combo:''}</span><button class="qx" id="padBtn" title="Scratchpad">✏️</button></div>`;
   const meta=`<div class="qmeta"><span class="pill">${esc(it.u.icon||'')} ${esc(it.u.title)}</span><span class="pill">${'◆'.repeat(q.difficulty||1)}</span>${q.tags?q.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join(''):''}</div>`;
   let body='';
-  if(q.type==='mcq'){if(!it.order)it.order=q.noShuffle?q.choices.map((_,i)=>i):shuffle(q.choices.map((_,i)=>i));
-    body=it.order.map(ci=>`<button class="choice" data-c="${ci}">${mdi(q.choices[ci])}</button>`).join('')}
+  if(q.type==='diagram'){const D=diagOf(q.diagram);
+    if(!it.dch){const others=shuffle(D.boxes.map((b,i)=>i).filter(i=>i!==q.ask&&D.boxes[i].label!==D.boxes[q.ask].label)).slice(0,3);it.dch=shuffle([q.ask,...others])}
+    const chs=it.dch.map(ci=>`<button class="choice" data-c="${ci}">${mdi(D.boxes[ci].label)}</button>`).join('');
+    body=diagHTML(D,{mask:true,ask:q.ask})+(S.settings.think&&!it.shown?`<button class="btn" id="showCh">🤔 I have an answer in mind · show choices</button><div class="dim center" style="margin-top:6px">Name the hidden block first.</div><div id="chWrap" hidden>${chs}</div>`:chs)}
+  else if(q.type==='mcq'){if(!it.order)it.order=q.noShuffle?q.choices.map((_,i)=>i):shuffle(q.choices.map((_,i)=>i));
+    const chs=it.order.map(ci=>`<button class="choice" data-c="${ci}">${mdi(q.choices[ci])}</button>`).join('');
+    body=S.settings.think&&!it.shown?`<button class="btn" id="showCh">🤔 I have an answer in mind · show choices</button><div class="dim center" style="margin-top:6px">Think of the answer first; recalling beats recognizing.</div><div id="chWrap" hidden>${chs}</div>`:chs}
   else if(q.type==='tf')body=`<div class="grid2"><button class="choice" data-c="1" style="text-align:center">True</button><button class="choice" data-c="0" style="text-align:center">False</button></div>`;
   else if(q.type==='numeric')body=`<div class="row"><input class="num" id="ans" inputmode="decimal" autocomplete="off" placeholder="Your answer">${q.unit?`<div style="flex:0 0 auto;font-weight:700" class="muted">${mdi(q.unit)}</div>`:''}</div>
     <div class="keys"><button class="btn sm" data-ins="e">×10ⁿ (e)</button><button class="btn sm" data-ins="-">−</button><button class="btn sm" id="abc">ABC</button><button class="btn sm" id="calc">🧮 Calc</button></div>
     <div class="dim" style="margin:6px 2px">Type 1.94e6 for 1.94×10⁶ · tolerance ±${fmtTol(q)}</div><button class="btn pri" id="sub">Check</button>`;
   else if(q.type==='card')body=`<div class="dim center">Think of your answer, then flip the card.</div><div style="height:10px"></div><button class="btn pri" id="flip">🔄 Show answer</button>`;
   else if(q.type==='oral')body=`<div class="timer" id="clk">0:00</div><div class="dim center">${q.problem?'Work it on paper, then reveal the full solution.':'Answer out loud, then reveal.'}</div><div style="height:10px"></div><button class="btn pri" id="rev">${q.problem?'Reveal worked solution':'Reveal model answer'}</button>`;
-  const hint=q.hint?`<div id="hintArea">${it.hinted?`<div class="hint">${md('💡 '+q.hint)}</div>`:`<button class="btn sm ghost" id="hintBtn" style="margin-top:4px">💡 Show hint <span class="dim">(half XP, no box advance)</span></button>`}</div>`:'';
+  const hint=q.hint?`<div id="hintArea">${it.hinted?`<div class="hint">${md('💡 '+q.hint)}</div>`:`<button class="btn sm ghost" id="hintBtn" style="margin-top:4px">💡 Show hint <span class="dim">(half XP, counts as Hard)</span></button>`}</div>`:'';
   return `${head}<div class="qcard" id="qc">${meta}<div class="prompt">${md(q.prompt)}</div>${hint}</div><div id="ansArea">${body}</div><div id="fbArea"></div>`;
 };
 function fmtTol(q){const t=q.tol!=null?q.tol:0.02;return q.atol!=null?q.atol+' abs':(t*100).toFixed(t<.01?1:0)+'%'}
@@ -390,7 +453,15 @@ BIND.quiz=()=>{
   if(!sess)return;
   if(sess.done){bindSummary();return}
   const it=sess.items[sess.i],q=it.q;
+  const pb=$('#padBtn');if(pb)pb.onclick=()=>openPad(it);
   const hb=$('#hintBtn');if(hb)hb.onclick=()=>{if(sess.answered)return;it.hinted=true;sess.hints=(sess.hints||0)+1;$('#hintArea').innerHTML=`<div class="hint">${md('💡 '+q.hint)}</div>`;sfx('tick')};
+  const sc=$('#showCh');if(sc)sc.onclick=()=>{it.shown=true;sc.nextElementSibling.remove();sc.remove();$('#chWrap').hidden=false;sfx('tick')};
+  if(q.type==='diagram'){const D=diagOf(q.diagram);
+    document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(sess.answered)return;const c=+b.dataset.c,ok=c===q.ask;
+      document.querySelectorAll('.choice').forEach(x=>{const xc=+x.dataset.c;if(xc===q.ask)x.classList.add('right');else if(x===b)x.classList.add('wrong');else x.classList.add('dimc')});
+      document.querySelectorAll('.dov g').forEach((g,i)=>setTimeout(()=>g.classList.add('off'),g.classList.contains('tgt')?0:120+60*i));
+      finish(ok?2:0,ok?'':'**Answer:** '+D.boxes[q.ask].label)});
+  }
   if(q.type==='mcq'||q.type==='tf'){
     document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
       if(sess.answered)return;const c=+b.dataset.c;const ok=q.type==='mcq'?c===q.answer:(c===1)===q.answer;
@@ -435,7 +506,8 @@ BIND.quiz=()=>{
 };
 function finish(quality,detail,oral){
   sess.answered=true;const it=sess.items[sess.i],q=it.q;
-  const newlyKnown=schedule(it.mid,q,it.hinted&&quality===2?1:quality);S.stats.answered++;if(newlyKnown)setTimeout(()=>toast('✓ Known — '+KNOWN_AT+' right in a row, it won\'t be asked again'),400);const hb=$('#hintBtn');if(hb)hb.remove();
+  const pk=it.mid+'/'+q.id;it.snap=S.prog[pk]?JSON.parse(JSON.stringify(S.prog[pk])):null;it.rlSnap=JSON.parse(JSON.stringify(S.rl[today()]||null));it.q0=quality;
+  const sr=schedule(it.mid,q,it.hinted&&quality===2?1:quality);S.stats.answered++;if(sr.newly)setTimeout(()=>toast('✓ Known — '+KNOWN_AT+' right in a row, it won\'t be asked again'),400);if(sr.leech)setTimeout(()=>toast('🩹 Flagged as a problem question — see Stats → Problem questions'),sr.newly?2600:400);const hb=$('#hintBtn');if(hb)hb.remove();
   if(quality===2&&kindOf(q)==='math'&&q.type!=='oral'){S.stats.math=(S.stats.math||0)+1;if(S.stats.math>=10)award('math10')}
   let gained=0;
   if(quality===2){sess.combo++;sess.right++;S.stats.correct++;award('first');if(S.stats.correct>=100)award('c100');if(S.stats.correct>=500)award('c500')}
@@ -451,7 +523,11 @@ function finish(quality,detail,oral){
   const last=sess.i+1>=sess.items.length||(sess.kind==='boss'&&sess.hearts<=0);
   const sol=q.solution||q.explain;
   const fb=oral?`<div class="fb ${cls}"><h3>${head}</h3></div>`:`<div class="fb ${cls}"><h3>${head}</h3>${detail?`<div>${md(detail)}</div>`:''}</div>${sol?`<div class="sol"><div class="solh">📝 Solution</div><div class="lesson">${md(sol)}</div></div>`:''}`;
-  $('#fbArea').innerHTML=fb+`<button class="btn pri" id="cont">${last?'Finish':'Continue'}</button>`;
+  const canGuess=quality===2&&!oral&&!it.hinted&&q.type!=='card';
+  $('#fbArea').innerHTML=fb+(canGuess?`<button class="btn sm ghost" id="guess" style="margin-bottom:8px">🎲 I guessed · don't count it as known</button>`:'')+`<button class="btn pri" id="cont">${last?'Finish':'Continue'}</button>`;
+  $('#fbArea').querySelectorAll('.widget[data-w]').forEach(mountWidget);
+  const gb=$('#guess');if(gb)gb.onclick=()=>{const pk=it.mid+'/'+q.id;if(it.snap)S.prog[pk]=it.snap;else delete S.prog[pk];if(it.rlSnap)S.rl[today()]=it.rlSnap;else delete S.rl[today()];
+    schedule(it.mid,q,1);it.guessed=true;save();gb.outerHTML='<div class="dim center" style="margin-bottom:8px">🎲 Marked as a guess: graded shaky, comes back sooner, doesn\'t count toward known.</div>';sfx('tick')};
   const qh=$('.qhead');if(qh){qh.querySelector('.combo').textContent=sess.combo>=2?'🔥'+sess.combo:'';const h=qh.querySelector('.hearts');if(h)h.textContent='❤'.repeat(Math.max(0,sess.hearts))+'♡'.repeat(3-Math.max(0,sess.hearts))}
   $('#cont').onclick=()=>{sess.i++;sess.answered=false;if(last)endSess();render();scrollTo(0,0)};
   setTimeout(()=>$('#cont')&&$('#cont').scrollIntoView({behavior:'smooth',block:'nearest'}),60);
@@ -531,9 +607,10 @@ function openCalc(use){
   const K=[['C','⌫','(',')','÷'],['7','8','9','×','√('],['4','5','6','−','^'],['1','2','3','+','log('],['±','0','.','EE','π']];
   const key=k=>`<button class="ck${/^[0-9.]$/.test(k)?' n':/^[÷×−+^]$/.test(k)?' op':''}" data-k="${k}">${LBL[k]||k}</button>`;
   const ckey=c=>`<button class="ck cst" data-k="${c[0]}" title="${c[2]} = ${c[1]} ${c[3]}"><b>${c[0]}</b><small>${c[1].toExponential(3).replace('e+','E').replace('e','E')}</small></button>`;
-  o.innerHTML=`<div class="calc"><div class="cdisp"><div class="ctop"><button class="cmode" id="cdeg"></button><span class="ctabs"><button class="ctab on" data-t="fn">f(x)</button><button class="ctab" data-t="cst">Const</button></span></div><div class="cexpr" id="cx"></div><div class="cres" id="cr"></div></div>
+  o.innerHTML=`<div class="calc"><div class="cdisp"><div class="ctop"><button class="cmode" id="cdeg"></button><span class="ctabs"><button class="ctab on" data-t="fn">f(x)</button><button class="ctab" data-t="cst">Const</button><button class="ctab" data-t="hist">History</button></span></div><div class="cexpr" id="cx"></div><div class="cres" id="cr"></div></div>
     <div class="cgrid cpanel" data-p="fn">${FN.flat().map(key).join('')}</div>
     <div class="cgrid cpanel" data-p="cst" hidden>${CONSTS.map(ckey).join('')}</div>
+    <div class="cpanel chist" data-p="hist" hidden></div>
     <div class="cgrid" style="margin-top:6px">${K.flat().map(key).join('')}</div>
     <div class="cgrid" style="grid-template-columns:1fr 1fr 2fr;margin-top:6px"><button class="ck" data-k="close">Close</button><button class="ck" data-k="Ans">Ans</button><button class="ck op" data-k="=">=</button></div>
     <button class="btn pri" id="cuse" style="margin-top:8px">Use result as answer</button></div>`;
@@ -548,18 +625,47 @@ function openCalc(use){
     const st=calcExpr.length-m[0].length,pre=calcExpr.slice(0,st);
     if(/(^|[(×÷+−^])−$/.test(pre))calcExpr=pre.slice(0,-1)+m[0];else calcExpr=pre+'−'+m[0]};
   const isVal=k=>/^[0-9.(]$/.test(k)||k==='10^('||CTOK.includes(k);
-  o.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(e.target===o){o.remove();return}if(!b)return;const k=b.dataset.k;
+  const hp=o.querySelector('.chist');
+  const renderHist=()=>{const H=S.calcHist||[];hp.innerHTML=H.length?H.map((h,i)=>`<div class="hrowc"><button class="hx" data-he="${i}" title="Load this expression">${esc(h.e)}</button><button class="hv" data-hv="${i}" title="Insert this result">= ${esc(h.r)}</button></div>`).join('')+`<button class="btn sm ghost" data-hclr="1" style="margin-top:6px">Clear history</button>`:'<div class="dim center" style="padding:14px">Results you calculate (with = or "Use result") appear here. Tap a result to insert it, or an expression to load it.</div>'};
+  const pushHist=(e,v)=>{const r=calcFmt(v);const H=S.calcHist||(S.calcHist=[]);if(H[0]&&H[0].e===e&&H[0].r===r)return;H.unshift({e,r});if(H.length>30)H.length=30;save();renderHist()};
+  renderHist();
+  o.addEventListener('click',e=>{
+    const hv=e.target.closest('[data-hv]'),he=e.target.closest('[data-he]'),hc=e.target.closest('[data-hclr]');
+    if(hv||he||hc){e.stopPropagation();if(hc){S.calcHist=[];save();renderHist();return}const h=S.calcHist[+(hv||he).dataset[hv?'hv':'he']];
+      if(he){calcExpr=h.e;done=false}else{if(done||!calcExpr)calcExpr='';else if(/[0-9.)πcqhₑ₀]$|[A-Za-z]$/.test(calcExpr))calcExpr+='×';calcExpr+=h.r;done=false}show();sfx('tick');return}
+    const b=e.target.closest('[data-k]');if(e.target===o){o.remove();return}if(!b)return;const k=b.dataset.k;
     if(done&&isVal(k)){calcExpr='';}done=false;
     if(k==='close'){o.remove();return}
     if(k==='C')calcExpr='';
     else if(k==='⌫'){const t=CTOK.find(t=>calcExpr.endsWith(t))||(calcExpr.endsWith('10^(')?'10^(':null);calcExpr=t?calcExpr.slice(0,-t.length):calcExpr.slice(0,-1)}
     else if(k==='±')toggleSign();
     else if(k==='EE'){if(!/\d$/.test(calcExpr))calcExpr+='1';if(!/E[−-]?\d*$/.test(calcExpr))calcExpr+='E'}
-    else if(k==='='){try{const v=calcEval(calcExpr);calcAns=v;calcExpr=calcFmt(v);done=true}catch(err){cr.textContent='Syntax error';return}}
+    else if(k==='='){try{const v=calcEval(calcExpr);calcAns=v;pushHist(calcExpr,v);calcExpr=calcFmt(v);done=true}catch(err){cr.textContent='Syntax error';return}}
     else{if(k==='10^('&&/[0-9.]$/.test(calcExpr))calcExpr+='×';calcExpr+=k}
     show();sfx('tick')});
-  o.querySelector('#cuse').onclick=()=>{try{const v=calcEval(calcExpr);calcAns=v;use(calcFmt(v).replace('E','e'));o.remove()}catch(e){cr.textContent='Syntax error'}};
+  o.querySelector('#cuse').onclick=()=>{try{const v=calcEval(calcExpr);calcAns=v;if(!done)pushHist(calcExpr,v);use(calcFmt(v).replace('E','e'));o.remove()}catch(e){cr.textContent='Syntax error'}};
   show();
+}
+
+/* ---------------- scratchpad ---------------- */
+// A finger/pen drawing pad over the question. Strokes are kept with the question for this session.
+function openPad(it){
+  const o=document.createElement('div');o.className='padwrap';
+  o.innerHTML=`<div class="padbar"><button data-p="pen" class="on">✒️</button><button data-p="red">🔴</button><button data-p="blue">🔵</button><button data-p="erase">🧽</button><button data-p="undo">↶</button><button data-p="clear">🗑</button><button data-p="peek">👁</button><button data-p="close">✕</button></div><canvas></canvas>`;
+  document.body.appendChild(o);const cv=o.querySelector('canvas'),g=cv.getContext('2d');it.strokes=it.strokes||[];
+  let tool={c:'#e8ecff',w:2.2,er:false};const dpr=window.devicePixelRatio||1;
+  const size=()=>{const r=cv.getBoundingClientRect();cv.width=r.width*dpr;cv.height=r.height*dpr;g.setTransform(dpr,0,0,dpr,0,0);redraw()};
+  const line=st=>{g.globalCompositeOperation=st.er?'destination-out':'source-over';g.strokeStyle=st.c;g.lineWidth=st.er?22:st.w;g.lineCap='round';g.lineJoin='round';g.beginPath();st.p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(st.p.length===1)g.lineTo(st.p[0][0]+.1,st.p[0][1]);g.stroke();g.globalCompositeOperation='source-over'};
+  const redraw=()=>{g.clearRect(0,0,cv.width,cv.height);it.strokes.forEach(line)};
+  let cur=null;const pt=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cur={c:tool.c,w:e.pointerType==='pen'?1.6+2*(e.pressure||.5):tool.w,er:tool.er,p:[pt(e)]};it.strokes.push(cur);line(cur)};
+  cv.onpointermove=e=>{if(!cur)return;cur.p.push(pt(e));const n=cur.p.length;g.globalCompositeOperation=cur.er?'destination-out':'source-over';g.strokeStyle=cur.c;g.lineWidth=cur.er?22:cur.w;g.lineCap='round';g.beginPath();g.moveTo(...cur.p[n-2]);g.lineTo(...cur.p[n-1]);g.stroke();g.globalCompositeOperation='source-over'};
+  cv.onpointerup=cv.onpointercancel=()=>{cur=null};
+  o.querySelector('.padbar').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;
+    if(['pen','red','blue','erase'].includes(k)){o.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));tool={c:k==='red'?'#ff5c7a':k==='blue'?'#3fd0ff':'#e8ecff',w:2.2,er:k==='erase'}}
+    else if(k==='undo'){it.strokes.pop();redraw()}else if(k==='clear'){it.strokes.length=0;redraw()}
+    else if(k==='peek'){o.classList.toggle('peek');b.classList.toggle('on')}else if(k==='close'){window.removeEventListener('resize',size);o.remove()}};
+  window.addEventListener('resize',size);requestAnimationFrame(size);
 }
 
 /* ---------------- badges / settings ---------------- */
@@ -572,12 +678,54 @@ SCREENS.badges=()=>{
   <div class="card"><div class="dim" style="margin-bottom:6px">Last 4 weeks</div>${heat}</div>
   <div class="badges">${BADGES.map(b=>`<div class="badge ${S.badges[b[0]]?'on':''}"><div class="e">${b[1]}</div><b>${b[2]}</b><span>${b[3]}</span></div>`).join('')}</div>${nav('badges')}`;
 };
+/* ---------------- stats ---------------- */
+function allQs(){const out=[];for(const mid of S.order){const m=S.modules[mid];if(!m)continue;m.units.forEach((u,ui)=>u.questions.forEach(q=>out.push({mid,m,u,ui,q,st:P(mid,q.id)})))}return out}
+function leeches(){return allQs().filter(x=>x.st&&x.st.lx&&!isKnown(x.mid,x.q))}
+SCREENS.stats=()=>{
+  const now=today(),Q=allQs();let n=0,c=0,known=0;Q.forEach(x=>{if(x.st){n+=x.st.n;c+=x.st.c||0}if(isKnown(x.mid,x.q))known++});
+  let r30=[0,0];for(let d=now-29;d<=now;d++){const r=S.rl[d];if(r){r30[0]+=r[2];r30[1]+=r[3]}}
+  const tr=r30[0]?Math.round(100*r30[1]/r30[0])+'%':'—';const tdy=S.rl[now]||[0,0,0,0,0];const cap=S.settings.cap||0;
+  // heatmap: 26 weeks, columns = weeks, rows = weekday
+  const W=26,end=now,start=now-((new Date().getDay()+6)%7)-(W-1)*7;let cells='';let mx=1;
+  for(let d=start;d<=end;d++){const v=(S.rl[d]||[0])[0]||(S.days[d]?1:0);mx=Math.max(mx,v)}
+  for(let d=start;d<=end;d++){const v=(S.rl[d]||[0])[0]||(S.days[d]?1:0);const lv=v?Math.ceil(4*v/mx):0;cells+=`<i class="hm${lv}" title="${v}"></i>`}
+  // forecast 14 days
+  const fc=new Array(14).fill(0);Q.forEach(x=>{if(x.st&&x.st.n&&!isKnown(x.mid,x.q)&&x.q.type!=='oral'&&modActive(x.mid)){const k=Math.max(0,x.st.d-now);if(k<14)fc[k]++}});const fm=Math.max(1,...fc);
+  const fbars=fc.map((v,i)=>`<div class="fcb"><div style="height:${Math.round(70*v/fm)}px" title="${v}"></div><span>${i===0?'now':'+'+i}</span><b>${v||''}</b></div>`).join('');
+  // per module / unit
+  const modRows=S.order.filter(id=>S.modules[id]).map(id=>{const m=S.modules[id];let mn=0,mc=0,mk=0,mt=0;
+    const units=m.units.map(u=>{let un=0,uc=0,uk=0;u.questions.forEach(q=>{const st=P(id,q.id);if(st){un+=st.n;uc+=st.c||0}if(isKnown(id,q))uk++});mn+=un;mc+=uc;mk+=uk;mt+=u.questions.length;
+      return `<tr><td>${esc(u.icon||'')} ${esc(u.title)}</td><td>${un?Math.round(100*uc/un)+'%':'—'}</td><td>${uk}/${u.questions.length}</td></tr>`}).join('');
+    return `<details class="card"><summary><b>${esc(m.icon||'')} ${esc(m.title)}</b><div class="dim">${mn} answers · ${mn?Math.round(100*mc/mn):0}% correct · ${mk}/${mt} known · ${Math.round(100*moduleMastery(m))}% mastery</div></summary><table><tr><th>Unit</th><th>Correct</th><th>Known</th></tr>${units}</table></details>`}).join('');
+  // hardest
+  const hard=Q.filter(x=>x.st&&x.st.n>=2&&!isKnown(x.mid,x.q)&&x.q.type!=='oral').map(x=>({...x,score:(x.st.lp||0)*2+(x.st.n-(x.st.c||0))/x.st.n})).sort((a,b)=>b.score-a.score).slice(0,8).filter(x=>x.score>0.3);
+  const nl=leeches().length;
+  return `${topbar('Stats')}
+  <div class="chips"><span class="chip">📝 ${n} answers</span><span class="chip">✅ ${n?Math.round(100*c/n):0}% correct</span><span class="chip" title="Correct on questions you hadn't seen for at least a day, last 30 days">🧠 true retention ${tr}</span><span class="chip">✓ ${known} known</span><span class="chip">🔁 ${tdy[4]}${cap?'/'+cap:''} reviews today</span></div>
+  ${nl?`<button class="btn" data-go="problems" style="margin-top:10px">🩹 Problem questions (${nl})</button>`:''}
+  <h2>Activity · last 26 weeks</h2><div class="card"><div class="heat">${cells}</div><div class="dim" style="margin-top:6px">Each square is a day; darker = more answers. Current streak 🔥 ${streakAlive()} · best ${S.best||0}.</div></div>
+  ${pausedNote(reviewPlan())}<h2>Due forecast · next 14 days</h2><div class="card"><div class="fc">${fbars}</div><div class="dim" style="margin-top:6px">Overdue questions are counted in "now". Desired retention ${Math.round(100*(S.settings.retention||.9))}%.</div></div>
+  ${hard.length?`<h2>Hardest questions</h2>${hard.map(x=>`<div class="card"><div class="dim">${esc(x.m.icon||'')} ${esc(x.u.title)} · ${x.st.n-(x.st.c||0)} wrong of ${x.st.n}${x.st.lp?` · ${x.st.lp} lapses`:''}</div><div class="clamp">${md(x.q.prompt)}</div></div>`).join('')}<button class="btn" id="drillHard">🎯 Drill these ${hard.length}</button>`:''}
+  <h2>By module</h2>${modRows||'<div class="card empty">No modules yet.</div>'}
+  ${nav('stats')}`};
+BIND.stats=()=>{const b=$('#drillHard');if(b)b.onclick=()=>{const Q=allQs().filter(x=>x.st&&x.st.n>=2&&!isKnown(x.mid,x.q)&&x.q.type!=='oral').map(x=>({...x,score:(x.st.lp||0)*2+(x.st.n-(x.st.c||0))/x.st.n})).sort((a,b)=>b.score-a.score).slice(0,8).filter(x=>x.score>0.3);
+  newSess('practice','Hardest questions',shuffle(Q.map(x=>({mid:x.mid,u:x.u,q:x.q}))))}};
+SCREENS.problems=()=>{const L=leeches();
+  return `${topbar('Problem questions')}<div class="card dim">Questions you've missed ${LEECH_AT}+ times after once getting them right. Re-read the lesson behind each one, then drill them. A question leaves this list after 3 correct answers in a row.</div>
+  ${L.length?`<button class="btn pri" id="drillL">🎯 Drill all ${L.length}</button>`+L.map((x,i)=>`<div class="card"><div class="dim">${esc(x.m.icon||'')} ${esc(x.m.title)} · ${esc(x.u.title)} · ${x.st.lp} lapses</div><div class="clamp">${md(x.q.prompt)}</div>${x.u.lessons.length?`<button class="btn sm" data-les="${i}" style="margin-top:6px">📖 Open the lesson</button>`:''}</div>`).join(''):'<div class="card empty">🎉 None right now.</div>'}
+  ${nav('problems')}`};
+BIND.problems=()=>{const L=leeches();const d=$('#drillL');if(d)d.onclick=()=>newSess('practice','Problem questions',shuffle(L.map(x=>({mid:x.mid,u:x.u,q:x.q}))));
+  document.querySelectorAll('[data-les]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.les];go('lesson',{mid:x.mid,ui:x.ui,li:0})})};
 SCREENS.settings=()=>{
   const mods=S.order.filter(i=>S.modules[i]).map(id=>{const m=S.modules[id];return `<div class="sw"><div><b>${esc(m.icon||'')} ${esc(m.title)}</b><div class="dim">${esc(m.id)} · v${esc(m.moduleVersion||'1')}</div></div><button class="btn sm" data-del="${esc(id)}">Remove</button></div>`}).join('');
   return `${topbar('Settings')}<div class="card">
   <div class="sw"><span>Daily XP goal</span><select id="goal" style="width:120px">${[50,100,150,250,400].map(v=>`<option ${v===S.settings.goal?'selected':''}>${v}</option>`).join('')}</select></div>
   <div class="sw"><span>Sound effects</span><input type="checkbox" id="snd" ${S.settings.sound?'checked':''}></div>
   <div class="sw" style="border:0"><span>Haptics</span><input type="checkbox" id="hap" ${S.settings.haptic?'checked':''}></div></div>
+  <h2>Studying</h2><div class="card">
+  <div class="sw"><div><span>Think before choices</span><div class="dim">Hide multiple-choice options until you've thought of an answer</div></div><input type="checkbox" id="think" ${S.settings.think?'checked':''}></div>
+  <div class="sw"><div><span>Desired retention</span><div class="dim">Higher = more reviews, fewer forgotten</div></div><select id="ret" style="width:110px">${[0.8,0.85,0.9,0.95].map(v=>`<option value="${v}" ${v===(S.settings.retention||.9)?'selected':''}>${Math.round(v*100)}%</option>`).join('')}</select></div>
+  <div class="sw" style="border:0"><div><span>Daily review cap</span><div class="dim">Backlogs spread over several days, most at-risk first</div></div><select id="cap" style="width:110px">${[25,50,100,200,0].map(v=>`<option value="${v}" ${v===S.settings.cap?'selected':''}>${v||'No cap'}</option>`).join('')}</select></div></div>
   <h2>Modules</h2><div class="card">${mods||'<div class="dim">None imported.</div>'}</div>
   <h2>Backup</h2><div class="grid2"><button class="btn" id="exp">💾 Export progress</button><button class="btn" id="imp">📂 Restore progress</button></div>
   <h2>Authoring</h2><button class="btn" id="spec">📐 Module format</button>
@@ -589,6 +737,9 @@ BIND.settings=()=>{
   $('#goal').onchange=e=>{S.settings.goal=+e.target.value;save()};
   $('#snd').onchange=e=>{S.settings.sound=e.target.checked;save()};
   $('#hap').onchange=e=>{S.settings.haptic=e.target.checked;save()};
+  $('#think').onchange=e=>{S.settings.think=e.target.checked;save()};
+  $('#ret').onchange=e=>{S.settings.retention=+e.target.value;save();toast('New reviews will use '+Math.round(100*S.settings.retention)+'% retention')};
+  $('#cap').onchange=e=>{S.settings.cap=+e.target.value;save()};
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;ask('Remove module "'+S.modules[id].title+'"? Your progress on it is kept, so re-importing restores it.',()=>{delete S.modules[id];S.order=S.order.filter(x=>x!==id);save();render()},'Remove')});
   $('#exp').onclick=()=>{const {modules,...rest}=S;saveFile('fringe-progress-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'fringe-progress',...rest}))};
   $('#imp').onclick=()=>pickFile(null,t=>{try{const o=JSON.parse(t);if(o.format!=='fringe-progress')throw Error('not a progress file');delete o.format;const mods=S.modules,ord=S.order;S=Object.assign(fresh(),o,{modules:mods,order:ord});save();toast('Progress restored');render()}catch(e){toast('Restore failed: '+e.message)}});
@@ -606,7 +757,7 @@ const SPEC=`A module is one JSON file. Import it from **Home → Import module**
 | \`description\`, \`icon\`, \`color\`, \`author\`, \`moduleVersion\` | optional |
 | \`units[]\` | each has \`id\`, \`title\`, \`icon\`, \`summary\`, \`lessons[]\`, \`questions[]\` |
 
-**Lessons** have \`id\`, \`title\`, \`minutes\` and \`body\`. The body is Markdown (headings, lists, tables, \`>\` callouts) with LaTeX: \`$...$\` inline and \`$$...$$\` display. Embed a built-in simulator with \`[[widget:comb]]\`, \`[[widget:aom]]\`, \`[[widget:mzi]]\`, \`[[widget:iq]]\`, \`[[widget:db]]\`, \`[[widget:alias]]\` or \`[[widget:rbw]]\`.
+**Lessons** have \`id\`, \`title\`, \`minutes\` and \`body\`. The body is Markdown (headings, lists, tables, \`>\` callouts) with LaTeX: \`$...$\` inline and \`$$...$$\` display. Embed a built-in simulator with \`[[widget:comb]]\`, \`[[widget:aom]]\`, \`[[widget:mzi]]\`, \`[[widget:iq]]\`, \`[[widget:db]]\`, \`[[widget:alias]]\`, \`[[widget:rbw]]\`, \`[[widget:poincare]]\` or \`[[widget:servo]]\` (in lessons, prompts or solutions), and a labeled diagram with \`[[diagram:ID]]\`. **Diagram questions** (\`type: \"diagram\"\`, \`diagram\`, \`ask\`) hide one labeled box of a module-level diagram (\`diagrams: {ID: {svg, w, h, boxes:[{x,y,w,h,label}]}}\`) and ask you to name it.
 
 **Questions** all have \`id\`, \`type\`, \`prompt\`, and optional \`difficulty\` (1–3), \`explain\`, \`hint\`, \`tags\` and \`kind\` (\`"concept"\` or \`"math"\`; if left out, numeric questions count as math and the rest as concepts):
 - \`mcq\`: \`choices[]\` plus \`answer\` (0-based index)
@@ -615,9 +766,10 @@ const SPEC=`A module is one JSON file. Import it from **Home → Import module**
 - Optional \`solution\`: a detailed worked solution (Markdown + LaTeX), shown after the answer in place of \`explain\`.
 - Figures: put data-URI images in the module's top-level \`images\` object and reference them in Markdown as \`![caption](img:ID)\`.
 - \`card\`: flashcard with \`answer\` (Markdown + LaTeX) and optional \`fix\` note; self-graded Didn't know / Shaky / Knew it, counts as a concept question.
+- \`diagram\`: \`diagram\` (an id in the module's \`diagrams\`) and \`ask\` (box index). The box is hidden and you pick its label from four.
 - \`oral\`: \`model\` answer, \`keypoints[]\`, \`followups[]\`. These are self-graded in each unit's Oral drill and don't count toward mastery.
 
-Correct answers move a question up a spaced-repetition box (it comes back after 1, 2, 4, 8, 16, then 32 days). A wrong answer drops it back to box 1. A correct answer after a hint keeps its box. Mastery counts a question at 70% after the first correct answer, plus 10% for each later correct review, reaching 100% after three. After ${KNOWN_AT} correct answers in a row (no hint), a question is marked known: it counts as 100% and is skipped by practice, review, oral drills and boss battles. You can reset known questions per unit or in Settings.`;
+Reviews are scheduled with **FSRS**: each question has a stability (days until recall drops to your target retention, set in Settings) and a difficulty. A correct answer grows its stability; a correct answer after a hint, or one you mark **I guessed**, counts as Hard; a wrong answer is a lapse and brings it back tomorrow. Questions you miss ${LEECH_AT} times become **problem questions** (see Stats). The daily review cap spreads a backlog over several days, most-forgotten first. Modules you haven't practiced or opened a lesson in for 30 days are left out of Review until you use them again. Mastery counts a question at 70% after the first correct answer, plus 10% for each later correct review, reaching 100% after three. After ${KNOWN_AT} correct answers in a row (no hint), a question is marked known: it counts as 100% and is skipped by practice, review, oral drills and boss battles. You can reset known questions per unit or in Settings.`;
 
 /* ---------------- widgets ---------------- */
 function mkCanvas(el,h){const c=document.createElement('canvas');const w=Math.min(700,el.clientWidth||340);const dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;c.style.height=h+'px';el.appendChild(c);const g=c.getContext('2d');g.scale(dpr,dpr);return {c,g,w,h}}
@@ -722,6 +874,56 @@ const WIDGETS={
     out.innerHTML=`Displayed floor ≈ DANL(−151 dBm/Hz) + 10·log10(RBW) + attenuation = <b>${floor.toFixed(0)} dBm</b>. SNR ≈ <b>${(P-floor).toFixed(0)} dB in ${fmtF(R)}</b>.
      Mixer level ${mixer} dBm ${comp?'<span style="color:#ff5c7a">— above −5 dBm: compression and false harmonics. Add attenuation.</span>':mixer>-30?'(OK, but distortion products may show).':'(clean).'}
      Sweep time ≈ 2.5·Span/RBW² ≈ <b>${sw}</b>${st<0.05?' (the analyzer won\'t go below ~50 ms)':''}. ${R<S/600?'RBW is narrower than one display bucket: use the peak detector so the peak isn\'t missed.':''}`}
+  draw();},
+ poincare(el){
+  el.innerHTML='<div class="wt">Paddles on the Poincaré sphere</div>';const {g,w,h}=mkCanvas(el,250);
+  const a1=slider(el,'Paddle 1 (λ/4) angle',0,180,1,20,v=>v+'°',draw),a2=slider(el,'Paddle 2 (λ/2) angle',0,180,1,70,v=>v+'°',draw),a3=slider(el,'Paddle 3 (λ/4) angle',0,180,1,130,v=>v+'°',draw);
+  const out=document.createElement('div');out.className='out';el.appendChild(out);
+  const norm=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)};const S0=norm([0.25,-0.55,0.8]),T=[1,0,0];
+  const rot=(v,ax,d)=>{const c=Math.cos(d),s=Math.sin(d),dot=v[0]*ax[0]+v[1]*ax[1]+v[2]*ax[2];const cr=[ax[1]*v[2]-ax[2]*v[1],ax[2]*v[0]-ax[0]*v[2],ax[0]*v[1]-ax[1]*v[0]];return v.map((x,i)=>x*c+cr[i]*s+ax[i]*dot*(1-c))};
+  function draw(){const P=[[a1.v,Math.PI/2],[a2.v,Math.PI],[a3.v,Math.PI/2]];let v=S0;const pts=[v];const arcs=[];
+    for(const [ang,del] of P){const ax=[Math.cos(2*ang*Math.PI/180),Math.sin(2*ang*Math.PI/180),0];const arc=[];for(let k=0;k<=24;k++)arc.push(rot(v,ax,del*k/24));arcs.push(arc);v=arc[24];pts.push(v)}
+    g.clearRect(0,0,w,h);const R=95,cx=w/2-40>110?w/2-40:115,cy=125,el_=0.45,az=0.6;
+    const pr=p=>{const x=p[0]*Math.cos(az)-p[1]*Math.sin(az),y=p[0]*Math.sin(az)+p[1]*Math.cos(az),z=p[2];const Y=y*Math.sin(el_)-z*Math.cos(el_);return [cx+R*x,cy+R*Y,y*Math.cos(el_)+z*Math.sin(el_)]};
+    g.strokeStyle='#2a3a6a';g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+    const ring=(f)=>{g.beginPath();for(let k=0;k<=72;k++){const q=pr(f(k/72*2*Math.PI));k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke()};
+    g.strokeStyle='#33457a';ring(t=>[Math.cos(t),Math.sin(t),0]);g.strokeStyle='#26355f';ring(t=>[Math.cos(t),0,Math.sin(t)]);
+    const cols=['#ff8a3d','#ffd23f','#36d399'];arcs.forEach((a,i)=>{g.strokeStyle=cols[i];g.lineWidth=2.5;g.beginPath();a.forEach((p,k)=>{const q=pr(p);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke();g.lineWidth=1});
+    const dot=(p,c,r,t)=>{const q=pr(p);g.globalAlpha=q[2]<0?.45:1;g.fillStyle=c;g.beginPath();g.arc(q[0],q[1],r,0,7);g.fill();g.globalAlpha=1;if(t){g.fillStyle=c;g.font='11px system-ui';g.fillText(t,q[0]+7,q[1]-6)}};
+    dot([1,0,0],'#6f7bb0',3,'H');dot([0,0,1],'#6f7bb0',3,'R');dot([0,0,-1],'#6f7bb0',3,'L');dot(T,'#3fd0ff',6,'comb');dot(S0,'#ff5c7a',5,'laser in');dot(v,'#36d399',6,'out');
+    const ov=(1+v[0]*T[0]+v[1]*T[1]+v[2]*T[2])/2;const dB=10*Math.log10(Math.max(ov,1e-4));
+    const bx=w-70;g.fillStyle='#1a2346';g.fillRect(bx,25,30,200);g.fillStyle=ov>.9?'#36d399':ov>.5?'#ffb547':'#ff5c7a';g.fillRect(bx,25+200*(1-ov),30,200*ov);g.fillStyle='#a8b3da';g.font='11px system-ui';g.fillText('beat',bx-1,18);g.fillText((ov*100).toFixed(0)+'%',bx-2,240);
+    out.innerHTML=`Each paddle rotates the state around an axis on the equator set by its angle: orange (λ/4), yellow (λ/2), green (λ/4). Beat power ∝ overlap = (1 + ŝ·t̂)/2 = <b>${(ov*100).toFixed(0)}%</b> (${dB.toFixed(1)} dB). Move one paddle at a time to a maximum, then cycle again.`}
+  draw();},
+ servo(el){
+  el.innerHTML='<div class="wt">Phase lock: gain, PI corner, delay → servo bumps</div>';const {g,w,h}=mkCanvas(el,230);
+  const ug=slider(el,'Loop bandwidth (unity gain)',3,6.7,0.05,5.3,v=>{const f=Math.pow(10,v);return f>=1e6?(f/1e6).toFixed(2)+' MHz':(f/1e3).toFixed(0)+' kHz'},draw),
+        pi=slider(el,'PI corner (0 = off)',0,6,0.05,4,v=>v<1?'off':(Math.pow(10,v)>=1e6?(Math.pow(10,v)/1e6).toFixed(1)+' MHz':(Math.pow(10,v)/1e3).toFixed(1)+' kHz'),draw),
+        dl=slider(el,'Loop delay',10,600,5,100,v=>v+' ns',draw);
+  const out=document.createElement('div');out.className='out';el.appendChild(out);
+  function draw(){const fu=Math.pow(10,ug.v),fpi=pi.v<1?0:Math.pow(10,pi.v),tau=dl.v*1e-9;
+    const G=f=>{const jw=[0,2*Math.PI*f];// complex G = K/(j f) * (1+fpi/(j f)) * e^{-j2πfτ}
+      let re=0,im=-1/f;if(fpi){const a=1,b=-fpi/f;const r2=re*a-im*b,i2=re*b+im*a;re=r2;im=i2}
+      const ph=-2*Math.PI*f*tau,c=Math.cos(ph),s=Math.sin(ph);const r3=re*c-im*s,i3=re*s+im*c;return [r3,i3]};
+    // normalize K so |G(fu)|=1
+    const g0=G(fu),K=1/Math.hypot(g0[0],g0[1]);const GK=f=>{const z=G(f);return [K*z[0],K*z[1]]};
+    const fmin=100,fmax=1e7,N=300;const fs=[...Array(N)].map((_,i)=>fmin*Math.pow(fmax/fmin,i/(N-1)));
+    const free=f=>3e4/(f*f)+1e-12, // free-running laser, ~100 kHz linewidth: S_φ=Δν/(πf²)
+      res=f=>{const z=GK(f);const d=Math.hypot(1+z[0],z[1]);return free(f)/(d*d)+1e-13};
+    // phase margin
+    const pm=180+Math.atan2(g0[1],g0[0])*180/Math.PI;const pmn=((pm%360)+360)%360;const pmd=pmn>180?pmn-360:pmn;
+    let peak=0,integ=0;for(let i=1;i<N;i++){const f=fs[i];const z=GK(f);const sens=1/Math.hypot(1+z[0],z[1]);peak=Math.max(peak,20*Math.log10(sens));integ+=res(f)*(fs[i]-fs[i-1])}
+    const unstable=pmd<=0;
+    g.clearRect(0,0,w,h);g.font='11px system-ui';const X=f=>40+(w-50)*Math.log10(f/fmin)/Math.log10(fmax/fmin),lo=-140,hi=20,Y=d=>10+(h-40)*(hi-d)/(hi-lo);
+    g.strokeStyle='#22305a';for(let d=hi;d>=lo;d-=20){g.beginPath();g.moveTo(40,Y(d));g.lineTo(w-10,Y(d));g.stroke();g.fillStyle='#6f7bb0';g.fillText(d,4,Y(d)+4)}
+    for(let e=2;e<=7;e++){const x=X(Math.pow(10,e));g.beginPath();g.moveTo(x,10);g.lineTo(x,h-30);g.stroke();g.fillText(['100','1k','10k','100k','1M','10M'][e-2],x-10,h-16)}
+    g.fillText('offset (Hz)',w/2-25,h-3);g.save();g.translate(10,h/2+30);g.restore();
+    const curve=(fn,c,dash)=>{g.strokeStyle=c;g.lineWidth=2;g.setLineDash(dash||[]);g.beginPath();fs.forEach((f,i)=>{const y=Y(Math.max(lo,Math.min(hi,10*Math.log10(fn(f)/2))));i?g.lineTo(X(f),y):g.moveTo(X(f),y)});g.stroke();g.setLineDash([]);g.lineWidth=1};
+    curve(free,'#6f7bb0',[5,4]);if(!unstable)curve(res,'#36d399');
+    g.strokeStyle='#ffb547';g.beginPath();g.moveTo(X(fu),10);g.lineTo(X(fu),h-30);g.stroke();g.fillStyle='#ffb547';g.fillText('unity gain',Math.min(X(fu)+3,w-60),22);
+    if(unstable){g.fillStyle='#ff5c7a';g.font='bold 16px system-ui';g.fillText('UNSTABLE: loop oscillates',w/2-100,h/2)}
+    out.innerHTML=unstable?`<span style="color:#ff5c7a">Phase margin ${pmd.toFixed(0)}°: the delay plus integrators push the phase past −180° at unity gain, so the loop oscillates. Lower the bandwidth, move the PI corner down, or shorten the delay.</span>`
+      :`Dashed: free-running laser 𝓛(f). Green: locked. Phase margin <b>${pmd.toFixed(0)}°</b>, noise peaking (servo bump) <b>+${peak.toFixed(1)} dB</b> near the unity-gain frequency. Residual rms phase ≈ <b>${Math.sqrt(integ).toFixed(3)} rad</b> (100 Hz–10 MHz). A PI corner well below unity gain suppresses low-frequency noise more; too close to it eats phase margin and grows the bump.`}
   draw();},
  iq(el){
   el.innerHTML='<div class="wt">IQ demodulation: imbalance → ellipse → phase error</div>';const {g,w,h}=mkCanvas(el,240);

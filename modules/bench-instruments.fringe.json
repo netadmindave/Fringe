@@ -6,7 +6,7 @@
  "title": "RF Instruments: HP 8563E & Rigol MHO5104",
  "icon": "📡",
  "color": "#ffb020",
- "moduleVersion": "1.0.0",
+ "moduleVersion": "1.1.0",
  "description": "How your spectrum analyzer and oscilloscope work inside, what every important setting does and what it costs you, how to read their output correctly, and their real limits. Includes dB/dBm/linear units, sampling and aliasing, and how to set both instruments up for beat notes, locks and phase-noise captures on your bench.",
  "units": [
   {
@@ -165,7 +165,7 @@
      "id": "sa-how-1",
      "title": "A tunable radio with a screen",
      "minutes": 10,
-     "body": "# What the 8563E is\nThe HP 8563E is a **swept-tuned superheterodyne** spectrum analyzer covering 30 Hz (9 kHz without option 006) to 26.5 GHz. It's essentially a very good radio receiver whose tuning knob is swept across the span, plotting received power versus frequency.\n\n## The signal path\n1. **Input attenuator** (0–70 dB in 10 dB steps). Protects and sets the level reaching the mixer.\n2. **Mixer + local oscillator (LO).** The mixer multiplies your input by a swept LO. A signal at $f_\\text{in}$ appears at a fixed intermediate frequency $f_\\text{IF}=|f_\\text{LO}-f_\\text{in}|$. As the LO sweeps, each input frequency takes its turn passing through the IF.\n3. **IF amplifiers and the resolution-bandwidth (RBW) filter.** The narrow bandpass at the IF decides how much spectrum is \"heard\" at each instant. This is the **resolution**.\n4. **Log amplifier** (for dB scales) and **envelope detector.** The detector turns the IF sine into its amplitude.\n5. **Video bandwidth (VBW) filter.** A low-pass on the detected signal; it smooths the trace.\n6. **Display detector and trace memory.** The sweep is divided into **601 points** (600 buckets). Each bucket covers span/600 of frequency and must be reduced to one number: peak, sample, negative peak or normal.\n\n## What this means for you\n- **Each bucket is span/600 wide.** At 100 MHz span that's 167 kHz per point, so a narrow peak can fall between points unless RBW is comparable to the bucket width. The analyzer auto-couples RBW to span to keep this sensible.\n- **The RBW filter has a shape.** Its 3 dB width is the RBW; its 60 dB width is up to 15× wider (shape factor <15:1 for RBW ≥ 300 Hz, <5:1 for the digital RBWs ≤ 100 Hz). A small signal close to a big one hides under the big one's filter skirt.\n- **The analyzer itself has a noise floor** (DANL) and its own LO **phase noise**, which puts skirts on every strong tone. Anything below those is invisible, no matter how you set it.\n- **It only measures power.** No phase. For phase you need the scope (or I/Q).\n- **Sweeping takes time.** The RBW filter needs time to respond to each frequency, about $1/\\text{RBW}$. Sweep too fast and peaks read low and shift.\n\n## The analog vs digital RBWs\nFor RBW ≥ 300 Hz the 8563E uses analog filters. For RBW ≤ 100 Hz (down to 1 Hz) it uses digital filters, which have a sharper shape and better log fidelity at small ratios but need much longer sweeps. Narrow digital RBWs are for looking very close in, with spans of a few kHz.\n\n## Frequency reference\nEvery frequency reading comes from the internal 10 MHz reference (±1×10⁻⁷/yr aging standard). With the **10 MHz REF IN** on the rear fed from your GPS reference, the analyzer's frequency axis becomes GPS-accurate. Readout accuracy is still limited by the span and RBW terms (about 1% of span for spans ≤ 2 MHz, 5% above), so for an exact frequency use a narrow span or the marker counter.\n\n> **Mental model:** RBW decides *what you can separate and how much noise you see*; VBW decides *how smooth the trace looks*; the detector decides *which value in each bucket gets plotted*; attenuation decides *whether the analyzer distorts or drowns your signal*."
+     "body": "# What the 8563E is\nThe HP 8563E is a **swept-tuned superheterodyne** spectrum analyzer covering 30 Hz (9 kHz without option 006) to 26.5 GHz. It's essentially a very good radio receiver whose tuning knob is swept across the span, plotting received power versus frequency.\n\n## The signal path\n[[diagram:sa-path]]\n\n1. **Input attenuator** (0–70 dB in 10 dB steps). Protects and sets the level reaching the mixer.\n2. **Mixer + local oscillator (LO).** The mixer multiplies your input by a swept LO. A signal at $f_\\text{in}$ appears at a fixed intermediate frequency $f_\\text{IF}=|f_\\text{LO}-f_\\text{in}|$. As the LO sweeps, each input frequency takes its turn passing through the IF.\n3. **IF amplifiers and the resolution-bandwidth (RBW) filter.** The narrow bandpass at the IF decides how much spectrum is \"heard\" at each instant. This is the **resolution**.\n4. **Log amplifier** (for dB scales) and **envelope detector.** The detector turns the IF sine into its amplitude.\n5. **Video bandwidth (VBW) filter.** A low-pass on the detected signal; it smooths the trace.\n6. **Display detector and trace memory.** The sweep is divided into **601 points** (600 buckets). Each bucket covers span/600 of frequency and must be reduced to one number: peak, sample, negative peak or normal.\n\n## What this means for you\n- **Each bucket is span/600 wide.** At 100 MHz span that's 167 kHz per point, so a narrow peak can fall between points unless RBW is comparable to the bucket width. The analyzer auto-couples RBW to span to keep this sensible.\n- **The RBW filter has a shape.** Its 3 dB width is the RBW; its 60 dB width is up to 15× wider (shape factor <15:1 for RBW ≥ 300 Hz, <5:1 for the digital RBWs ≤ 100 Hz). A small signal close to a big one hides under the big one's filter skirt.\n- **The analyzer itself has a noise floor** (DANL) and its own LO **phase noise**, which puts skirts on every strong tone. Anything below those is invisible, no matter how you set it.\n- **It only measures power.** No phase. For phase you need the scope (or I/Q).\n- **Sweeping takes time.** The RBW filter needs time to respond to each frequency, about $1/\\text{RBW}$. Sweep too fast and peaks read low and shift.\n\n## The analog vs digital RBWs\nFor RBW ≥ 300 Hz the 8563E uses analog filters. For RBW ≤ 100 Hz (down to 1 Hz) it uses digital filters, which have a sharper shape and better log fidelity at small ratios but need much longer sweeps. Narrow digital RBWs are for looking very close in, with spans of a few kHz.\n\n## Frequency reference\nEvery frequency reading comes from the internal 10 MHz reference (±1×10⁻⁷/yr aging standard). With the **10 MHz REF IN** on the rear fed from your GPS reference, the analyzer's frequency axis becomes GPS-accurate. Readout accuracy is still limited by the span and RBW terms (about 1% of span for spans ≤ 2 MHz, 5% above), so for an exact frequency use a narrow span or the marker counter.\n\n> **Mental model:** RBW decides *what you can separate and how much noise you see*; VBW decides *how smooth the trace looks*; the detector decides *which value in each bucket gets plotted*; attenuation decides *whether the analyzer distorts or drowns your signal*."
     }
    ],
    "questions": [
@@ -264,6 +264,94 @@
      "kind": "concept",
      "solution": "Analog RBWs (≥300 Hz) have shape factors up to 15:1; the digital ones (1–100 Hz) are under 5:1. They let you see very close-in structure, but sweeps get long, so keep spans small.",
      "hint": "Look at the shape-factor numbers in the lesson."
+    },
+    {
+     "id": "sad-1",
+     "type": "diagram",
+     "diagram": "sa-path",
+     "ask": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**HP 8563E signal path**: which block is hidden?",
+     "hint": "The first block your signal meets; it protects the next one.",
+     "solution": "**Input attenuator.** It sets the level at the mixer in 10 dB steps. Too little attenuation compresses the mixer and creates false harmonics; too much raises the displayed noise floor."
+    },
+    {
+     "id": "sad-2",
+     "type": "diagram",
+     "diagram": "sa-path",
+     "ask": 1,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**HP 8563E signal path**: which block is hidden?",
+     "hint": "Where your input meets the swept oscillator.",
+     "solution": "**Mixer.** The mixer multiplies the input by the LO, so the difference frequency lands in the fixed IF. It is the part an overload damages."
+    },
+    {
+     "id": "sad-3",
+     "type": "diagram",
+     "diagram": "sa-path",
+     "ask": 2,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**HP 8563E signal path**: which block is hidden?",
+     "hint": "Its frequency decides which input frequency is being looked at right now.",
+     "solution": "**Swept LO.** The local oscillator sweeps across the span. Locked to the 10 MHz reference, it sets the accuracy of every frequency marker."
+    },
+    {
+     "id": "sad-4",
+     "type": "diagram",
+     "diagram": "sa-path",
+     "ask": 3,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**HP 8563E signal path**: which block is hidden?",
+     "hint": "This filter decides how close two tones can be and still look separate.",
+     "solution": "**RBW filter (IF).** The resolution-bandwidth filter. A narrower RBW separates closer tones and lowers the noise floor by $10\\log_{10}$ of the RBW ratio, but sweep time grows as span/RBW²."
+    },
+    {
+     "id": "sad-5",
+     "type": "diagram",
+     "diagram": "sa-path",
+     "ask": 4,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**HP 8563E signal path**: which block is hidden?",
+     "hint": "This block is why the screen reads in dB.",
+     "solution": "**Log amplifier.** It compresses the IF amplitude logarithmically, so the screen can show 80+ dB of range."
+    },
+    {
+     "id": "sad-6",
+     "type": "diagram",
+     "diagram": "sa-path",
+     "ask": 5,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**HP 8563E signal path**: which block is hidden?",
+     "hint": "Turns the IF sine wave into a slowly varying voltage.",
+     "solution": "**Envelope detector.** It rectifies the IF into its envelope, the video signal."
+    },
+    {
+     "id": "sad-7",
+     "type": "diagram",
+     "diagram": "sa-path",
+     "ask": 6,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**HP 8563E signal path**: which block is hidden?",
+     "hint": "Smooths the trace but does not separate tones.",
+     "solution": "**VBW filter.** The video bandwidth averages the detected trace. Lower VBW makes noisy levels readable and slows the sweep; it does not improve resolution."
+    },
+    {
+     "id": "sad-8",
+     "type": "diagram",
+     "diagram": "sa-path",
+     "ask": 7,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**HP 8563E signal path**: which block is hidden?",
+     "hint": "Chooses one value from each frequency bucket: peak, sample or negative peak.",
+     "solution": "**Display detector.** Each of the 601 trace points covers span/601. The detector picks one value from that bucket. Use sample for noise, peak for tones."
     }
    ]
   },
@@ -984,5 +1072,78 @@
     }
    ]
   }
- ]
+ ],
+ "diagrams": {
+  "sa-path": {
+   "title": "HP 8563E signal path",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 330\" width=\"640\" height=\"330\"><rect width=\"100%\" height=\"100%\" fill=\"#0b1128\"/><style>\n.b{fill:#16214a;stroke:#3fd0ff;stroke-width:2}.b2{fill:#1d1a3f;stroke:#a07cff;stroke-width:2}.b3{fill:#12301f;stroke:#36d399;stroke-width:2}.b4{fill:#33240c;stroke:#ffb547;stroke-width:2}\n.t{fill:#e8ecff;font:600 15px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}\n.s{fill:#9aa3c7;font:500 12px system-ui,sans-serif;text-anchor:middle}\n.a{fill:none;stroke:#7f8fc4;stroke-width:2.2;stroke-dasharray:7 6;animation:fl 1.1s linear infinite}\n.o{fill:none;stroke:#ff8a3d;stroke-width:2.6;stroke-dasharray:7 6;animation:fl .9s linear infinite}\n.r{fill:none;stroke:#36d399;stroke-width:2.2;stroke-dasharray:7 6;animation:fl 1.1s linear infinite}\n@keyframes fl{to{stroke-dashoffset:-26}}\n</style>\n<defs><marker id=\"m\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#9aa3c7\"/></marker></defs><rect class=\"b\" x=\"20\" y=\"40\" width=\"130\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"85.0\" y=\"61.0\">Input</text><text class=\"t\" x=\"85.0\" y=\"79.0\">attenuator</text><rect class=\"b\" x=\"190\" y=\"40\" width=\"110\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"245.0\" y=\"70.0\">Mixer</text><rect class=\"b2\" x=\"190\" y=\"175\" width=\"110\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"245.0\" y=\"203.0\">Swept LO</text><text class=\"s\" x=\"245.0\" y=\"246\">10 MHz ref (GPS) sets it</text><rect class=\"b\" x=\"340\" y=\"40\" width=\"120\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"400.0\" y=\"61.0\">RBW filter</text><text class=\"t\" x=\"400.0\" y=\"79.0\">(IF)</text><rect class=\"b\" x=\"500\" y=\"40\" width=\"120\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"560.0\" y=\"61.0\">Log</text><text class=\"t\" x=\"560.0\" y=\"79.0\">amplifier</text><rect class=\"b\" x=\"500\" y=\"250\" width=\"120\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"560.0\" y=\"271.0\">Envelope</text><text class=\"t\" x=\"560.0\" y=\"289.0\">detector</text><rect class=\"b\" x=\"340\" y=\"250\" width=\"120\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"400.0\" y=\"280.0\">VBW filter</text><rect class=\"b3\" x=\"190\" y=\"250\" width=\"120\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"250.0\" y=\"271.0\">Display</text><text class=\"t\" x=\"250.0\" y=\"289.0\">detector</text><rect class=\"b4\" x=\"20\" y=\"250\" width=\"130\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"85.0\" y=\"271.0\">Screen:</text><text class=\"t\" x=\"85.0\" y=\"289.0\">601 points</text><path class=\"a\" d=\"M150,70 L188,70\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M245,175 L245,102\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M300,70 L338,70\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M460,70 L498,70\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M560,100 L560,248\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M500,280 L462,280\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M340,280 L312,280\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M190,280 L152,280\" marker-end=\"url(#m)\"/><text class=\"s\" x=\"85\" y=\"25\">your beat in</text></svg>",
+   "w": 640,
+   "h": 330,
+   "boxes": [
+    {
+     "x": 20,
+     "y": 40,
+     "w": 130,
+     "h": 60,
+     "label": "Input attenuator"
+    },
+    {
+     "x": 190,
+     "y": 40,
+     "w": 110,
+     "h": 60,
+     "label": "Mixer"
+    },
+    {
+     "x": 190,
+     "y": 175,
+     "w": 110,
+     "h": 56,
+     "label": "Swept LO"
+    },
+    {
+     "x": 340,
+     "y": 40,
+     "w": 120,
+     "h": 60,
+     "label": "RBW filter (IF)"
+    },
+    {
+     "x": 500,
+     "y": 40,
+     "w": 120,
+     "h": 60,
+     "label": "Log amplifier"
+    },
+    {
+     "x": 500,
+     "y": 250,
+     "w": 120,
+     "h": 60,
+     "label": "Envelope detector"
+    },
+    {
+     "x": 340,
+     "y": 250,
+     "w": 120,
+     "h": 60,
+     "label": "VBW filter"
+    },
+    {
+     "x": 190,
+     "y": 250,
+     "w": 120,
+     "h": 60,
+     "label": "Display detector"
+    },
+    {
+     "x": 20,
+     "y": 250,
+     "w": 130,
+     "h": 60,
+     "label": "Screen: 601 points"
+    }
+   ]
+  }
+ }
 }

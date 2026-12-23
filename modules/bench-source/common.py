@@ -4,7 +4,7 @@ from math import pi, sqrt, log10, log, exp, sin, cos, tan, asin, acos, atan, rad
 c = 299792458.0; h = 6.62607015e-34; hb = h/(2*pi); q = 1.602176634e-19; kB = 1.380649e-23
 MOD = {}
 def begin(mid, title, icon, color, version, description):
-    MOD.clear(); MOD.update(id=mid, title=title, icon=icon, color=color, moduleVersion=version, description=description, units=[])
+    MOD.clear(); MOD.update(id=mid, title=title, icon=icon, color=color, moduleVersion=version, description=description, units=[], diagrams={})
 def _u(): return MOD['units'][-1]
 def U(uid, title, icon, summary):
     MOD['units'].append(dict(id=uid, title=title, icon=icon, summary=summary, lessons=[], questions=[]))
@@ -20,3 +20,15 @@ def NQ(qid, prompt, ans, unit, sol, hint, tol=0.02, d=2):
 def OR(qid, prompt, model, keypoints, d=2):
     _u()['questions'].append(dict(id=qid, type='oral', prompt=prompt, model=model.strip(), keypoints=keypoints, followups=[], difficulty=d,
                                  hint=f"Aim for about {len(keypoints)} points. Start with: {keypoints[0]}"))
+
+import diagrams as _dg
+def DG(key):
+    """Register a diagram for this module; returns the [[diagram:key]] token for lessons."""
+    MOD['diagrams'][key] = _dg.ALL[key](); return f'[[diagram:{key}]]'
+def DQ(prefix, key, roles):
+    """One 'name the hidden block' question per (label, hint, why) triple in roles."""
+    D = MOD['diagrams'][key]; labels = [b['label'] for b in D['boxes']]
+    for i, (lab, hint, why) in enumerate(roles):
+        k = labels.index(lab)
+        _u()['questions'].append(dict(id=f'{prefix}-{i+1}', type='diagram', diagram=key, ask=k, difficulty=1, kind='concept',
+            prompt=f"**{D['title']}**: which block is hidden?", hint=hint, solution=f"**{lab}.** {why}"))

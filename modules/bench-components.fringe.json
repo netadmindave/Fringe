@@ -6,7 +6,7 @@
  "title": "Optical Parts: Paddles, AOMs, Detectors",
  "icon": "🧩",
  "color": "#36d399",
- "moduleVersion": "1.0.0",
+ "moduleVersion": "1.1.0",
  "description": "Fiber polarization paddles, the Brimrose fiber AOM (your lock actuator), the AeroDIODE free-space 80 MHz AOM and its driver, and your InGaAs amplified photodetectors: how each works, what the settings and specs mean, correct configuration, limits, and how to calculate power, beat amplitude and SNR through them.",
  "units": [
   {
@@ -19,7 +19,7 @@
      "id": "pad-1",
      "title": "Three wave plates made of bent fiber",
      "minutes": 10,
-     "body": "# How a paddle works\nBending fiber squeezes it, and stress makes the glass **birefringent**: light polarized in the bend plane travels at a slightly different speed than light perpendicular to it. A coil of fiber is therefore a **wave plate**. Its retardance grows with the number of loops $N$ and shrinks with the loop diameter $D$:\n$$\\varphi=\\frac{2\\pi^2 a N d^2}{\\lambda D},\\qquad a=0.133\\ (\\text{silica}),\\ d=\\text{cladding diameter}.$$\nRotating the paddle rotates that wave plate's **fast axis** around the fiber.\n\n## Three paddles = QWP, HWP, QWP\nA standard three-paddle controller (Thorlabs FPC series) is loaded as quarter-wave, half-wave, quarter-wave:\n1. The first QWP turns any elliptical input into linear.\n2. The HWP rotates that linear state to any angle.\n3. The last QWP turns it into whatever elliptical state the output needs.\nTogether they can reach **any** polarization from any input. Real paddles aren't exact λ/4 or λ/2 at every wavelength, so you iterate.\n\n## The Poincaré sphere view\nEvery polarization is a point on a sphere: linear states on the equator, circular at the poles. A wave plate rotates the sphere about an axis on the equator (set by the paddle angle) by its retardance. Your job is to rotate the laser's point onto the point that best matches the comb (for a beat) or the PM fiber's axis (for the AOM).\n\n## What polarization does to a beat\nOnly the matching components interfere. For linear states at angle $\\theta$:\n$$P_\\text{beat}\\propto P_1P_2\\cos^2\\theta.$$\n45° costs 3 dB, 60° costs 6 dB, 90° kills the beat. On the Poincaré sphere, a separation angle $\\Theta$ gives $\\cos^2(\\Theta/2)$.\n\n## How to adjust them\n1. Watch a single number: beat peak height on the 8563E (fixed RBW, max hold, lock off), or optical power through a polarizer or PM component on a power meter.\n2. Rotate paddle 1 to a maximum, then paddle 2, then paddle 3.\n3. Repeat the cycle; it usually converges in 2–3 passes.\n4. Don't pull the fiber tight in the grooves (adds loss and stress).\n\n## The limit: paddles don't hold anything\nStandard single-mode fiber (SMF-28) changes polarization with temperature, bending and vibration. Paddles set the state **now**; the fiber after them keeps drifting. Expect to re-optimize, and keep fibers taped down and away from air currents. **PM fiber** pins polarization to its slow axis instead, but only if light is launched onto that axis. The **polarization extinction ratio (PER)** says how well: 18 dB means about 1.6% of the power is in the wrong axis.\n\n> **On your bench:** paddles before the Brimrose set how much light its PM input diffracts *and* how well the shifted light matches the comb at the coupler. With one set, maximize the beat; with two sets, use the first for AOM throughput (power meter) and the second for beat height."
+     "body": "# How a paddle works\nBending fiber squeezes it, and stress makes the glass **birefringent**: light polarized in the bend plane travels at a slightly different speed than light perpendicular to it. A coil of fiber is therefore a **wave plate**. Its retardance grows with the number of loops $N$ and shrinks with the loop diameter $D$:\n$$\\varphi=\\frac{2\\pi^2 a N d^2}{\\lambda D},\\qquad a=0.133\\ (\\text{silica}),\\ d=\\text{cladding diameter}.$$\nRotating the paddle rotates that wave plate's **fast axis** around the fiber.\n\n## Three paddles = QWP, HWP, QWP\nA standard three-paddle controller (Thorlabs FPC series) is loaded as quarter-wave, half-wave, quarter-wave:\n1. The first QWP turns any elliptical input into linear.\n2. The HWP rotates that linear state to any angle.\n3. The last QWP turns it into whatever elliptical state the output needs.\nTogether they can reach **any** polarization from any input. Real paddles aren't exact λ/4 or λ/2 at every wavelength, so you iterate.\n\n## The Poincaré sphere view\nEvery polarization is a point on a sphere: linear states on the equator, circular at the poles. A wave plate rotates the sphere about an axis on the equator (set by the paddle angle) by its retardance. Your job is to rotate the laser's point onto the point that best matches the comb (for a beat) or the PM fiber's axis (for the AOM).\n\nTry it: rotate the paddles one at a time and watch the output point move toward the comb's state. The bar is the beat power.\n[[widget:poincare]]\n\n## What polarization does to a beat\nOnly the matching components interfere. For linear states at angle $\\theta$:\n$$P_\\text{beat}\\propto P_1P_2\\cos^2\\theta.$$\n45° costs 3 dB, 60° costs 6 dB, 90° kills the beat. On the Poincaré sphere, a separation angle $\\Theta$ gives $\\cos^2(\\Theta/2)$.\n\n## How to adjust them\n1. Watch a single number: beat peak height on the 8563E (fixed RBW, max hold, lock off), or optical power through a polarizer or PM component on a power meter.\n2. Rotate paddle 1 to a maximum, then paddle 2, then paddle 3.\n3. Repeat the cycle; it usually converges in 2–3 passes.\n4. Don't pull the fiber tight in the grooves (adds loss and stress).\n\n## The limit: paddles don't hold anything\nStandard single-mode fiber (SMF-28) changes polarization with temperature, bending and vibration. Paddles set the state **now**; the fiber after them keeps drifting. Expect to re-optimize, and keep fibers taped down and away from air currents. **PM fiber** pins polarization to its slow axis instead, but only if light is launched onto that axis. The **polarization extinction ratio (PER)** says how well: 18 dB means about 1.6% of the power is in the wrong axis.\n\n> **On your bench:** paddles before the Brimrose set how much light its PM input diffracts *and* how well the shifted light matches the comb at the coupler. With one set, maximize the beat; with two sets, use the first for AOM throughput (power meter) and the second for beat height."
     }
    ],
    "questions": [
@@ -128,6 +128,22 @@
      "kind": "concept",
      "solution": "A linear retarder rotates the sphere about an axis in the equatorial plane (its fast axis); turning the paddle changes that axis, while the loops set the rotation amount (retardance). Depolarization would move states inside the sphere, which ideal paddles don't do.",
      "hint": "Wave plates are rotations about axes on the equator."
+    },
+    {
+     "id": "pd-sim1",
+     "type": "mcq",
+     "prompt": "In the Poincaré-sphere simulator, why does moving a single paddle trace a circle on the sphere?",
+     "choices": [
+      "A paddle is a fixed wave plate whose fast axis you rotate, which turns the state about an axis on the equator",
+      "A paddle changes the retardance continuously, which moves the state along a meridian toward a pole",
+      "A paddle changes the optical power, which moves the state toward the center of the sphere",
+      "A paddle adds a fixed phase to both polarizations, which spins the state around the polar axis"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Each paddle has fixed retardance (λ/4 or λ/2). Rotating it changes the axis direction $(\\cos2\\theta,\\sin2\\theta,0)$, and the state rotates about that axis by the retardance, so you sweep an arc. Power is not on the sphere; a common phase moves nothing.",
+     "hint": "What stays fixed in a paddle, and what does rotating it change?"
     }
    ]
   },
@@ -267,7 +283,7 @@
      "id": "aero-1",
      "title": "A fixed 80 MHz heterodyne shifter",
      "minutes": 11,
-     "body": "# Its job\nIn the cryostat Mach–Zehnder, the **AeroDIODE 1550FSAOM-80-0.5** shifts the sample-arm light by **80 MHz**. When the arms recombine, the detectors see an **80 MHz beat** whose **phase** carries the optical path difference (heterodyne instead of homodyne). That gets the signal away from DC drift and 1/f noise, keeps intensity changes from looking like phase, and gives the phase an unambiguous sign.\n\n## Free-space Bragg AOM\nUnlike the Brimrose, it's a bare TeO₂ crystal: you align a beam through it.\n- **Bragg angle:** $\\theta_B\\approx\\dfrac{\\lambda f}{2v}$. With $v\\approx4200$ m/s, $f=80$ MHz, $\\lambda=1550$ nm: $\\theta_B\\approx15$ mrad; the 0th and 1st orders separate by $2\\theta_B\\approx30$ mrad (≈1.7°).\n- Tilt the crystal so the input meets the Bragg angle; the +1 order brightens and the 0 order dims. Block or dump the 0 order.\n- **Aperture: 0.5 mm.** The beam must fit, with margin. A Gaussian of radius $w$ through a circular aperture of radius $a$ transmits $T=1-e^{-2a^2/w^2}$. Keep the beam diameter at most about 2/3 of the aperture (≈0.33 mm) to lose almost nothing.\n- **Efficiency:** for this family, 75–80% with an optimized beam. It follows\n$$\\eta=\\sin^2\\!\\left(\\frac{\\pi}{2}\\sqrt{\\frac{P_\\text{RF}}{P_\\text{sat}}}\\right),$$\nrising with RF power to a maximum and then **falling** if overdriven.\n- **Rise time:** $t_r\\approx0.64\\,d/v$ for beam diameter $d$: about 40 ns for a 250 µm beam. Irrelevant for a CW shifter, but it shows why focusing tighter makes faster modulators.\n- **Optical power limits** are high (watts), far above your microwatts.\n\n## The driver (RFAOM family)\n| Setting/spec | Meaning | Correct use |\n|---|---|---|\n| Output frequency | 80 MHz (fixed, quartz) | Must match the AOM (80 MHz) |\n| RF power | 0.1–3 W, set by a multi-turn screw | Raise slowly while watching +1 order power; stop at the maximum |\n| Modulation input | TTL (T) or analog 0–5 V (A) | Hold at \"on\" for CW shifting |\n| Output | 50 Ω SMA | **Never power up with the output open or shorted** |\n| Supply | 24 V | Heatsink the driver |\n\n## The 10 MHz sync version\nThe standard driver's 80 MHz comes from its own quartz oscillator, so its phase wanders relative to your GPS reference. Any drift of the 80 MHz phase looks exactly like optical phase in the MZI. The **SYNC** driver you're ordering should lock its 80 MHz to your GPS 10 MHz. Confirm with the vendor that the port is a **phase-lock reference input** (not an analog modulation input named \"synchro\"), what level it needs, and whether there's a low-level RF monitor output to use as the I/Q LO. Even locked, take the LO from the driver output (via a coupler) so remaining driver phase drift cancels in the demodulation.\n\n## Why the phase reference matters so much\nOne cycle of 80 MHz phase error is $2\\pi$ of interferometer phase, which is $1.55\\ \\mu\\text{m}$ of optical path. A slow 80 MHz phase drift of a few degrees over a multi-hour cooldown would look like nanometers of sample path."
+     "body": "# Its job\nIn the cryostat Mach–Zehnder, the **AeroDIODE 1550FSAOM-80-0.5** shifts the sample-arm light by **80 MHz**. When the arms recombine, the detectors see an **80 MHz beat** whose **phase** carries the optical path difference (heterodyne instead of homodyne). That gets the signal away from DC drift and 1/f noise, keeps intensity changes from looking like phase, and gives the phase an unambiguous sign.\n\n[[diagram:mzi]]\n\n\n## Free-space Bragg AOM\nUnlike the Brimrose, it's a bare TeO₂ crystal: you align a beam through it.\n- **Bragg angle:** $\\theta_B\\approx\\dfrac{\\lambda f}{2v}$. With $v\\approx4200$ m/s, $f=80$ MHz, $\\lambda=1550$ nm: $\\theta_B\\approx15$ mrad; the 0th and 1st orders separate by $2\\theta_B\\approx30$ mrad (≈1.7°).\n- Tilt the crystal so the input meets the Bragg angle; the +1 order brightens and the 0 order dims. Block or dump the 0 order.\n- **Aperture: 0.5 mm.** The beam must fit, with margin. A Gaussian of radius $w$ through a circular aperture of radius $a$ transmits $T=1-e^{-2a^2/w^2}$. Keep the beam diameter at most about 2/3 of the aperture (≈0.33 mm) to lose almost nothing.\n- **Efficiency:** for this family, 75–80% with an optimized beam. It follows\n$$\\eta=\\sin^2\\!\\left(\\frac{\\pi}{2}\\sqrt{\\frac{P_\\text{RF}}{P_\\text{sat}}}\\right),$$\nrising with RF power to a maximum and then **falling** if overdriven.\n- **Rise time:** $t_r\\approx0.64\\,d/v$ for beam diameter $d$: about 40 ns for a 250 µm beam. Irrelevant for a CW shifter, but it shows why focusing tighter makes faster modulators.\n- **Optical power limits** are high (watts), far above your microwatts.\n\n## The driver (RFAOM family)\n| Setting/spec | Meaning | Correct use |\n|---|---|---|\n| Output frequency | 80 MHz (fixed, quartz) | Must match the AOM (80 MHz) |\n| RF power | 0.1–3 W, set by a multi-turn screw | Raise slowly while watching +1 order power; stop at the maximum |\n| Modulation input | TTL (T) or analog 0–5 V (A) | Hold at \"on\" for CW shifting |\n| Output | 50 Ω SMA | **Never power up with the output open or shorted** |\n| Supply | 24 V | Heatsink the driver |\n\n## The 10 MHz sync version\nThe standard driver's 80 MHz comes from its own quartz oscillator, so its phase wanders relative to your GPS reference. Any drift of the 80 MHz phase looks exactly like optical phase in the MZI. The **SYNC** driver you're ordering should lock its 80 MHz to your GPS 10 MHz. Confirm with the vendor that the port is a **phase-lock reference input** (not an analog modulation input named \"synchro\"), what level it needs, and whether there's a low-level RF monitor output to use as the I/Q LO. Even locked, take the LO from the driver output (via a coupler) so remaining driver phase drift cancels in the demodulation.\n\n## Why the phase reference matters so much\nOne cycle of 80 MHz phase error is $2\\pi$ of interferometer phase, which is $1.55\\ \\mu\\text{m}$ of optical path. A slow 80 MHz phase drift of a few degrees over a multi-hour cooldown would look like nanometers of sample path."
     }
    ],
    "questions": [
@@ -376,6 +392,83 @@
      "kind": "concept",
      "solution": "On some AeroDIODE drivers 'Synchro Input' means an analog/TTL modulation input. Feeding 10 MHz into that would modulate the RF, not lock it. Ask whether it's a phase-lock reference, what level/waveform it needs, and whether there's an RF monitor output for the LO.",
      "hint": "Names can mislead; what function do you need?"
+    },
+    {
+     "id": "azd-1",
+     "type": "diagram",
+     "diagram": "mzi",
+     "ask": 1,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Cryostat Mach–Zehnder, heterodyne**: which block is hidden?",
+     "hint": "Splits the light into the two arms.",
+     "solution": "**Beam splitter 1.** It splits the locked light into the sample arm and the reference arm."
+    },
+    {
+     "id": "azd-2",
+     "type": "diagram",
+     "diagram": "mzi",
+     "ask": 2,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Cryostat Mach–Zehnder, heterodyne**: which block is hidden?",
+     "hint": "Its optical path changes with temperature.",
+     "solution": "**Sample.** The sample's index $n(T)$ and length $L(T)$ set the phase you measure; $dn/dT$ is what you are after."
+    },
+    {
+     "id": "azd-3",
+     "type": "diagram",
+     "diagram": "mzi",
+     "ask": 3,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Cryostat Mach–Zehnder, heterodyne**: which block is hidden?",
+     "hint": "Shifts one arm by 80 MHz.",
+     "solution": "**AeroDIODE AOM.** The free-space AOM shifts the sample arm by 80 MHz, so the recombined light beats at 80 MHz (heterodyne)."
+    },
+    {
+     "id": "azd-4",
+     "type": "diagram",
+     "diagram": "mzi",
+     "ask": 5,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Cryostat Mach–Zehnder, heterodyne**: which block is hidden?",
+     "hint": "Recombines the two arms.",
+     "solution": "**Beam splitter 2.** Its two outputs carry the 80 MHz beat 180° apart."
+    },
+    {
+     "id": "azd-5",
+     "type": "diagram",
+     "diagram": "mzi",
+     "ask": 8,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Cryostat Mach–Zehnder, heterodyne**: which block is hidden?",
+     "hint": "Subtracts the two detector signals.",
+     "solution": "**180° combine.** Combining the two outputs 180° apart doubles the beat and cancels common intensity noise."
+    },
+    {
+     "id": "azd-6",
+     "type": "diagram",
+     "diagram": "mzi",
+     "ask": 9,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Cryostat Mach–Zehnder, heterodyne**: which block is hidden?",
+     "hint": "Turns the 80 MHz beat into a phase.",
+     "solution": "**I/Q demodulator.** Mixing with the AOM drive (as LO) in quadrature gives I and Q; $\\varphi=\\operatorname{atan2}(Q,I)$ tracks the optical path."
+    },
+    {
+     "id": "azd-7",
+     "type": "diagram",
+     "diagram": "mzi",
+     "ask": 10,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Cryostat Mach–Zehnder, heterodyne**: which block is hidden?",
+     "hint": "Records the result on a traceable time base.",
+     "solution": "**Rigol (GPS clock).** The scope digitizes the outputs on the GPS-referenced clock."
     }
    ]
   },
@@ -626,5 +719,92 @@
     }
    ]
   }
- ]
+ ],
+ "diagrams": {
+  "mzi": {
+   "title": "Cryostat Mach–Zehnder, heterodyne",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 400\" width=\"660\" height=\"400\"><rect width=\"100%\" height=\"100%\" fill=\"#0b1128\"/><style>\n.b{fill:#16214a;stroke:#3fd0ff;stroke-width:2}.b2{fill:#1d1a3f;stroke:#a07cff;stroke-width:2}.b3{fill:#12301f;stroke:#36d399;stroke-width:2}.b4{fill:#33240c;stroke:#ffb547;stroke-width:2}\n.t{fill:#e8ecff;font:600 15px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}\n.s{fill:#9aa3c7;font:500 12px system-ui,sans-serif;text-anchor:middle}\n.a{fill:none;stroke:#7f8fc4;stroke-width:2.2;stroke-dasharray:7 6;animation:fl 1.1s linear infinite}\n.o{fill:none;stroke:#ff8a3d;stroke-width:2.6;stroke-dasharray:7 6;animation:fl .9s linear infinite}\n.r{fill:none;stroke:#36d399;stroke-width:2.2;stroke-dasharray:7 6;animation:fl 1.1s linear infinite}\n@keyframes fl{to{stroke-dashoffset:-26}}\n</style>\n<defs><marker id=\"m\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#9aa3c7\"/></marker></defs><rect class=\"b4\" x=\"15\" y=\"160\" width=\"110\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"70.0\" y=\"179.0\">Light in</text><text class=\"t\" x=\"70.0\" y=\"197.0\">(locked)</text><rect class=\"b\" x=\"160\" y=\"160\" width=\"100\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"210.0\" y=\"179.0\">Beam</text><text class=\"t\" x=\"210.0\" y=\"197.0\">splitter 1</text><rect class=\"b2\" x=\"300\" y=\"30\" width=\"120\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"360.0\" y=\"58.0\">Sample</text><text class=\"s\" x=\"360.0\" y=\"101\">n(T), L(T)</text><rect class=\"b4\" x=\"455\" y=\"30\" width=\"130\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"520.0\" y=\"49.0\">AeroDIODE</text><text class=\"t\" x=\"520.0\" y=\"67.0\">AOM</text><text class=\"s\" x=\"520.0\" y=\"101\">+80 MHz</text><rect class=\"b\" x=\"300\" y=\"290\" width=\"120\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"360.0\" y=\"309.0\">Reference</text><text class=\"t\" x=\"360.0\" y=\"327.0\">arm mirror</text><rect class=\"b\" x=\"455\" y=\"160\" width=\"100\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"505.0\" y=\"179.0\">Beam</text><text class=\"t\" x=\"505.0\" y=\"197.0\">splitter 2</text><rect class=\"b3\" x=\"585\" y=\"100\" width=\"70\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"620.0\" y=\"128.0\">Det A</text><rect class=\"b3\" x=\"585\" y=\"225\" width=\"70\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"620.0\" y=\"253.0\">Det B</text><rect class=\"b\" x=\"430\" y=\"330\" width=\"120\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"490.0\" y=\"349.0\">180°</text><text class=\"t\" x=\"490.0\" y=\"367.0\">combine</text><rect class=\"b2\" x=\"160\" y=\"330\" width=\"140\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"230.0\" y=\"349.0\">I/Q</text><text class=\"t\" x=\"230.0\" y=\"367.0\">demodulator</text><rect class=\"b3\" x=\"15\" y=\"330\" width=\"110\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"70.0\" y=\"349.0\">Rigol</text><text class=\"t\" x=\"70.0\" y=\"367.0\">(GPS clock)</text><path class=\"o\" d=\"M125,188 L158,188\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M210,160 L210,58 L298,58\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M420,58 L453,58\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M520,86 L520,158\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M210,216 L210,318 L298,318\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M420,318 L480,318 L500,218\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M555,175 L583,130\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M555,200 L583,250\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M620,156 L640,156 L640,358 L552,358\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M620,281 L620,340 L552,345\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M430,358 L302,358\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M160,358 L127,358\" marker-end=\"url(#m)\"/></svg>",
+   "w": 660,
+   "h": 400,
+   "boxes": [
+    {
+     "x": 15,
+     "y": 160,
+     "w": 110,
+     "h": 56,
+     "label": "Light in (locked)"
+    },
+    {
+     "x": 160,
+     "y": 160,
+     "w": 100,
+     "h": 56,
+     "label": "Beam splitter 1"
+    },
+    {
+     "x": 300,
+     "y": 30,
+     "w": 120,
+     "h": 56,
+     "label": "Sample"
+    },
+    {
+     "x": 455,
+     "y": 30,
+     "w": 130,
+     "h": 56,
+     "label": "AeroDIODE AOM"
+    },
+    {
+     "x": 300,
+     "y": 290,
+     "w": 120,
+     "h": 56,
+     "label": "Reference arm mirror"
+    },
+    {
+     "x": 455,
+     "y": 160,
+     "w": 100,
+     "h": 56,
+     "label": "Beam splitter 2"
+    },
+    {
+     "x": 585,
+     "y": 100,
+     "w": 70,
+     "h": 56,
+     "label": "Det A"
+    },
+    {
+     "x": 585,
+     "y": 225,
+     "w": 70,
+     "h": 56,
+     "label": "Det B"
+    },
+    {
+     "x": 430,
+     "y": 330,
+     "w": 120,
+     "h": 56,
+     "label": "180° combine"
+    },
+    {
+     "x": 160,
+     "y": 330,
+     "w": 140,
+     "h": 56,
+     "label": "I/Q demodulator"
+    },
+    {
+     "x": 15,
+     "y": 330,
+     "w": 110,
+     "h": 56,
+     "label": "Rigol (GPS clock)"
+    }
+   ]
+  }
+ }
 }
