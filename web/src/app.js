@@ -601,7 +601,7 @@ const SPEC=`A module is one JSON file. Import it from **Home → Import module**
 | \`description\`, \`icon\`, \`color\`, \`author\`, \`moduleVersion\` | optional |
 | \`units[]\` | each has \`id\`, \`title\`, \`icon\`, \`summary\`, \`lessons[]\`, \`questions[]\` |
 
-**Lessons** have \`id\`, \`title\`, \`minutes\` and \`body\`. The body is Markdown (headings, lists, tables, \`>\` callouts) with LaTeX: \`$...$\` inline and \`$$...$$\` display. Embed a built-in simulator with \`[[widget:comb]]\`, \`[[widget:aom]]\`, \`[[widget:mzi]]\` or \`[[widget:iq]]\`.
+**Lessons** have \`id\`, \`title\`, \`minutes\` and \`body\`. The body is Markdown (headings, lists, tables, \`>\` callouts) with LaTeX: \`$...$\` inline and \`$$...$$\` display. Embed a built-in simulator with \`[[widget:comb]]\`, \`[[widget:aom]]\`, \`[[widget:mzi]]\`, \`[[widget:iq]]\`, \`[[widget:db]]\`, \`[[widget:alias]]\` or \`[[widget:rbw]]\`.
 
 **Questions** all have \`id\`, \`type\`, \`prompt\`, and optional \`difficulty\` (1–3), \`explain\`, \`hint\`, \`tags\` and \`kind\` (\`"concept"\` or \`"math"\`; if left out, numeric questions count as math and the rest as concepts):
 - \`mcq\`: \`choices[]\` plus \`answer\` (0-based index)
@@ -670,6 +670,53 @@ const WIDGETS={
     for(const [s,c] of sig){g.strokeStyle=c;g.beginPath();for(let i=0;i<N;i++){const n=1+rin.v*Math.sin(i*.9)*Math.cos(i*.37);const I=.5*n*(1+s*V*Math.cos(ph.v));g.lineTo(10+(w-20)*i/N,yA+amp-2*amp*I*.9)}g.stroke()}
     g.strokeStyle='#36d399';g.beginPath();for(let i=0;i<N;i++){const n=1+rin.v*Math.sin(i*.9)*Math.cos(i*.37);const d=n*V*Math.cos(ph.v);g.lineTo(10+(w-20)*i/N,yB-amp*.9*d)}g.stroke();
     out.innerHTML=`Visibility V = 2√(P₁P₂)/(P₁+P₂) = <b>${V.toFixed(3)}</b>. I<sub>±</sub> ∝ 1 ± V cos Δφ. The difference is 2V cos Δφ: twice the signal, and the common-mode intensity noise on the DC part cancels. The noise is still multiplied onto the fringe term itself.`}
+  draw();},
+ db(el){
+  el.innerHTML='<div class="wt">Power ↔ voltage in 50 Ω</div>';
+  const pw=slider(el,'Power',-100,35,0.5,-20,v=>v.toFixed(1)+' dBm',draw);
+  const out=document.createElement('div');out.className='out';el.appendChild(out);
+  const eng=(x,u)=>{const a=Math.abs(x);const p=[[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];for(const [f,n] of p){if(a>=f||f===1e-12)return (x/f).toPrecision(3)+' '+n+u}return x+u};
+  function draw(){const dbm=pw.v,P=1e-3*Math.pow(10,dbm/10),Vr=Math.sqrt(50*P),Vpp=2*Math.SQRT2*Vr,dbv=20*Math.log10(Vr);
+    out.innerHTML=`<b>${dbm.toFixed(1)} dBm</b> = ${eng(P,'W')} &nbsp;·&nbsp; ${eng(Vr,'V')} rms &nbsp;·&nbsp; <b>${eng(Vpp,'V')} pp</b> (sine) &nbsp;·&nbsp; ${dbv.toFixed(1)} dBV<br>
+    On a <b>1 MΩ</b> scope input, the same 50 Ω source shows about <b>${eng(2*Vpp,'V')} pp</b> (twice, +6 dB).<br>
+    ${P>1?'<span style="color:#ff5c7a">Above +30 dBm: exceeds the 8563E maximum safe input.</span>':Vr>5?'<span style="color:#ff5c7a">Above 5 V rms: exceeds the Rigol 50 Ω limit.</span>':'Within the 8563E (≤ +30 dBm) and Rigol 50 Ω (≤ 5 V rms) limits.'}`}
+  draw();},
+ alias(el){
+  el.innerHTML='<div class="wt">Sampling and aliasing</div>';const {g,w,h}=mkCanvas(el,200);
+  const fs=slider(el,'Sample rate',10,300,1,60,v=>v+' MSa/s',draw),fsig=slider(el,'Signal frequency',1,250,0.5,25,v=>v+' MHz',draw);
+  const out=document.createElement('div');out.className='out';el.appendChild(out);
+  function draw(){const F=fsig.v,S=fs.v,ny=S/2;let k=Math.round(F/S),fa=Math.abs(F-k*S);
+    g.clearRect(0,0,w,h);g.font='11px system-ui';const T=8/Math.max(1,Math.min(F,fa||F))*1;const tw=Math.min(T,40/S*4);const tmax=Math.max(tw,8/S);
+    const X=t=>10+(w-20)*t/tmax,Y=v=>78-52*v;axis(g,10,w-10,78);
+    g.strokeStyle='#3fd0ff55';g.lineWidth=1;g.beginPath();for(let i=0;i<=600;i++){const t=tmax*i/600;g.lineTo(X(t),Y(Math.cos(2*Math.PI*F*t)))}g.stroke();
+    g.strokeStyle='#ffd23f';g.lineWidth=2;g.beginPath();const sgn=(F-k*S)>=0?1:-1;for(let i=0;i<=600;i++){const t=tmax*i/600;g.lineTo(X(t),Y(Math.cos(2*Math.PI*sgn*fa*t)))}g.stroke();
+    g.fillStyle='#ff5c7a';for(let n=0;n*1/S<=tmax;n++){const t=n/S;g.beginPath();g.arc(X(t),Y(Math.cos(2*Math.PI*F*t)),3,0,7);g.fill()}
+    // frequency axis
+    const y2=185,xf=f=>10+(w-20)*f/(Math.max(F,S)*1.1);axis(g,10,w-10,y2);g.strokeStyle='#a8b3da';g.setLineDash([3,3]);g.beginPath();g.moveTo(xf(ny),y2);g.lineTo(xf(ny),y2-40);g.stroke();g.setLineDash([]);
+    g.fillStyle='#a8b3da';g.fillText('fs/2',xf(ny)+3,y2-30);
+    g.strokeStyle='#3fd0ff';g.lineWidth=3;g.beginPath();g.moveTo(xf(F),y2);g.lineTo(xf(F),y2-30);g.stroke();
+    g.strokeStyle='#ffd23f';g.beginPath();g.moveTo(xf(fa),y2);g.lineTo(xf(fa),y2-22);g.stroke();g.lineWidth=1;
+    g.fillStyle='#a8b3da';g.fillText('true signal (faint) · samples (red) · what they look like (yellow)',12,14);g.fillText('frequency',12,y2-46);
+    out.innerHTML=F<ny?`Signal is below Nyquist (${ny.toFixed(1)} MHz): it is represented correctly at <b>${F} MHz</b>.`
+      :`Signal is above Nyquist (${ny.toFixed(1)} MHz). The samples are identical to a <b>${fa.toFixed(1)} MHz</b> signal: |${F} − ${k}×${S}| = ${fa.toFixed(1)} MHz. Filter it out before sampling, or sample faster.`}
+  draw();},
+ rbw(el){
+  el.innerHTML='<div class="wt">Spectrum analyzer: RBW, attenuation and the noise floor</div>';const {g,w,h}=mkCanvas(el,210);
+  const RB=[1,3,10,30,100,300,1e3,3e3,1e4,3e4,1e5,3e5,1e6,2e6];const fmtF=v=>v>=1e6?(v/1e6)+' MHz':v>=1e3?(v/1e3)+' kHz':v+' Hz';
+  const rb=slider(el,'RBW',0,RB.length-1,1,10,v=>fmtF(RB[v]),draw),at=slider(el,'Input attenuation',0,70,10,10,v=>v+' dB',draw),
+        sp=slider(el,'Span',4,8,0.1,6.3,v=>fmtF(+(Math.pow(10,v)).toPrecision(2)),draw),sig=slider(el,'Beat level at input',-80,10,1,-25,v=>v+' dBm',draw);
+  const out=document.createElement('div');out.className='out';el.appendChild(out);
+  function draw(){const R=RB[rb.v],A=at.v,S=Math.pow(10,sp.v),P=sig.v,mixer=P-A;const floor=-151+10*Math.log10(R)+A;const comp=mixer>-5;
+    const top=Math.max(P+10,floor+20),bot=Math.min(floor-10,top-100),Y=v=>15+(h-30)*(top-v)/(top-bot);
+    g.clearRect(0,0,w,h);g.font='11px system-ui';g.strokeStyle='#2a3a6a';for(let i=0;i<=10;i++){const yy=15+(h-30)*i/10;g.beginPath();g.moveTo(10,yy);g.lineTo(w-10,yy);g.stroke()}
+    g.strokeStyle='#ffd23f';g.lineWidth=1.5;g.beginPath();let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+    for(let i=0;i<=400;i++){const f=(i/400-0.5)*S;const pk=P+10*Math.log10(Math.exp(-Math.pow(f/(R*0.6),2))+1e-30);const n=floor+5*Math.log10(-Math.log(rnd()+1e-9)+1e-3);
+      const v=10*Math.log10(Math.pow(10,pk/10)+Math.pow(10,n/10));g.lineTo(10+(w-20)*i/400,Math.min(h-15,Math.max(15,Y(v))))}g.stroke();g.lineWidth=1;
+    g.fillStyle='#a8b3da';g.fillText(`10 dB/div · span ${fmtF(+S.toPrecision(2))} · bucket ${fmtF(+(S/600).toPrecision(2))}`,12,12);
+    const st=2.5*S/(R*R);const sw=st>=1?st.toFixed(1)+' s':st>=1e-3?(st*1e3).toFixed(1)+' ms':(st*1e6).toFixed(0)+' µs';
+    out.innerHTML=`Displayed floor ≈ DANL(−151 dBm/Hz) + 10·log10(RBW) + attenuation = <b>${floor.toFixed(0)} dBm</b>. SNR ≈ <b>${(P-floor).toFixed(0)} dB in ${fmtF(R)}</b>.
+     Mixer level ${mixer} dBm ${comp?'<span style="color:#ff5c7a">— above −5 dBm: compression and false harmonics. Add attenuation.</span>':mixer>-30?'(OK, but distortion products may show).':'(clean).'}
+     Sweep time ≈ 2.5·Span/RBW² ≈ <b>${sw}</b>${st<0.05?' (the analyzer won\'t go below ~50 ms)':''}. ${R<S/600?'RBW is narrower than one display bucket: use the peak detector so the peak isn\'t missed.':''}`}
   draw();},
  iq(el){
   el.innerHTML='<div class="wt">IQ demodulation: imbalance → ellipse → phase error</div>';const {g,w,h}=mkCanvas(el,240);

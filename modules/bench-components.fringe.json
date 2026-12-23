@@ -1,0 +1,630 @@
+{
+ "format": "fringe-module",
+ "formatVersion": 1,
+ "author": "Built for Dave · CREOL",
+ "id": "bench-components",
+ "title": "Optical Parts: Paddles, AOMs, Detectors",
+ "icon": "🧩",
+ "color": "#36d399",
+ "moduleVersion": "1.0.0",
+ "description": "Fiber polarization paddles, the Brimrose fiber AOM (your lock actuator), the AeroDIODE free-space 80 MHz AOM and its driver, and your InGaAs amplified photodetectors: how each works, what the settings and specs mean, correct configuration, limits, and how to calculate power, beat amplitude and SNR through them.",
+ "units": [
+  {
+   "id": "pad",
+   "title": "Polarization paddles",
+   "icon": "🌀",
+   "summary": "Stress birefringence as wave plates, the Poincaré sphere, how many loops, how to adjust for a beat, and why paddles can't hold polarization.",
+   "lessons": [
+    {
+     "id": "pad-1",
+     "title": "Three wave plates made of bent fiber",
+     "minutes": 10,
+     "body": "# How a paddle works\nBending fiber squeezes it, and stress makes the glass **birefringent**: light polarized in the bend plane travels at a slightly different speed than light perpendicular to it. A coil of fiber is therefore a **wave plate**. Its retardance grows with the number of loops $N$ and shrinks with the loop diameter $D$:\n$$\\varphi=\\frac{2\\pi^2 a N d^2}{\\lambda D},\\qquad a=0.133\\ (\\text{silica}),\\ d=\\text{cladding diameter}.$$\nRotating the paddle rotates that wave plate's **fast axis** around the fiber.\n\n## Three paddles = QWP, HWP, QWP\nA standard three-paddle controller (Thorlabs FPC series) is loaded as quarter-wave, half-wave, quarter-wave:\n1. The first QWP turns any elliptical input into linear.\n2. The HWP rotates that linear state to any angle.\n3. The last QWP turns it into whatever elliptical state the output needs.\nTogether they can reach **any** polarization from any input. Real paddles aren't exact λ/4 or λ/2 at every wavelength, so you iterate.\n\n## The Poincaré sphere view\nEvery polarization is a point on a sphere: linear states on the equator, circular at the poles. A wave plate rotates the sphere about an axis on the equator (set by the paddle angle) by its retardance. Your job is to rotate the laser's point onto the point that best matches the comb (for a beat) or the PM fiber's axis (for the AOM).\n\n## What polarization does to a beat\nOnly the matching components interfere. For linear states at angle $\\theta$:\n$$P_\\text{beat}\\propto P_1P_2\\cos^2\\theta.$$\n45° costs 3 dB, 60° costs 6 dB, 90° kills the beat. On the Poincaré sphere, a separation angle $\\Theta$ gives $\\cos^2(\\Theta/2)$.\n\n## How to adjust them\n1. Watch a single number: beat peak height on the 8563E (fixed RBW, max hold, lock off), or optical power through a polarizer or PM component on a power meter.\n2. Rotate paddle 1 to a maximum, then paddle 2, then paddle 3.\n3. Repeat the cycle; it usually converges in 2–3 passes.\n4. Don't pull the fiber tight in the grooves (adds loss and stress).\n\n## The limit: paddles don't hold anything\nStandard single-mode fiber (SMF-28) changes polarization with temperature, bending and vibration. Paddles set the state **now**; the fiber after them keeps drifting. Expect to re-optimize, and keep fibers taped down and away from air currents. **PM fiber** pins polarization to its slow axis instead, but only if light is launched onto that axis. The **polarization extinction ratio (PER)** says how well: 18 dB means about 1.6% of the power is in the wrong axis.\n\n> **On your bench:** paddles before the Brimrose set how much light its PM input diffracts *and* how well the shifted light matches the comb at the coupler. With one set, maximize the beat; with two sets, use the first for AOM throughput (power meter) and the second for beat height."
+    }
+   ],
+   "questions": [
+    {
+     "id": "pa-1",
+     "type": "numeric",
+     "prompt": "Using $\\varphi=2\\pi^2aNd^2/(\\lambda D)$ with $a=0.133$, $d=125\\ \\mu\\text{m}$, $\\lambda=1550$ nm and $D=56$ mm (FPC560), what is the retardance of one loop, in radians?",
+     "answer": 0.4725869042860328,
+     "unit": "rad",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$2\\pi^2(0.133)(1.25\\times10^{-4})^2/(1.55\\times10^{-6}\\times0.056)=0.473\\ \\text{rad}$ per loop. A quarter wave ($\\pi/2=1.571$ rad) needs about 3.3 loops; a half wave about 6.6.\n\n🧮 **On the calculator** (DEG mode): `2×π^2×0.133×(1.25E−4)^2÷(1.55E−6×0.056)`",
+     "hint": "Plug in, keeping meters throughout."
+    },
+    {
+     "id": "pa-2",
+     "type": "numeric",
+     "prompt": "For the same fiber and wavelength but the smaller 27 mm paddles (FPC030), how many loops give a quarter wave ($\\pi/2$)?",
+     "answer": 1.602558645027566,
+     "unit": "loops",
+     "tol": 0.02,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "Per loop: $0.473\\times56/27=0.981$ rad. Loops for $\\pi/2$: $1.571/0.981=1.60$. Smaller loops give more retardance per loop (but more bend loss).\n\n🧮 **On the calculator** (DEG mode): `π÷2÷(2×π^2×0.133×(1.25E−4)^2÷(1.55E−6×0.027))`",
+     "hint": "Retardance ∝ 1/D."
+    },
+    {
+     "id": "pa-3",
+     "type": "numeric",
+     "prompt": "The laser and comb are linearly polarized 60° apart at the coupler. How many dB is the beat power below its maximum?",
+     "answer": 6.0205999132796215,
+     "unit": "dB",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$\\cos^2 60°=0.25$, so $10\\log_{10}0.25=-6.0$ dB. Paddles can recover all of it.\n\n🧮 **On the calculator** (DEG mode): `−10×log(cos(60)^2)`",
+     "hint": "Beat power ∝ cos²θ."
+    },
+    {
+     "id": "pa-4",
+     "type": "mcq",
+     "prompt": "Why does a three-paddle controller use a quarter, half, quarter arrangement?",
+     "choices": [
+      "The first QWP linearizes, the HWP rotates, the last QWP sets any output state",
+      "The first QWP filters, the HWP amplifies, the last QWP removes the depolarization",
+      "The QWPs cancel each other, so the HWP alone rotates the polarization angle",
+      "Three equal plates average out wavelength errors, so any order works the same"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "QWP → linear, HWP → rotate the linear state, QWP → convert to the required elliptical state. That combination can map any input state to any output state on the Poincaré sphere.",
+     "hint": "What does each plate do to the polarization state?"
+    },
+    {
+     "id": "pa-5",
+     "type": "tf",
+     "prompt": "Once you've optimized the paddles, the polarization at the coupler stays fixed indefinitely, as long as nobody touches the paddles.",
+     "answer": false,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Standard SMF after the paddles keeps changing polarization with temperature, stress and vibration. Paddles set the state at one moment; PM fiber (launched on axis) or periodic re-optimization is needed for stability.",
+     "hint": "What does the fiber after the paddles do?"
+    },
+    {
+     "id": "pa-6",
+     "type": "numeric",
+     "prompt": "A PM fiber input has a polarization extinction ratio of 18 dB. What fraction of the power is in the wrong axis, in percent?",
+     "answer": 1.5848931924611134,
+     "unit": "%",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$10^{-1.8}=0.0158$, so about 1.6%. Higher PER means cleaner launch onto the slow axis.\n\n🧮 **On the calculator** (DEG mode): `100×10^(−18÷10)`",
+     "hint": "PER = 10·log10(P_right/P_wrong)."
+    },
+    {
+     "id": "pa-7",
+     "type": "mcq",
+     "prompt": "While adjusting paddles for the beat, what should you watch on the 8563E?",
+     "choices": [
+      "Peak height of the beat at a fixed RBW, lock off, max hold cleared often",
+      "Width of the beat at the narrowest RBW, lock on, video averaging on",
+      "Noise floor beside the beat at the widest RBW, lock on, peak detector",
+      "Frequency of the beat with the marker counter, lock off, sample detector"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Polarization changes the beat amplitude, not its width or frequency. Fix RBW so the floor doesn't move, keep the lock off (amplitude changes loop gain), and use max hold to follow the drifting unlocked beat.",
+     "hint": "Polarization changes which property of the beat?"
+    },
+    {
+     "id": "pa-8",
+     "type": "mcq",
+     "prompt": "On the Poincaré sphere, what does turning one paddle do?",
+     "choices": [
+      "Rotates the state about an equatorial axis set by that paddle's angle",
+      "Moves the state toward the north pole by an amount set by the loops",
+      "Shrinks the state toward the center, lowering the degree of polarization",
+      "Rotates the state about the polar axis by twice the paddle's angle"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "A linear retarder rotates the sphere about an axis in the equatorial plane (its fast axis); turning the paddle changes that axis, while the loops set the rotation amount (retardance). Depolarization would move states inside the sphere, which ideal paddles don't do.",
+     "hint": "Wave plates are rotations about axes on the equator."
+    }
+   ]
+  },
+  {
+   "id": "brim",
+   "title": "The Brimrose fiber AOM (lock actuator)",
+   "icon": "🎚️",
+   "summary": "Acousto-optic frequency shifting, the 450 MHz ± 50 MHz driver, tuning vs modulation inputs, insertion loss and its roll-off, PM input and safety rules.",
+   "lessons": [
+    {
+     "id": "brim-1",
+     "title": "Your actuator, inside out",
+     "minutes": 11,
+     "body": "# What an AOM does\nAn RF signal drives a piezo transducer on a crystal, launching a sound wave that forms a moving index grating. Light diffracting from that moving grating is **Doppler-shifted by exactly the RF frequency**:\n$$\\nu_\\text{out}=\\nu_\\text{in}+m\\,f_\\text{RF},\\qquad m=+1\\ \\text{or}\\ -1.$$\nYour Brimrose is a **fiber-coupled** unit centered at **450 MHz** with a driver tunable **±50 MHz** (400–500 MHz). Because the optical shift equals the RF frequency, changing the RF by 1 MHz moves the light by exactly 1 MHz. That makes it a clean, fast **frequency actuator** for the OPL.\n\n## The driver's two inputs (don't mix them up)\n| Input | What it is | Use |\n|---|---|---|\n| **Tuning voltage** | VCO frequency control (analog) | **OPL #2 output goes here** |\n| **Modulation / trigger** | Amplitude gate, 0–5 V TTL (330 Ω, DC–50 MHz) | Leave unconnected or at +5 V |\n\nIf the modulation input sits near 0 V (e.g., an unused cable), the RF drops by about 26 dB and the diffracted light nearly disappears. Read your driver's test sheet for the actual voltage-to-frequency map before setting the OPL's output limits.\n\n## Insertion loss and why it changes with frequency\n- **Measured: 7.7 dB** at center (spec 8–10 dB), at 32 dBm RF, excluding connector losses.\n- Diffraction efficiency depends on how well the Bragg condition is met. Moving the RF away from center changes the diffraction angle, so coupling into the output fiber drops. Over ±50 MHz expect up to about **3 dB more loss at the band edges** (worst case ≈ 11 dB with driver flatness).\n- So the light reaching the coupler, the beat amplitude and the MZI power all vary a few dB as the lock moves the AOM across its range. Your lock-hop keeps it away from the very edges.\n\n## PM input fiber\nThe AOM's fiber is polarization-maintaining (PER ~18 dB). Light must be launched on the right axis or efficiency drops. Paddles before it set this: maximize the AOM's output on a power meter.\n\n## Speed\nThe light responds to an RF change once the new sound wave crosses the beam, tens of ns, and the VCO tunes fast. The loop bandwidth you can reach is set mostly by the OPL and cabling delays, not the AOM, which is why the AOM can follow fast laser noise that the laser's own tuning couldn't.\n\n## Safety and good practice (from the manual)\n- **Max optical power: 80 mW.** An EDFA in front must be turned down.\n- **Never run the driver more than 15 s without the AOM or a 50 Ω load.**\n- **Warm up 15 minutes** before measurements; efficiency and phase drift while heating.\n- Use FC/APC on both ends; mating to FC/UPC costs several dB and damages faces.\n- Monitor RF only through a directional coupler or a power-rated attenuator.\n- Continuous operation is better than cycling: thermal cycling stresses the transducer bond more than steady running.\n\n## Range is the real limit\n±50 MHz is half the comb spacing in each direction, enough to reach any beat target. It's far less than the laser's hourly drift (hundreds of MHz to >1 GHz), hence hopping or offloading."
+    }
+   ],
+   "questions": [
+    {
+     "id": "br-1",
+     "type": "mcq",
+     "prompt": "The Brimrose driver's RF frequency changes by +2 MHz. How does the diffracted light's optical frequency change (+1 order)?",
+     "choices": [
+      "It rises by exactly 2 MHz",
+      "It rises by about 4 MHz",
+      "It rises by 2 MHz times n_crystal",
+      "It stays fixed while the angle changes"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "First-order diffraction from a moving grating adds exactly the acoustic frequency to the light. The angle changes too (which is why loss rises at the band edges), but the frequency shift is exactly $f_\\text{RF}$.",
+     "hint": "Doppler shift from the moving grating."
+    },
+    {
+     "id": "br-2",
+     "type": "mcq",
+     "prompt": "Your OPL #2 output is connected to the wrong driver BNC and the lock does nothing but blink the light. Which input did you use?",
+     "choices": [
+      "The modulation/trigger input, which gates the RF amplitude",
+      "The tuning-voltage input, which sets the VCO frequency",
+      "The 50 Ω RF output, which drives the AOM transducer",
+      "The power input, which supplies the driver's amplifier"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The modulation input is an amplitude gate (TTL, 0–5 V). Feeding it the servo voltage switches the RF on and off, blinking the diffracted light. The tuning-voltage input is the frequency actuator.",
+     "hint": "Frequency vs amplitude input."
+    },
+    {
+     "id": "br-3",
+     "type": "numeric",
+     "prompt": "With 7.7 dB insertion loss, what fraction of the input light leaves the Brimrose, in percent?",
+     "answer": 16.98243652461744,
+     "unit": "%",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$10^{-0.77}=0.170$, so 17%. At the band edges (~11 dB) it's about 8%.\n\n🧮 **On the calculator** (DEG mode): `100×10^(−7.7÷10)`",
+     "hint": "10^(−loss/10)."
+    },
+    {
+     "id": "br-4",
+     "type": "mcq",
+     "prompt": "You measure much less light out of the AOM than the 7.7 dB loss predicts. Which is the most likely cause to check first?",
+     "choices": [
+      "Input polarization not on the PM axis; adjust the paddles for maximum output",
+      "RF frequency exactly at 450 MHz center; detune by 50 MHz for more output",
+      "Driver warmed up for over an hour; power-cycle it to reset efficiency",
+      "FC/APC connectors on both ends; switch to FC/UPC for lower loss"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The input fiber is PM, so polarization mismatch is the classic extra loss. Also check the modulation input isn't near 0 V, the tuning voltage is near center, and connectors are clean FC/APC. Detuning to the edge adds loss; FC/UPC mated to APC loses several dB.",
+     "hint": "What does a PM input demand?"
+    },
+    {
+     "id": "br-5",
+     "type": "tf",
+     "prompt": "Leaving the Brimrose driver powered for 30 s with nothing connected to its RF output is fine because it's only a few watts.",
+     "answer": false,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The manual says never more than 15 s without the AOM or a 50 Ω load. An open output reflects the power back into the amplifier.",
+     "hint": "Where does the RF power go with no load?"
+    },
+    {
+     "id": "br-6",
+     "type": "numeric",
+     "prompt": "An EDFA after the laser gives 100 mW. How many dB of attenuation are needed before the Brimrose to stay at its 80 mW limit?",
+     "answer": 0.9691001300805642,
+     "unit": "dB",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$10\\log_{10}(100/80)=0.97$ dB at minimum. In practice keep a margin of a few dB.\n\n🧮 **On the calculator** (DEG mode): `10×log(100÷80)`",
+     "hint": "10·log10(P_in/P_max)."
+    },
+    {
+     "id": "br-7",
+     "type": "mcq",
+     "prompt": "Why does the beat amplitude change by a few dB as the lock moves the AOM across 400–500 MHz?",
+     "choices": [
+      "Diffraction efficiency and fiber coupling fall off away from the Bragg center",
+      "The photodetector's responsivity changes with the optical frequency shift",
+      "The comb tooth power changes as the OPL moves to a different comb tooth",
+      "The spectrum analyzer's flatness error changes across the beat frequency"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Off-center RF changes the diffraction angle and the Bragg match, so less light couples into the output fiber (≈3 dB at the edges). The optical frequency change (±50 MHz out of 193 THz) is far too small to affect detector responsivity.",
+     "hint": "Bragg condition and output coupling."
+    },
+    {
+     "id": "br-8",
+     "type": "numeric",
+     "prompt": "The driver delivers 32 dBm to the AOM. How many watts is that?",
+     "answer": 1.584893192461114,
+     "unit": "W",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$10^{3.2}\\ \\text{mW}=1585\\ \\text{mW}=1.58\\ \\text{W}$. To look at it on the 8563E (≤ +30 dBm), use at least a 20 dB, power-rated attenuator or a coupler.\n\n🧮 **On the calculator** (DEG mode): `10^(32÷10)÷1000`",
+     "hint": "P(mW) = 10^(dBm/10)."
+    }
+   ]
+  },
+  {
+   "id": "aero",
+   "title": "The AeroDIODE free-space AOM and driver",
+   "icon": "💠",
+   "summary": "The 80 MHz shifter in the cryostat MZI sample arm: Bragg angle, beam size vs aperture, efficiency vs RF power, rise time, driver settings and the 10 MHz sync.",
+   "lessons": [
+    {
+     "id": "aero-1",
+     "title": "A fixed 80 MHz heterodyne shifter",
+     "minutes": 11,
+     "body": "# Its job\nIn the cryostat Mach–Zehnder, the **AeroDIODE 1550FSAOM-80-0.5** shifts the sample-arm light by **80 MHz**. When the arms recombine, the detectors see an **80 MHz beat** whose **phase** carries the optical path difference (heterodyne instead of homodyne). That gets the signal away from DC drift and 1/f noise, keeps intensity changes from looking like phase, and gives the phase an unambiguous sign.\n\n## Free-space Bragg AOM\nUnlike the Brimrose, it's a bare TeO₂ crystal: you align a beam through it.\n- **Bragg angle:** $\\theta_B\\approx\\dfrac{\\lambda f}{2v}$. With $v\\approx4200$ m/s, $f=80$ MHz, $\\lambda=1550$ nm: $\\theta_B\\approx15$ mrad; the 0th and 1st orders separate by $2\\theta_B\\approx30$ mrad (≈1.7°).\n- Tilt the crystal so the input meets the Bragg angle; the +1 order brightens and the 0 order dims. Block or dump the 0 order.\n- **Aperture: 0.5 mm.** The beam must fit, with margin. A Gaussian of radius $w$ through a circular aperture of radius $a$ transmits $T=1-e^{-2a^2/w^2}$. Keep the beam diameter at most about 2/3 of the aperture (≈0.33 mm) to lose almost nothing.\n- **Efficiency:** for this family, 75–80% with an optimized beam. It follows\n$$\\eta=\\sin^2\\!\\left(\\frac{\\pi}{2}\\sqrt{\\frac{P_\\text{RF}}{P_\\text{sat}}}\\right),$$\nrising with RF power to a maximum and then **falling** if overdriven.\n- **Rise time:** $t_r\\approx0.64\\,d/v$ for beam diameter $d$: about 40 ns for a 250 µm beam. Irrelevant for a CW shifter, but it shows why focusing tighter makes faster modulators.\n- **Optical power limits** are high (watts), far above your microwatts.\n\n## The driver (RFAOM family)\n| Setting/spec | Meaning | Correct use |\n|---|---|---|\n| Output frequency | 80 MHz (fixed, quartz) | Must match the AOM (80 MHz) |\n| RF power | 0.1–3 W, set by a multi-turn screw | Raise slowly while watching +1 order power; stop at the maximum |\n| Modulation input | TTL (T) or analog 0–5 V (A) | Hold at \"on\" for CW shifting |\n| Output | 50 Ω SMA | **Never power up with the output open or shorted** |\n| Supply | 24 V | Heatsink the driver |\n\n## The 10 MHz sync version\nThe standard driver's 80 MHz comes from its own quartz oscillator, so its phase wanders relative to your GPS reference. Any drift of the 80 MHz phase looks exactly like optical phase in the MZI. The **SYNC** driver you're ordering should lock its 80 MHz to your GPS 10 MHz. Confirm with the vendor that the port is a **phase-lock reference input** (not an analog modulation input named \"synchro\"), what level it needs, and whether there's a low-level RF monitor output to use as the I/Q LO. Even locked, take the LO from the driver output (via a coupler) so remaining driver phase drift cancels in the demodulation.\n\n## Why the phase reference matters so much\nOne cycle of 80 MHz phase error is $2\\pi$ of interferometer phase, which is $1.55\\ \\mu\\text{m}$ of optical path. A slow 80 MHz phase drift of a few degrees over a multi-hour cooldown would look like nanometers of sample path."
+    }
+   ],
+   "questions": [
+    {
+     "id": "ae-1",
+     "type": "numeric",
+     "prompt": "Estimate the Bragg angle $\\theta_B=\\lambda f/(2v)$ for 1550 nm, 80 MHz, $v=4200$ m/s, in mrad.",
+     "answer": 14.761904761904763,
+     "unit": "mrad",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$1.55\\times10^{-6}\\times8\\times10^7/8400=1.48\\times10^{-2}$ rad $=14.8$ mrad. The +1 and 0 orders separate by about 30 mrad, so 1 m away they're 3 cm apart.\n\n🧮 **On the calculator** (DEG mode): `1.55E−6×8E7÷(2×4200)×1000`",
+     "hint": "θ_B = λf/(2v)."
+    },
+    {
+     "id": "ae-2",
+     "type": "numeric",
+     "prompt": "A Gaussian beam of 0.4 mm diameter ($w=0.2$ mm) passes the 0.5 mm aperture ($a=0.25$ mm). What fraction is transmitted, $T=1-e^{-2a^2/w^2}$, in percent?",
+     "answer": 95.60630663765926,
+     "unit": "%",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$2a^2/w^2=2(0.0625)/0.04=3.125$; $T=1-e^{-3.125}=0.956$, so 95.6%. Clipping also distorts the beam and lowers diffraction efficiency, so aim smaller (≈0.33 mm).\n\n🧮 **On the calculator** (DEG mode): `100×(1−exp(−2×0.25^2÷0.2^2))`",
+     "hint": "Compute the exponent first."
+    },
+    {
+     "id": "ae-3",
+     "type": "mcq",
+     "prompt": "You raise the driver's RF power and the +1 order first brightens, then dims. What's happening?",
+     "choices": [
+      "Overdriving past the efficiency maximum, so light returns to the 0 order",
+      "Thermal lensing in the crystal, so the +1 order defocuses at high power",
+      "Detector saturation, so the power meter reads lower at high power",
+      "Driver compression, so its output drops when set above 3 W"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "$\\eta=\\sin^2(\\frac{\\pi}{2}\\sqrt{P/P_\\text{sat}})$ peaks at $P=P_\\text{sat}$ and falls beyond it. Set the RF power at the maximum of the +1 order, not at the screw's limit.",
+     "hint": "Look at the shape of η(P)."
+    },
+    {
+     "id": "ae-4",
+     "type": "tf",
+     "prompt": "It's fine to power up the AeroDIODE driver briefly with its RF output disconnected to check it turns on.",
+     "answer": false,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The manual warns not to power the output open or shorted: risk of permanent damage. Always connect the AOM or a 50 Ω load first.",
+     "hint": "Same rule as the Brimrose."
+    },
+    {
+     "id": "ae-5",
+     "type": "numeric",
+     "prompt": "An uncorrected 80 MHz phase drift of 3° appears as how many nm of optical path in the MZI at 1550 nm?",
+     "answer": 12.916666666666666,
+     "unit": "nm",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "Phase is shared one-to-one: $3°/360°\\times1550\\ \\text{nm}=12.9\\ \\text{nm}$ of path. That's why the driver should be locked to GPS and the LO tapped from it.\n\n🧮 **On the calculator** (DEG mode): `3÷360×1550`",
+     "hint": "Fraction of a cycle × wavelength."
+    },
+    {
+     "id": "ae-6",
+     "type": "mcq",
+     "prompt": "Why is the AeroDIODE shift useful in the MZI even though it's 'just' a fixed 80 MHz?",
+     "choices": [
+      "It turns the fringe into an 80 MHz beat whose phase carries the path, away from DC drift",
+      "It locks the laser to a comb tooth, so the MZI light is GPS-referenced at 80 MHz",
+      "It filters the comb light, so a single tooth reaches the MZI detectors at 80 MHz",
+      "It raises the optical power, so the MZI detectors reach shot-noise-limited SNR"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Heterodyning moves the measurement to 80 MHz, where low-frequency drift and 1/f noise don't matter, intensity changes don't masquerade as phase, and the phase sign is unambiguous. Locking to the comb is OPL #2 and the Brimrose's job.",
+     "hint": "Homodyne vs heterodyne."
+    },
+    {
+     "id": "ae-7",
+     "type": "numeric",
+     "prompt": "Rise time $t_r\\approx0.64\\,d/v$: for a 0.33 mm beam and $v=4200$ m/s, in ns?",
+     "answer": 50.28571428571429,
+     "unit": "ns",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$0.64\\times3.3\\times10^{-4}/4200=5.0\\times10^{-8}$ s $=50$ ns. For CW frequency shifting the rise time doesn't matter.\n\n🧮 **On the calculator** (DEG mode): `0.64×3.3E−4÷4200×1E9`",
+     "hint": "Acoustic transit across the beam."
+    },
+    {
+     "id": "ae-8",
+     "type": "mcq",
+     "prompt": "What should you confirm with AeroDIODE before relying on the 'SYNC' driver?",
+     "choices": [
+      "That the port is a reference input that phase-locks the 80 MHz to your 10 MHz",
+      "That the port is a TTL output that marks each 80 MHz cycle for your scope",
+      "That the port is an analog input that sets RF power from 0 to 5 V",
+      "That the port is a 24 V supply input that also synchronizes the fan"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "On some AeroDIODE drivers 'Synchro Input' means an analog/TTL modulation input. Feeding 10 MHz into that would modulate the RF, not lock it. Ask whether it's a phase-lock reference, what level/waveform it needs, and whether there's an RF monitor output for the LO.",
+     "hint": "Names can mislead; what function do you need?"
+    }
+   ]
+  },
+  {
+   "id": "det",
+   "title": "Your InGaAs amplified photodetectors",
+   "icon": "🔆",
+   "summary": "Responsivity, transimpedance gain, bandwidth, NEP and noise, saturation, active area, the beat-amplitude formula, shot vs electronic noise and balanced detection.",
+   "lessons": [
+    {
+     "id": "det-1",
+     "title": "From photons to volts",
+     "minutes": 12,
+     "body": "# The detector\nYour MZI detectors are Thorlabs-style **150 MHz InGaAs amplified photodetectors** (PDA05CF2-class specs): a reverse-biased InGaAs PIN photodiode feeding a fixed-gain **transimpedance amplifier (TIA)**.\n\n| Spec | Value | Meaning |\n|---|---|---|\n| Wavelength | 800–1700 nm | Covers 1550 nm |\n| Responsivity $\\mathcal R$ | 1.04 A/W at 1590 nm, ≈1.0 A/W at 1550 nm | Amps per watt of light |\n| Gain $G$ | 5,000 V/A into 50 Ω; 10,000 V/A into high-Z | Volts per amp |\n| Bandwidth | DC–150 MHz | Passes your 80 MHz beat |\n| NEP | $1.26\\times10^{-11}\\ \\text{W}/\\sqrt{\\text{Hz}}$ | Light that gives SNR = 1 in 1 Hz |\n| Output noise | ~2 mV rms (full bandwidth) | Electronic noise floor |\n| Active area | Ø0.5 mm | Focus the beam inside it |\n| Max output | ≈5 V | Saturates near 1 mW at 50 Ω gain |\n\n## DC level\n$$V_\\text{DC}=G\\,\\mathcal R\\,P.$$\nAt 5,000 V/A and 1 A/W, 10 µW gives 50 mV. Read the DC level to check alignment and power.\n\n## The beat\nTwo fields at $P_1$ and $P_2$, frequency difference $\\Delta f$, polarization overlap $\\eta_p$:\n$$i(t)=\\mathcal R\\bigl[P_1+P_2+2\\eta_p\\sqrt{P_1P_2}\\cos(2\\pi\\Delta f\\,t+\\varphi)\\bigr].$$\nThe beat's **peak** current is $2\\mathcal R\\eta_p\\sqrt{P_1P_2}$ and its voltage $V_\\text{pk}=G\\times$ that. Its RF power into 50 Ω is $V_\\text{pk}^2/(2\\cdot50)$. The beat grows with $\\sqrt{P_1P_2}$: a strong local oscillator lifts a weak signal.\n\n## Noise sources and which dominates\n- **Electronic (TIA) noise:** current density $\\text{NEP}\\times\\mathcal R\\approx12.6\\ \\text{pA}/\\sqrt{\\text{Hz}}$.\n- **Shot noise:** $\\sqrt{2qI_\\text{DC}}$ per $\\sqrt{\\text{Hz}}$; grows with light.\n- **Laser intensity noise (RIN):** grows with $P$; common to both MZI outputs.\n\nShot noise beats the electronics only when $2qI>(\\text{NEP}\\,\\mathcal R)^2$, i.e., $I\\gtrsim0.5$ mA, about **0.5 mW** of light. At your microwatt levels the **TIA noise dominates**, so more light (or more gain) directly improves SNR.\n\n## SNR in a bandwidth\n$$\\text{SNR}=\\frac{\\langle i_\\text{beat}^2\\rangle}{i_n^2B}=\\frac{2\\mathcal R^2\\eta_p^2P_1P_2}{(\\text{NEP}\\,\\mathcal R)^2B}\\quad(\\text{electronics-limited}).$$\nAfter I/Q demodulation to a narrow bandwidth (Hz to kHz), the SNR is enormous even when the full-bandwidth beat looks small on the scope.\n\n## Balanced combination\nThe two MZI outputs carry the beat 180° apart. Subtracting them (or combining with a 180° hybrid):\n- the beat **doubles** (+6 dB signal power),\n- common-mode intensity noise (RIN) **cancels**,\n- uncorrelated electronic noise adds in power (+3 dB),\n- net +3 dB SNR against electronic noise, plus the RIN rejection.\n\n## Correct use\n- 50 Ω termination for RF (gain 5,000 V/A); high-Z doubles the gain but the 150 MHz spec assumes 50 Ω.\n- Keep the DC + beat peak below ~5 V; with your µW levels you're far below.\n- Focus the beam into the Ø0.5 mm area (a short focal-length lens), or you lose light to clipping.\n- Use a linear (not switching) ±12 V supply; switching supplies inject noise.\n- Expect beats of a few mV to tens of mV: plan RF gain before the mixers and keep the scope at 50 Ω."
+    }
+   ],
+   "questions": [
+    {
+     "id": "de-1",
+     "type": "numeric",
+     "prompt": "5 µW reaches a detector with $\\mathcal R=1.0$ A/W and $G=5000$ V/A (50 Ω). What DC voltage does it put out, in mV?",
+     "answer": 25.0,
+     "unit": "mV",
+     "tol": 0.02,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$V=G\\mathcal RP=5000\\times1.0\\times5\\times10^{-6}=25\\ \\text{mV}$.\n\n🧮 **On the calculator** (DEG mode): `5E−6×1×5000×1000`",
+     "hint": "V = G·R·P."
+    },
+    {
+     "id": "de-2",
+     "type": "numeric",
+     "prompt": "Two beams of 1.0 µW and 1.5 µW, perfectly matched in polarization, beat on that detector. What is the beat's peak voltage at 50 Ω, in mV?",
+     "answer": 12.247448713915889,
+     "unit": "mV",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$i_\\text{pk}=2\\mathcal R\\sqrt{P_1P_2}=2\\sqrt{1.5\\times10^{-12}}=2.45\\ \\mu\\text{A}$; $V_\\text{pk}=5000\\times2.45\\ \\mu\\text{A}=12.2\\ \\text{mV}$.\n\n🧮 **On the calculator** (DEG mode): `5000×2×1×√(1E−6×1.5E−6)×1000`",
+     "hint": "i_pk = 2R√(P1P2), then × G."
+    },
+    {
+     "id": "de-3",
+     "type": "numeric",
+     "prompt": "What RF power does that 12.2 mV-peak beat deliver into 50 Ω, in dBm?",
+     "answer": -28.239087409443187,
+     "unit": "dBm",
+     "tol": 0.005,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$P=V_\\text{pk}^2/(2\\times50)=(0.01225)^2/100=1.5\\times10^{-6}\\ \\text{W}=1.5\\times10^{-3}\\ \\text{mW}$, so $-28.2\\ \\text{dBm}$. That's what the 8563E should show.\n\n🧮 **On the calculator** (DEG mode): `10×log((5000×2×1×√(1E−6×1.5E−6))^2÷(2×50)÷0.001)`",
+     "hint": "P = V_pk²/(2·50)."
+    },
+    {
+     "id": "de-4",
+     "type": "numeric",
+     "prompt": "At what DC photocurrent does shot noise $\\sqrt{2qI}$ equal the TIA noise $\\text{NEP}\\times\\mathcal R=1.26\\times10^{-11}$ A/√Hz? Give mA.",
+     "answer": 0.4954509903306954,
+     "unit": "mA",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$I=(1.26\\times10^{-11})^2/(2\\times1.602\\times10^{-19})=4.95\\times10^{-4}\\ \\text{A}\\approx0.50\\ \\text{mA}$, i.e., about 0.5 mW of light. Below that, electronics dominate.\n\n🧮 **On the calculator** (DEG mode): `(1.26E−11)^2÷(2×q)×1000`",
+     "hint": "Square both sides: 2qI = (NEP·R)²."
+    },
+    {
+     "id": "de-5",
+     "type": "mcq",
+     "prompt": "At your microwatt power levels, which noise dominates these detectors?",
+     "choices": [
+      "The transimpedance amplifier's electronic noise",
+      "The photocurrent's shot noise from the light",
+      "The laser's relative intensity noise on the light",
+      "The spectrum analyzer's own displayed noise floor"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Shot noise only overtakes the TIA noise near 0.5 mA (~0.5 mW). At µW levels the electronics dominate, so SNR improves directly with optical power (∝ P₁P₂ for the beat).",
+     "hint": "Compare µW with the 0.5 mW crossover."
+    },
+    {
+     "id": "de-6",
+     "type": "mcq",
+     "prompt": "What does combining the two MZI outputs 180° out of phase do?",
+     "choices": [
+      "Doubles the beat and cancels common-mode intensity noise",
+      "Doubles the DC level and cancels the electronic noise",
+      "Halves the beat and cancels the shot noise of both",
+      "Doubles the noise and cancels the polarization drift"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The beat terms are opposite in sign at the two outputs, so subtraction doubles them, while RIN on the DC terms is common and cancels. Uncorrelated electronic noise adds in power, giving +3 dB net SNR against it.",
+     "hint": "Which parts are anti-correlated and which are common?"
+    },
+    {
+     "id": "de-7",
+     "type": "numeric",
+     "prompt": "A 0.5 mW beam is focused to a spot. Why must you worry, given the detector saturates at about 5 V output with 5000 V/A and 1 A/W? Compute the DC output in V.",
+     "answer": 2.5,
+     "unit": "V",
+     "tol": 0.02,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$V=5000\\times1.0\\times5\\times10^{-4}=2.5\\ \\text{V}$. Add a beat peak of similar size and you're near the 5 V limit. Your µW levels are far from this, but an EDFA could get you there.\n\n🧮 **On the calculator** (DEG mode): `5E−4×1×5000`",
+     "hint": "V = G·R·P."
+    },
+    {
+     "id": "de-8",
+     "type": "tf",
+     "prompt": "Using the detector into a 1 MΩ scope input doubles its gain to 10,000 V/A, but the 150 MHz bandwidth and clean response are specified for a 50 Ω load.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The output stage has 50 Ω series resistance, so high-Z sees twice the voltage. For RF beats, terminate in 50 Ω so levels match the spectrum analyzer and the response is as specified.",
+     "hint": "Same voltage-divider idea as the scope lesson."
+    },
+    {
+     "id": "de-9",
+     "type": "numeric",
+     "prompt": "With electronics-limited noise $\\text{NEP}=1.26\\times10^{-11}\\ \\text{W}/\\sqrt{\\text{Hz}}$, $P_1=1\\ \\mu\\text{W}$, $P_2=1.5\\ \\mu\\text{W}$, $\\mathcal R=1$, what is the beat SNR in a 1 kHz bandwidth, in dB? Use $\\text{SNR}=2P_1P_2/(\\text{NEP}^2B)$.",
+     "answer": 72.76380164484537,
+     "unit": "dB",
+     "tol": 0.005,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$2(1.5\\times10^{-12})/(1.588\\times10^{-22}\\times10^3)=1.89\\times10^7$, so 72.8 dB. A small beat on the scope still gives a very clean phase after narrowband demodulation.\n\n🧮 **On the calculator** (DEG mode): `10×log(2×1E−6×1.5E−6÷((1.26E−11)^2×1000))`",
+     "hint": "Plug in; responsivity cancels when R = 1."
+    },
+    {
+     "id": "de-10",
+     "type": "mcq",
+     "prompt": "Your MZI detector shows a much smaller DC level than your power budget predicts, but the power meter right before it agrees with the budget. The likely cause:",
+     "choices": [
+      "Beam larger than the Ø0.5 mm active area, so part of it misses",
+      "Responsivity at 1550 nm is ten times lower than at 1590 nm",
+      "Bandwidth limit of 150 MHz filters out the DC component",
+      "NEP is too high, so the DC level is buried in noise"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "If the light arrives but the detector doesn't see it, it's missing the small active area. Focus with a short lens. Responsivity at 1550 is only a few percent below peak; DC passes the TIA; NEP matters for small AC signals, not a DC level.",
+     "hint": "Light arrives; detector doesn't see it all."
+    }
+   ]
+  },
+  {
+   "id": "budget",
+   "title": "Power, polarization and SNR through the chain",
+   "icon": "🧾",
+   "summary": "Building a power budget in dB, where polarization enters, the SNR you actually need, and a configuration checklist for every part.",
+   "lessons": [
+    {
+     "id": "budget-1",
+     "title": "Running the numbers end to end",
+     "minutes": 10,
+     "body": "# Work in dB, add the losses\nStart from the source in dBm and subtract each loss:\n| Element | Typical loss |\n|---|---|\n| Mated FC/APC pair | ~0.3 dB each |\n| Paddles | ~0.1 dB |\n| Brimrose AOM | 7.7 dB center, ~11 dB at edges |\n| 1×4 coupler port (incl. connectors) | ~7.4 dB |\n| 50/50 coupler or beam splitter | 3 dB per output |\n| Clipping at a 0.5 mm aperture | 0 to >6 dB, depends on beam size |\n\nCount connector loss **per mated pair**, not per connector end. Measure power at a few points with a power meter and compare with the budget; the first place where they disagree is where to look.\n\n## Polarization in the budget\nPolarization doesn't change optical power, but it changes the **beat**: amplitude ∝ $\\eta_p$, beat power ∝ $\\eta_p^2$. Treat it as a separate line, \"polarization overlap,\" with a few dB of allowance for drift in SMF.\n\n## The SNR you need\n- **For the OPL lock:** ~30 dB in 100 kHz at the OPL input (check on the 8563E).\n- **For phase measurement:** the phase noise from additive noise is $\\sigma_\\varphi\\approx1/\\sqrt{2\\,\\text{SNR}}$ in the measurement bandwidth. For $\\sigma_\\varphi=1$ mrad you need SNR ≈ $5\\times10^5$ (57 dB) in that bandwidth.\n- Electronics-limited detectors mean SNR ∝ $P_1P_2$: 3 dB more light in each arm is 6 dB more SNR.\n\n## Configuration checklist\n**Paddles:** optimized for AOM throughput (power meter) and beat height (8563E); fibers taped down.\n**Brimrose:** modulation input open or +5 V; tuning voltage from OPL #2 within limits; warmed up 15 min; ≤80 mW in; FC/APC.\n**AeroDIODE:** beam ≤0.33 mm through the aperture, Bragg angle set, RF power at the efficiency maximum, 0 order dumped, driver never run open, 80 MHz locked to GPS (SYNC) with LO tapped from the driver.\n**Detectors:** beams focused inside Ø0.5 mm, 50 Ω loads, linear supply, DC levels logged, outputs combined 180° for balance.\n**Measure, don't assume:** replace every estimate in the budget with a measured or datasheet number as you go."
+    }
+   ],
+   "questions": [
+    {
+     "id": "bu-1",
+     "type": "numeric",
+     "prompt": "Laser at −4 dBm; losses: 0.3 (mating) + 0.1 (paddles) + 0.3 (mating) + 7.7 (AOM) + 0.3 (mating) + 7.4 (1×4 port). What reaches one 1×4 output, in dBm?",
+     "answer": -20.1,
+     "unit": "dBm",
+     "tol": 0.002,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "Sum of losses: 16.1 dB. $-4-16.1=-20.1\\ \\text{dBm}\\approx9.8\\ \\mu\\text{W}$.\n\n🧮 **On the calculator** (DEG mode): `−4−0.3−0.1−0.3−7.7−0.3−7.4`",
+     "hint": "Add the losses in dB, subtract from the source."
+    },
+    {
+     "id": "bu-2",
+     "type": "numeric",
+     "prompt": "For an rms phase noise of 1 mrad from additive noise, $\\sigma_\\varphi\\approx1/\\sqrt{2\\,\\text{SNR}}$. What SNR is needed, in dB?",
+     "answer": 56.98970004336019,
+     "unit": "dB",
+     "tol": 0.005,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$\\text{SNR}=1/(2\\sigma^2)=1/(2\\times10^{-6})=5\\times10^5$, so 57 dB in the measurement bandwidth. 1 mrad at 1550 nm is $1550/(2\\pi)\\times10^{-3}\\approx0.25$ nm of path.\n\n🧮 **On the calculator** (DEG mode): `10×log(1÷(2×0.001^2))`",
+     "hint": "Solve for SNR, then 10·log10."
+    },
+    {
+     "id": "bu-3",
+     "type": "mcq",
+     "prompt": "Your measured power after the AOM is 6 dB below the budget, but before the AOM it matches. Which item belongs at the top of your checklist?",
+     "choices": [
+      "Polarization into the PM input, the modulation input, and the tuning voltage",
+      "The 1×4 coupler split ratio, the MZI beam splitter, and the detector gain",
+      "The laser's output power setting, its warm-up time, and its coherence control",
+      "The spectrum analyzer's attenuation, its RBW, and its reference level"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The loss appears across the AOM, so check what changes AOM throughput: PM-axis launch (paddles), modulation input not near 0 V, RF near band center, and clean FC/APC connectors. Items downstream or upstream can't explain a drop that starts at the AOM.",
+     "hint": "Where does the discrepancy start?"
+    },
+    {
+     "id": "bu-4",
+     "type": "tf",
+     "prompt": "With electronics-limited detectors, raising the light in both MZI arms by 3 dB raises the beat SNR by about 6 dB.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Beat power ∝ $P_1P_2$ and the noise doesn't depend on light (TIA-limited), so ×2 in each arm gives ×4 in SNR = 6 dB.",
+     "hint": "SNR ∝ P₁P₂ when noise is fixed."
+    },
+    {
+     "id": "bu-5",
+     "type": "mcq",
+     "prompt": "How should connector losses be counted in a budget?",
+     "choices": [
+      "Once per mated pair, about 0.3 dB, not once per connector end",
+      "Twice per mated pair, since each connector end adds 0.3 dB",
+      "At the source and detector, since the others are included in part specs",
+      "Not at all, since FC/APC connectors have negligible loss at 1550 nm"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Loss happens at the interface between two ferrules: one mating, one loss. Counting each end double-counts. Some components (like the 1×4 port spec) already include their connectors.",
+     "hint": "Where does the light actually leave the core?"
+    },
+    {
+     "id": "bu-6",
+     "type": "oral",
+     "prompt": "Walk through how you'd verify that each part in the laser → AOM → coupler → MZI → detector chain is configured correctly before a cryogenic run.",
+     "model": "Measure power at the laser, after the paddles, after the Brimrose (adjust paddles for maximum; modulation input open or +5 V; tuning near center; 15 min warm-up) and after the 1×4, comparing with the budget. On the 8563E check the lock beat: SNR ≥ 30 dB in 100 kHz, image filtered, lock clean with modest servo bumps. In the MZI: beam ≤0.33 mm through the AeroDIODE aperture, Bragg angle and RF power at maximum +1 order, 0 order dumped, driver locked to GPS with LO tapped from the driver; detectors with beams focused inside Ø0.5 mm, 50 Ω loads, DC levels logged, outputs combined 180°. Check the 80 MHz beat level and SNR, then capture a test record on the GPS-referenced Rigol and confirm the phase is quiet and free of 2π jumps.",
+     "keypoints": [
+      "Power at each stage vs budget",
+      "Paddles for AOM throughput and beat",
+      "Brimrose inputs and warm-up",
+      "Lock beat SNR and cleanliness on 8563E",
+      "AeroDIODE beam size, Bragg angle, RF power, 0 order dumped",
+      "Driver locked to GPS, LO from driver",
+      "Detectors focused, 50 Ω, DC logged, balanced",
+      "Test capture on GPS-locked scope"
+     ],
+     "followups": [],
+     "difficulty": 2,
+     "hint": "Aim for about 8 points. Start with: Power at each stage vs budget"
+    }
+   ]
+  }
+ ]
+}

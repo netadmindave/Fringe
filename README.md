@@ -16,6 +16,8 @@ An ad-free, offline, gamified learning app for Android. Learning content comes f
 
 `modules/creol-qual-review.fringe.json` is the CREOL qual review module. It has 38 units with 900 multiple-choice concept questions (each with a corrected explanation) and 161 calculation problems that you can solve with the in-app calculator. Its source is in `modules/qual-source/`; run `python3 build_qual.py` to rebuild it.
 
+Three bench-equipment modules: `bench-instruments` (HP 8563E spectrum analyzer and Rigol MHO5104 scope: units, sampling, settings and limits), `bench-comb-laser` (Vescent FFC-100, SLICE-FPGA, SLICE-OPL, HP 8168D) and `bench-components` (polarization paddles, Brimrose and AeroDIODE AOMs, InGaAs detectors). Their source is in `modules/bench-source/`; run `python3 build_bench.py` to rebuild them.
+
 The module format is documented in the app under Settings → Module format.
 
 ## Build
