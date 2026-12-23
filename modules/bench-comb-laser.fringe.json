@@ -6,7 +6,7 @@
  "title": "Comb & Laser: Vescent FFC-100, SLICE-FPGA, SLICE-OPL, HP 8168D",
  "icon": "🌈",
  "color": "#a07cff",
- "moduleVersion": "1.0.0",
+ "moduleVersion": "1.0.1",
  "description": "Your comb, its digital lock box, the offset phase-lock servos and the tunable laser: how each works, what every setting means, what a correct configuration looks like, their limits, and how they fit together to put the laser on a GPS-referenced comb tooth.",
  "units": [
   {
@@ -60,7 +60,7 @@
      "tol": 0.02,
      "difficulty": 2,
      "kind": "math",
-     "solution": "$\\Delta\\lambda=\\lambda^2\\Delta\\nu/c=(1.55\\times10^{-6})^2\\times10^8/(3\\times10^8)=8.0\\times10^{-13}\\ \\text{m}=0.80\\ \\text{pm}$. Your HP 8168D steps in 1 pm, more than one tooth.\n\n🧮 **On the calculator** (DEG mode): `(1.55E−6)^2×1E8÷c×1E12`",
+     "solution": "$\\Delta\\lambda=\\lambda^2\\Delta\\nu/c=(1.55\\times10^{-6})^2\\times10^8/(3\\times10^8)=8.0\\times10^{-13}\\ \\text{m}=0.80\\ \\text{pm}$. Your HP 8168D steps in 0.1 nm, which is 125 teeth per step.\n\n🧮 **On the calculator** (DEG mode): `(1.55E−6)^2×1E8÷c×1E12`",
      "hint": "Δλ = λ²Δν/c."
     },
     {
@@ -525,20 +525,20 @@
      "id": "hp-1",
      "title": "What the 8168D can and can't do",
      "minutes": 11,
-     "body": "# Architecture\nThe HP 8168D is an **external-cavity tunable laser**: an InGaAsP gain chip with a grating in an external cavity. Rotating the grating (and adjusting the cavity length together) tunes the wavelength. A long external cavity gives a narrow linewidth.\n\n## Specs that matter (HP 8168D)\n| Spec | Value |\n|---|---|\n| Range | about 1490–1565 nm |\n| Output power | about −4 dBm (0.4 mW) over most of the range |\n| Wavelength resolution | 0.001 nm (≈125 MHz at 1550 nm) |\n| Absolute accuracy | a few tenths of a nm at best (≈±0.1 nm class): tens of GHz |\n| Linewidth, coherence control **off** | ~100 kHz class |\n| Effective linewidth, coherence control **on** | 50–500 MHz (deliberately broadened) |\n| Laser class | 1 (low power) |\n\n## Resolution vs accuracy vs stability\n- **Resolution** (1 pm): the smallest step you can command. At 1550 nm, 1 pm = 125 MHz, **more than one comb tooth** (100 MHz). You can't hop exactly one tooth with GPIB steps.\n- **Accuracy**: how close the displayed wavelength is to the truth, about 0.1 nm = 12.5 GHz. That's why you need a wavemeter (better than ±50 MHz) to know which tooth you're on.\n- **Stability**: how much it wanders when left alone. HP quotes ~100 MHz-class over an hour at constant temperature for the family; you've seen 600 MHz to over 1 GHz in practice, plus 200–300 MHz in 15 minutes to an hour. Temperature, air currents and fiber movement all matter.\n\n## Coherence control: must be OFF\nCoherence control dithers the laser to broaden its effective linewidth to 50–500 MHz, which suppresses interference fringes in component testing. For heterodyne beats, locking and interferometry it would **destroy** the beat. Make sure it's off.\n\n## Modulation\nThe 8168D has internal and external **amplitude** modulation (for chopped measurements). It has no fast analog **frequency** input like the TUNICS FSC, which is why the AOM is your actuator. Don't put the OPL output on the modulation input: it modulates power, not frequency.\n\n## Tuning behavior\n- After a wavelength step the grating needs time to settle (hundreds of ms to seconds for larger steps). Take data only after settling.\n- External-cavity lasers can **mode-hop**: the frequency jumps by a cavity mode spacing instead of tuning smoothly. A sudden jump of the beat (often hundreds of MHz to GHz) or a step in power is the sign.\n- Output power varies with wavelength; set power with the built-in control, and remember the beat amplitude scales with $\\sqrt{P}$.\n\n## Correct configuration for your lock\n1. Warm up (≥1 h) with the output on; the drift is worst early.\n2. Coherence control **off**; modulation **off**.\n3. Set wavelength by GPIB near 1550.12 nm (ITU Ch.34) so the beat lands inside the 100 GHz filter and within reach.\n4. Power: enough for ≥30 dB beat SNR after the AOM's 8–11 dB loss, without exceeding downstream limits.\n5. Leave the fiber still, shield from air currents; every meter of moving fiber is a phase/frequency disturbance.\n\n> **Committee-style summary:** the 8168D gives a clean, narrow, tunable line but not an accurate or stable absolute frequency. The comb supplies accuracy; the AOM lock supplies stability; the wavemeter tells you which tooth."
+     "body": "# Architecture\nThe HP 8168D is an **external-cavity tunable laser**: an InGaAsP gain chip with a grating in an external cavity. Rotating the grating (and adjusting the cavity length together) tunes the wavelength. A long external cavity gives a narrow linewidth.\n\n## Specs that matter (HP 8168D)\n| Spec | Value |\n|---|---|\n| Range | about 1490–1565 nm |\n| Output power | about −4 dBm (0.4 mW) over most of the range |\n| Wavelength step (your 8168D) | 0.1 nm (≈12.5 GHz at 1550 nm); the 8168E/F step in 1 pm (≈125 MHz) |\n| Absolute accuracy | a few tenths of a nm at best (≈±0.1 nm class): tens of GHz |\n| Linewidth, coherence control **off** | ~100 kHz class |\n| Effective linewidth, coherence control **on** | 50–500 MHz (deliberately broadened) |\n| Laser class | 1 (low power) |\n\n## Resolution vs accuracy vs stability\n- **Resolution** (0.1 nm on the 8168D): the smallest step you can command. At 1550 nm, 0.1 nm = 12.5 GHz = **125 comb teeth** and 125 times the AOM's ±50 MHz range. GPIB steps are only for coarse placement inside the ITU Ch.34 window; they can't re-center a lock. (The 8168E/F step in 1 pm, 125 MHz, which is still more than one tooth.)\n- **Accuracy**: how close the displayed wavelength is to the truth, about 0.1 nm = 12.5 GHz. That's why you need a wavemeter (better than ±50 MHz) to know which tooth you're on.\n- **Stability**: how much it wanders when left alone. HP quotes ~100 MHz-class over an hour at constant temperature for the family; you've seen 600 MHz to over 1 GHz in practice, plus 200–300 MHz in 15 minutes to an hour. Temperature, air currents and fiber movement all matter.\n\n## Coherence control: must be OFF\nCoherence control dithers the laser to broaden its effective linewidth to 50–500 MHz, which suppresses interference fringes in component testing. For heterodyne beats, locking and interferometry it would **destroy** the beat. Make sure it's off.\n\n## Modulation\nThe 8168D has internal and external **amplitude** modulation (for chopped measurements). It has no fast analog **frequency** input like the TUNICS FSC, which is why the AOM is your actuator. Don't put the OPL output on the modulation input: it modulates power, not frequency.\n\n## Tuning behavior\n- After a wavelength step the grating needs time to settle (hundreds of ms to seconds for larger steps). Take data only after settling.\n- External-cavity lasers can **mode-hop**: the frequency jumps by a cavity mode spacing instead of tuning smoothly. A sudden jump of the beat (often hundreds of MHz to GHz) or a step in power is the sign.\n- Output power varies with wavelength; set power with the built-in control, and remember the beat amplitude scales with $\\sqrt{P}$.\n\n## Correct configuration for your lock\n1. Warm up (≥1 h) with the output on; the drift is worst early.\n2. Coherence control **off**; modulation **off**.\n3. Set wavelength by GPIB near 1550.12 nm (ITU Ch.34). With 0.1 nm (12.5 GHz) steps there are only about eight settings inside the 100 GHz filter; pick the one that puts the light near its center, then let the AOM lock to whichever tooth is closest.\n4. Power: enough for ≥30 dB beat SNR after the AOM's 8–11 dB loss, without exceeding downstream limits.\n5. Leave the fiber still, shield from air currents; every meter of moving fiber is a phase/frequency disturbance.\n\n> **Committee-style summary:** the 8168D gives a clean, narrow, tunable line but not an accurate or stable absolute frequency. The comb supplies accuracy; the AOM lock supplies stability; the wavemeter tells you which tooth."
     }
    ],
    "questions": [
     {
      "id": "hp-1",
      "type": "numeric",
-     "prompt": "How many MHz is a 1 pm step at 1550 nm?",
-     "answer": 124.78354131113424,
-     "unit": "MHz",
+     "prompt": "Your 8168D steps in 0.1 nm. How many GHz is one step at 1550 nm?",
+     "answer": 12.478354131113424,
+     "unit": "GHz",
      "tol": 0.01,
      "difficulty": 2,
      "kind": "math",
-     "solution": "$\\Delta\\nu=c\\,\\Delta\\lambda/\\lambda^2=3\\times10^8\\times10^{-12}/(1.55\\times10^{-6})^2=125\\ \\text{MHz}$. One GPIB step is bigger than the 100 MHz tooth spacing and bigger than the AOM's ±50 MHz range.\n\n🧮 **On the calculator** (DEG mode): `c×1E−12÷(1.55E−6)^2÷1E6`",
+     "solution": "$\\Delta\\nu=c\\,\\Delta\\lambda/\\lambda^2=3\\times10^8\\times10^{-10}/(1.55\\times10^{-6})^2=12.5\\ \\text{GHz}$. One GPIB step is 125 comb teeth and 125 times the AOM's ±50 MHz range, so GPIB tuning is only coarse placement.\n\n🧮 **On the calculator** (DEG mode): `c×1E−10÷(1.55E−6)^2÷1E9`",
      "hint": "Δν = cΔλ/λ²."
     },
     {
@@ -560,14 +560,14 @@
     {
      "id": "hp-3",
      "type": "numeric",
-     "prompt": "Absolute accuracy of ±0.1 nm at 1550 nm is how many GHz of frequency uncertainty?",
-     "answer": 12.478354131113424,
-     "unit": "GHz",
+     "prompt": "How many ITU Ch.34 positions does a 0.1 nm step give you? The filter is 100 GHz wide; count the 12.5 GHz steps that fit.",
+     "answer": 8.013877387135603,
+     "unit": "steps",
      "tol": 0.01,
      "difficulty": 2,
      "kind": "math",
-     "solution": "$\\Delta\\nu=c\\times10^{-10}/(1.55\\times10^{-6})^2=12.5\\ \\text{GHz}$: 125 comb teeth. Identifying the tooth needs better than ±50 MHz, so a wavemeter.\n\n🧮 **On the calculator** (DEG mode): `c×1E−10÷(1.55E−6)^2÷1E9`",
-     "hint": "Same formula, 0.1 nm."
+     "solution": "$100\\ \\text{GHz}/12.5\\ \\text{GHz}=8$ steps. You choose the one closest to the filter center; the lock then holds the AOM-shifted light on whichever tooth is nearest. Knowing which tooth (out of about 1000 in the filter) still needs a wavemeter, since the laser's absolute accuracy is also around 0.1 nm.\n\n🧮 **On the calculator** (DEG mode): `100÷(c×1E−10÷(1.55E−6)^2÷1E9)`",
+     "hint": "Filter width ÷ step size."
     },
     {
      "id": "hp-4",
@@ -598,18 +598,18 @@
     {
      "id": "hp-6",
      "type": "mcq",
-     "prompt": "Which statement about the 8168D is correct?",
+     "prompt": "Which statement about your 8168D's tuning is correct?",
      "choices": [
-      "Its 1 pm resolution is finer than its absolute accuracy, so you need a wavemeter",
-      "Its absolute accuracy is finer than its 1 pm resolution, so you need no wavemeter",
-      "Its 1 pm resolution equals one comb tooth, so GPIB steps hop exactly one tooth",
-      "Its drift is below 1 MHz per hour, so the AOM stays centered for days"
+      "Its 0.1 nm step is 12.5 GHz, so GPIB can place it in the filter but not re-center a lock",
+      "Its 0.1 nm step is 125 MHz, so GPIB can hop the lock to the next comb tooth on demand",
+      "Its 0.1 nm step is 1.25 GHz, so GPIB can re-center the AOM after every lock hop",
+      "Its 0.1 nm step is 12.5 MHz, so GPIB can replace the AOM as the lock actuator"
      ],
      "answer": 0,
      "difficulty": 1,
      "kind": "concept",
-     "solution": "Resolution (1 pm ≈ 125 MHz) is far finer than absolute accuracy (≈0.1 nm ≈ 12.5 GHz), so the displayed wavelength can't tell you the tooth. 125 MHz isn't one tooth (100 MHz), and drift is hundreds of MHz per hour.",
-     "hint": "Resolution, accuracy, stability are different things."
+     "solution": "$c\\times0.1\\ \\text{nm}/\\lambda^2=12.5$ GHz: 125 teeth and far more than the AOM's ±50 MHz. GPIB steps only place the laser inside the 100 GHz Ch.34 window; drift is handled by the AOM lock and hopping. (The 8168E/F step in 1 pm, 125 MHz.)",
+     "hint": "Convert 0.1 nm to frequency first."
     },
     {
      "id": "hp-7",
