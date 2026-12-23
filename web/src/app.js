@@ -188,7 +188,7 @@ function dueItems(filter){const d=today(),out=[];
 
 /* ---------------- router ---------------- */
 let route={name:'home',p:{}};const hist=[];
-function go(name,p,replace){if(!replace&&route.name!=='quiz')hist.push(route);route={name,p:p||{}};stopTimers();render();scrollTo(0,0)}
+function go(name,p,replace){arranging=false;if(!replace&&route.name!=='quiz')hist.push(route);route={name,p:p||{}};stopTimers();render();scrollTo(0,0)}
 let quitOK=false;
 function back(){if(route.name==='quiz'&&sess&&!sess.done&&!quitOK){ask('Quit this session? Answers so far are kept.',()=>{quitOK=true;back();quitOK=false},'Quit');return true}
   if(!hist.length){if(route.name!=='home'){route={name:'home',p:{}};render();return true}return false}
@@ -214,9 +214,10 @@ SCREENS.home=()=>{
   const L=levelOf(S.xp),lo=xpFor(L),hi=xpFor(L+1),pct=Math.round(100*(S.xp-lo)/(hi-lo));
   const td=S.days[today()]||0,g=S.settings.goal,gp=Math.min(1,td/g);
   const due=dueItems(q=>q.type!=='oral').length;
-  const mods=S.order.filter(id=>S.modules[id]).map(id=>{const m=S.modules[id],mm=moduleMastery(m);
+  const ids=S.order.filter(id=>S.modules[id]);
+  const mods=ids.map((id,k)=>{const m=S.modules[id],mm=moduleMastery(m);
     const nq=m.units.reduce((a,u)=>a+u.questions.length,0),nl=m.units.reduce((a,u)=>a+u.lessons.length,0);
-    return `<div class="card tap" data-mod="${esc(id)}" style="border-left:5px solid ${esc(m.color||'#3fd0ff')}"><div class="unit"><div class="ic">${esc(m.icon||'📘')}</div><div class="bd"><div class="nm">${esc(m.title)}</div><div class="dim">${m.units.length} units · ${nl} lessons · ${nq} questions</div><div class="bar ok" style="margin-top:6px"><i style="width:${Math.round(mm*100)}%"></i></div></div><div class="dim">${Math.round(mm*100)}%</div></div></div>`}).join('');
+    return `<div class="card tap" data-mod="${esc(id)}" style="border-left:5px solid ${esc(m.color||'#3fd0ff')}"><div class="unit"><div class="ic">${esc(m.icon||'📘')}</div><div class="bd"><div class="nm">${esc(m.title)}</div><div class="dim">${m.units.length} units · ${nl} lessons · ${nq} questions</div><div class="bar ok" style="margin-top:6px"><i style="width:${Math.round(mm*100)}%"></i></div></div><div class="dim">${Math.round(mm*100)}%</div></div>${arranging?`<div class="arr"><button class="btn sm" data-mv="top" data-id="${esc(id)}" ${k===0?'disabled':''}>⤒ Top</button><button class="btn sm" data-mv="up" data-id="${esc(id)}" ${k===0?'disabled':''}>↑</button><button class="btn sm" data-mv="down" data-id="${esc(id)}" ${k===ids.length-1?'disabled':''}>↓</button></div>`:''}</div>`}).join('');
   return `
   <div class="hero">
     <div class="lvl"><div class="lvbadge" style="--p:${pct}%"><span>${L}</span></div>
@@ -226,13 +227,17 @@ SCREENS.home=()=>{
     <div class="chips"><span class="chip">🔥 ${streakAlive()} day${streakAlive()===1?'':'s'}</span><span class="chip">⚡ ${td}/${g} today</span><span class="chip">🏅 ${BADGES.filter(b=>S.badges[b[0]]).length}/${BADGES.length}</span><span class="chip">👑 ${Object.keys(S.crowns).length}</span></div>
   </div>
   <div style="margin-top:12px"><button class="btn pri" data-go="review">🔁 Review${due?` (${due} due)`:''}</button></div>
-  <h2>Modules</h2>
+  <div class="hrow"><h2>Modules</h2>${ids.length>1?`<button class="btn sm ghost" id="arrange" style="width:auto">${arranging?'✓ Done':'⇅ Arrange'}</button>`:''}</div>
   ${mods||`<div class="card empty">No modules yet.<br>Import a <b>.json</b> module file to start learning.</div>`}
   <div class="grid2"><button class="btn" id="imp">📥 Import module</button><button class="btn" id="paste">📋 Paste JSON</button></div>
   ${nav('home')}`;
 };
 BIND.home=()=>{
-  document.querySelectorAll('[data-mod]').forEach(c=>c.onclick=()=>go('module',{mid:c.dataset.mod}));
+  document.querySelectorAll('[data-mod]').forEach(c=>c.onclick=e=>{if(arranging||e.target.closest('[data-mv]'))return;go('module',{mid:c.dataset.mod})});
+  if($('#arrange'))$('#arrange').onclick=()=>{arranging=!arranging;render()};
+  document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.id,o=S.order.filter(x=>S.modules[x]);const i=o.indexOf(id);if(i<0)return;
+    o.splice(i,1);const j=b.dataset.mv==='top'?0:b.dataset.mv==='up'?Math.max(0,i-1):Math.min(o.length,i+1);o.splice(j,0,id);
+    S.order=o.concat(S.order.filter(x=>!S.modules[x]));save();sfx('tick');render()});
   $('#imp').onclick=()=>pickFile(null,importText);
   $('#paste').onclick=()=>go('paste');
 };
@@ -480,7 +485,7 @@ function bindSummary(){
 
 
 /* ---------------- calculator ---------------- */
-let calcAns=null,calcExpr='',calcDeg=(()=>{try{return localStorage.getItem('fringe.calcDeg')!=='0'}catch(e){return true}})();
+let arranging=false;let calcAns=null,calcExpr='',calcDeg=(()=>{try{return localStorage.getItem('fringe.calcDeg')!=='0'}catch(e){return true}})();
 const CONSTS=[['c',299792458,'speed of light','m/s'],['h',6.62607015e-34,'Planck','J·s'],['ħ',1.054571817e-34,'reduced Planck','J·s'],['q',1.602176634e-19,'elementary charge','C'],['mₑ',9.1093837015e-31,'electron mass','kg'],
   ['ε₀',8.8541878128e-12,'vacuum permittivity','F/m'],['μ₀',1.25663706212e-6,'vacuum permeability','H/m'],['k_B',1.380649e-23,'Boltzmann','J/K'],['N_A',6.02214076e23,'Avogadro','1/mol'],['amu',1.66053906660e-27,'atomic mass unit','kg']];
 const CFUN=['asin(','acos(','atan(','sin(','cos(','tan(','exp(','log(','ln(','√('];
