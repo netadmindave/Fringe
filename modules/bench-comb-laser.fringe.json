@@ -6,7 +6,7 @@
  "title": "Comb & Laser: Vescent FFC-100, SLICE-FPGA, SLICE-OPL, HP 8168D",
  "icon": "🌈",
  "color": "#a07cff",
- "moduleVersion": "1.0.1",
+ "moduleVersion": "1.1.0",
  "description": "Your comb, its digital lock box, the offset phase-lock servos and the tunable laser: how each works, what every setting means, what a correct configuration looks like, their limits, and how they fit together to put the laser on a GPS-referenced comb tooth.",
  "units": [
   {
@@ -247,7 +247,7 @@
      "id": "opl-1",
      "title": "How the SLICE-OPL locks a beat",
      "minutes": 12,
-     "body": "# Job\nHold an RF beat at a **target frequency** set by its internal DDS, by feeding back to an actuator. You have two:\n- **OPL #1:** $f_\\text{rep}$ (100 MHz photodetected pulse train) → target from DDS referenced to GPS → output to the FFC's PZT.\n- **OPL #2:** laser–tooth beat (from the $f_\\text{opt}$ detector, through your 50 MHz low-pass) → DDS target → output to the **Brimrose AOM driver's tuning voltage**.\n\n## Signal path\n1. **Input** (−10 to +10 dBm, 10 MHz–9.5 GHz). Choose the **frequency range**: low (<1 GHz), mid (<3 GHz) or high (<10 GHz). Use the smallest that fits.\n2. **N1 prescaler:** divides the input; keep $f_\\text{in}/N_1<175$ MHz.\n3. **N2 divider** then the **phase-frequency detector (PFD)**. It compares the divided beat with the divided reference.\n4. **Reference:** the internal **DDS** (clocked by its TCXO or an **external clock**, e.g., GPS 10 MHz) or an external reference (10–300 MHz, −10 to +10 dBm), divided by **M2**.\n5. **PID loop filter** → output (±10 V range, with **user voltage limits**) → actuator.\n\nA PFD acts as a **frequency** detector when the beat is far from target (it pushes the right way) and a **phase** detector once close. That's why your error swings through zero as the beat crosses the target.\n\n## The screens\n**Channel Detail:** beat readout (\"---\" if too weak or out of range), **target frequency**, **Invert**, output bars, **phase-error graph** (center line = zero, dotted = lock range), **Servo enable** (green = in lock range, white = close, flashing red = far out/railed), **Bias**, **Sweep** (OFF/ON/Tune/Tap Lock; 45 Hz triangle default) and **Range**.\n\n**PLL settings (PID):**\n| Setting | Meaning |\n|---|---|\n| Gain | Proportional gain $K_p$ (doesn't move the corners) |\n| PI corner | Below this frequency the integrator dominates (OFF disables it); 50 Hz–5 MHz |\n| PD corner | Above this frequency derivative (phase lead) dominates (OFF disables it); 150 Hz–6 MHz |\n| LFGL | Low-frequency gain limit: caps integral gain at 20 dB above proportional, below $f_\\text{PI}/10$ |\n| Invert | Flips the error sign |\n| Lock range | Error window counted as \"locked\" |\n\n**AUX servo:** a second, slow integrator that drives the AUX output to hold the **PLL output** at a **set-point**. It's built for exactly the problem of a fast actuator with small range: AUX moves a slow, wide-range actuator so the fast one stays centered.\n\n**Channel Settings:** monitor output (PFD error, divided beat, DDS reference or DDS output on the rear SMA), AUX on/off, which output Sweep drives, and the **PLL/AUX output voltage limits**.\n\n**I/O:** front BNC inputs A/B are summed into the output (modulation); BNC outputs can show sweep, PLL/AUX output or phase error; **Trigger in** can hold the integrator (5 V TTL), useful while hopping.\n\n## Lock procedure (from the manual)\n1. Settings: set **output voltage limits for your actuator** (the Brimrose tuning input: within its allowed range), Sweep Channel = PLL.\n2. Reference: PFD ref = DDS, DDS ref = internal or external GPS.\n3. Set the **target frequency** (this auto-sets range, N1, N2, M2).\n4. PLL/AUX toggle = PLL.\n5. Sweep = **Tune**. Adjust **Bias** and **Range** until the error crosses zero; narrow and center. The crossing should go **high to low**; if not, press **Invert**.\n6. Sweep = OFF, then **Servo enable**. Steady green = locked.\n\n## Tuning the PID (manual's method)\nIntegral and derivative OFF → raise gain until it oscillates → back off ~20 dB → enable the PI corner (start low) → add PD only if needed. Watch servo bumps on the 8563E as you go.\n\n## Specs to remember\n| Spec | Value |\n|---|---|\n| Beat input | −10 to +10 dBm, 10 MHz–9.5 GHz |\n| Output | ±10 V into 50 Ω loads |\n| PI corners | 50 Hz–5 MHz (16 steps) |\n| PD corners | 150 Hz–6 MHz (15 steps) |\n| Open-loop bandwidth | > 8 MHz |"
+     "body": "# Job\nHold an RF beat at a **target frequency** set by its internal DDS, by feeding back to an actuator. You have two:\n- **OPL #1:** $f_\\text{rep}$ (100 MHz photodetected pulse train) → target from DDS referenced to GPS → output to the FFC's PZT.\n- **OPL #2:** laser–tooth beat (from the $f_\\text{opt}$ detector, through your 50 MHz low-pass) → DDS target → output to the **Brimrose AOM driver's tuning voltage**.\n\n## Signal path\n1. **Input** (−10 to +10 dBm, 10 MHz–9.5 GHz). Choose the **frequency range**: low (<1 GHz), mid (<3 GHz) or high (<10 GHz). Use the smallest that fits.\n2. **N1 prescaler:** divides the input; keep $f_\\text{in}/N_1<175$ MHz.\n3. **N2 divider** then the **phase-frequency detector (PFD)**. It compares the divided beat with the divided reference.\n4. **Reference:** the internal **DDS** (clocked by its TCXO or an **external clock**, e.g., GPS 10 MHz) or an external reference (10–300 MHz, −10 to +10 dBm), divided by **M2**.\n5. **PID loop filter** → output (±10 V range, with **user voltage limits**) → actuator.\n\n[[diagram:opl-inside]]\n\nA PFD acts as a **frequency** detector when the beat is far from target (it pushes the right way) and a **phase** detector once close. That's why your error swings through zero as the beat crosses the target.\n\n## The screens\n**Channel Detail:** beat readout (\"---\" if too weak or out of range), **target frequency**, **Invert**, output bars, **phase-error graph** (center line = zero, dotted = lock range), **Servo enable** (green = in lock range, white = close, flashing red = far out/railed), **Bias**, **Sweep** (OFF/ON/Tune/Tap Lock; 45 Hz triangle default) and **Range**.\n\n**PLL settings (PID):**\n| Setting | Meaning |\n|---|---|\n| Gain | Proportional gain $K_p$ (doesn't move the corners) |\n| PI corner | Below this frequency the integrator dominates (OFF disables it); 50 Hz–5 MHz |\n| PD corner | Above this frequency derivative (phase lead) dominates (OFF disables it); 150 Hz–6 MHz |\n| LFGL | Low-frequency gain limit: caps integral gain at 20 dB above proportional, below $f_\\text{PI}/10$ |\n| Invert | Flips the error sign |\n| Lock range | Error window counted as \"locked\" |\n\n**AUX servo:** a second, slow integrator that drives the AUX output to hold the **PLL output** at a **set-point**. It's built for exactly the problem of a fast actuator with small range: AUX moves a slow, wide-range actuator so the fast one stays centered.\n\n**Channel Settings:** monitor output (PFD error, divided beat, DDS reference or DDS output on the rear SMA), AUX on/off, which output Sweep drives, and the **PLL/AUX output voltage limits**.\n\n**I/O:** front BNC inputs A/B are summed into the output (modulation); BNC outputs can show sweep, PLL/AUX output or phase error; **Trigger in** can hold the integrator (5 V TTL), useful while hopping.\n\n## Lock procedure (from the manual)\n1. Settings: set **output voltage limits for your actuator** (the Brimrose tuning input: within its allowed range), Sweep Channel = PLL.\n2. Reference: PFD ref = DDS, DDS ref = internal or external GPS.\n3. Set the **target frequency** (this auto-sets range, N1, N2, M2).\n4. PLL/AUX toggle = PLL.\n5. Sweep = **Tune**. Adjust **Bias** and **Range** until the error crosses zero; narrow and center. The crossing should go **high to low**; if not, press **Invert**.\n6. Sweep = OFF, then **Servo enable**. Steady green = locked.\n\n## Tuning the PID (manual's method)\nIntegral and derivative OFF → raise gain until it oscillates → back off ~20 dB → enable the PI corner (start low) → add PD only if needed. Watch servo bumps on the 8563E as you go.\n\n## Specs to remember\n| Spec | Value |\n|---|---|\n| Beat input | −10 to +10 dBm, 10 MHz–9.5 GHz |\n| Output | ±10 V into 50 Ω loads |\n| PI corners | 50 Hz–5 MHz (16 steps) |\n| PD corners | 150 Hz–6 MHz (15 steps) |\n| Open-loop bandwidth | > 8 MHz |"
     }
    ],
    "questions": [
@@ -410,6 +410,116 @@
      "followups": [],
      "difficulty": 2,
      "hint": "Aim for about 7 points. Start with: Output limits match the actuator"
+    },
+    {
+     "id": "opd-1",
+     "type": "diagram",
+     "diagram": "opl-inside",
+     "ask": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Inside the SLICE-OPL**: which block is hidden?",
+     "hint": "Its level must sit between −10 and +10 dBm.",
+     "solution": "**Beat input.** The RF beat being locked. Too weak gives cycle slips and a '---' readout; too strong distorts."
+    },
+    {
+     "id": "opd-2",
+     "type": "diagram",
+     "diagram": "opl-inside",
+     "ask": 1,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Inside the SLICE-OPL**: which block is hidden?",
+     "hint": "Divides first, so the frequency reaching the next stage stays under 175 MHz.",
+     "solution": "**N1 prescaler.** The prescaler keeps $f_\\text{in}/N_1<175$ MHz. Dividing also divides phase excursions, which widens the capture range."
+    },
+    {
+     "id": "opd-3",
+     "type": "diagram",
+     "diagram": "opl-inside",
+     "ask": 2,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Inside the SLICE-OPL**: which block is hidden?",
+     "hint": "A second divider on the signal side, right before the comparison.",
+     "solution": "**N2 divider.** It divides the prescaled beat before the phase-frequency detector."
+    },
+    {
+     "id": "opd-4",
+     "type": "diagram",
+     "diagram": "opl-inside",
+     "ask": 3,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Inside the SLICE-OPL**: which block is hidden?",
+     "hint": "Compares the divided beat with the divided reference.",
+     "solution": "**Phase-freq detector.** The PFD steers by frequency when the beat is far from target and by phase once it is close, so the lock pulls in from far away."
+    },
+    {
+     "id": "opd-5",
+     "type": "diagram",
+     "diagram": "opl-inside",
+     "ask": 4,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Inside the SLICE-OPL**: which block is hidden?",
+     "hint": "Divides the reference side before the comparison.",
+     "solution": "**M2 divider.** The reference-side divider; the target frequency setting chooses it automatically."
+    },
+    {
+     "id": "opd-6",
+     "type": "diagram",
+     "diagram": "opl-inside",
+     "ask": 5,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Inside the SLICE-OPL**: which block is hidden?",
+     "hint": "This block sets the target frequency.",
+     "solution": "**DDS.** The direct digital synthesizer makes the reference frequency, so it sets where the beat is locked."
+    },
+    {
+     "id": "opd-7",
+     "type": "diagram",
+     "diagram": "opl-inside",
+     "ask": 6,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Inside the SLICE-OPL**: which block is hidden?",
+     "hint": "The clock that the target frequency is made from.",
+     "solution": "**Reference (TCXO / GPS).** The DDS clock. With the GPS 10 MHz as external clock, the locked beat frequency is traceable."
+    },
+    {
+     "id": "opd-8",
+     "type": "diagram",
+     "diagram": "opl-inside",
+     "ask": 7,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Inside the SLICE-OPL**: which block is hidden?",
+     "hint": "Turns the error signal into a correction.",
+     "solution": "**PID loop filter.** Proportional, integral and derivative gain shape the loop: bandwidth, steady-state error and phase margin."
+    },
+    {
+     "id": "opd-9",
+     "type": "diagram",
+     "diagram": "opl-inside",
+     "ask": 8,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Inside the SLICE-OPL**: which block is hidden?",
+     "hint": "Keeps the correction inside what the actuator can take.",
+     "solution": "**Output limits.** User voltage limits stop the output from driving the AOM tuning input out of range."
+    },
+    {
+     "id": "opd-10",
+     "type": "diagram",
+     "diagram": "opl-inside",
+     "ask": 9,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Inside the SLICE-OPL**: which block is hidden?",
+     "hint": "The physical thing the OPL output moves.",
+     "solution": "**Actuator (AOM tuning).** OPL #2 drives the Brimrose AOM driver's tuning voltage, which shifts the laser light."
     }
    ]
   },
@@ -423,7 +533,7 @@
      "id": "loop-1",
      "title": "Feedback you can see",
      "minutes": 10,
-     "body": "# The loop in one picture\nBeat → PFD (error ∝ phase difference) → PID → actuator (AOM frequency) → beat. The loop gain $G(f)$ is the product of all of these. Where $|G|\\gg1$ the loop suppresses noise by $|G|$; where $|G|=1$ (**unity-gain frequency**, the loop bandwidth) it stops helping.\n\n## What each PID term buys\n| Term | Does | Too much |\n|---|---|---|\n| P (gain) | Immediate correction, sets bandwidth | Oscillation near the bandwidth |\n| I (PI corner) | Removes steady error, huge gain at low $f$ | Windup, slow oscillation, limit cycles |\n| D (PD corner) | Phase lead near bandwidth, more margin | Amplifies high-frequency noise |\n\nA phase lock is already \"integrating\" once (phase is the integral of frequency, and the AOM is a frequency actuator), so the loop has a natural $1/f$ slope. Adding the PI integrator makes it $1/f^2$ at low frequency: excellent tracking of drift, but less phase margin.\n\n## Windup and LFGL\nWhen the actuator saturates (rail), the integrator keeps integrating error. When the beat comes back, the stored integral overshoots, and the loop can swing rail to rail (limit cycle). **LFGL** caps the low-frequency integral gain, so stored error stays bounded. **Trigger in → integrator hold** lets you freeze the integrator during a deliberate jump.\n\n## Reading it on the 8563E\n- **Servo bumps** at ± loop bandwidth: taller = less phase margin. If raising gain grows the bumps, back off.\n- **Limit cycle:** sidebands at a fixed offset, or a smeared beat. Usually too much integral gain, windup, or actuator saturation.\n- **Cycle slips:** the PFD loses a whole $2\\pi$; on the spectrum the carrier looks fine but the phase record shows jumps. Low SNR is the usual cause. Count them in the scope phase data.\n\n## Reading it on the OPL\nThe **phase-error graph** should sit flat on the center line inside the lock range. The **PLL output bar** shows where the actuator is. Drifting toward a limit means the laser is walking away; your lock-hop jumps before it hits the edge.\n\n## Actuator range is a hard limit\nThe Brimrose moves the light ±50 MHz. The laser drifts 600 MHz to more than 1 GHz over hours. No gain setting fixes that; it needs offloading:\n- **AUX servo** to a slow laser actuator (if the laser had an analog tuning input),\n- or **lock-hop**: jump the target by 50 MHz (half the tooth spacing) when the output nears an edge, discard data around jumps.\n\n> **Correct lock, summarized:** green indicator steady; error flat inside the range; output bar away from the limits; 8563E shows a narrow carrier at target with modest bumps and no periodic sidebands; scope phase record without $2\\pi$ jumps."
+     "body": "# The loop in one picture\nBeat → PFD (error ∝ phase difference) → PID → actuator (AOM frequency) → beat. The loop gain $G(f)$ is the product of all of these. Where $|G|\\gg1$ the loop suppresses noise by $|G|$; where $|G|=1$ (**unity-gain frequency**, the loop bandwidth) it stops helping.\n\n## What each PID term buys\n| Term | Does | Too much |\n|---|---|---|\n| P (gain) | Immediate correction, sets bandwidth | Oscillation near the bandwidth |\n| I (PI corner) | Removes steady error, huge gain at low $f$ | Windup, slow oscillation, limit cycles |\n| D (PD corner) | Phase lead near bandwidth, more margin | Amplifies high-frequency noise |\n\nA phase lock is already \"integrating\" once (phase is the integral of frequency, and the AOM is a frequency actuator), so the loop has a natural $1/f$ slope. Adding the PI integrator makes it $1/f^2$ at low frequency: excellent tracking of drift, but less phase margin.\n\n## Try it\nSlide the loop bandwidth, PI corner and delay. Watch the servo bump grow as phase margin shrinks, and find the delay that makes the loop unstable.\n[[widget:servo]]\n\n## Windup and LFGL\nWhen the actuator saturates (rail), the integrator keeps integrating error. When the beat comes back, the stored integral overshoots, and the loop can swing rail to rail (limit cycle). **LFGL** caps the low-frequency integral gain, so stored error stays bounded. **Trigger in → integrator hold** lets you freeze the integrator during a deliberate jump.\n\n## Reading it on the 8563E\n- **Servo bumps** at ± loop bandwidth: taller = less phase margin. If raising gain grows the bumps, back off.\n- **Limit cycle:** sidebands at a fixed offset, or a smeared beat. Usually too much integral gain, windup, or actuator saturation.\n- **Cycle slips:** the PFD loses a whole $2\\pi$; on the spectrum the carrier looks fine but the phase record shows jumps. Low SNR is the usual cause. Count them in the scope phase data.\n\n## Reading it on the OPL\nThe **phase-error graph** should sit flat on the center line inside the lock range. The **PLL output bar** shows where the actuator is. Drifting toward a limit means the laser is walking away; your lock-hop jumps before it hits the edge.\n\n## Actuator range is a hard limit\nThe Brimrose moves the light ±50 MHz. The laser drifts 600 MHz to more than 1 GHz over hours. No gain setting fixes that; it needs offloading:\n- **AUX servo** to a slow laser actuator (if the laser had an analog tuning input),\n- or **lock-hop**: jump the target by 50 MHz (half the tooth spacing) when the output nears an edge, discard data around jumps.\n\n> **Correct lock, summarized:** green indicator steady; error flat inside the range; output bar away from the limits; 8563E shows a narrow carrier at target with modest bumps and no periodic sidebands; scope phase record without $2\\pi$ jumps."
     }
    ],
    "questions": [
@@ -512,6 +622,38 @@
      "kind": "concept",
      "solution": "The output is the actuator command. Near a limit, the loop has no room left and will lose lock as the laser drifts. Zero error doesn't mean zero output: the output holds whatever the actuator needs.",
      "hint": "The output is the actuator command, not the error."
+    },
+    {
+     "id": "lp-sim1",
+     "type": "mcq",
+     "prompt": "In the servo simulator, you raise the loop delay at a fixed loop bandwidth. What happens first, before the loop goes unstable?",
+     "choices": [
+      "Phase margin drops and the servo bump near the unity-gain frequency grows",
+      "The unity-gain frequency moves lower and the servo bump disappears",
+      "Low-frequency noise suppression gets weaker while the bump stays the same",
+      "The free-running noise curve rises across all offsets"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Delay adds phase lag $2\\pi f\\tau$ that grows with frequency. At the unity-gain frequency that eats phase margin, so noise is amplified there more (taller bump). When the margin reaches 0°, the loop oscillates. Gain far below the bandwidth is almost unchanged.",
+     "hint": "Delay is pure phase lag that grows with frequency."
+    },
+    {
+     "id": "lp-sim2",
+     "type": "mcq",
+     "prompt": "In the servo simulator, moving the PI corner from far below the unity-gain frequency up close to it mainly…",
+     "choices": [
+      "cuts phase margin and makes the servo bump taller",
+      "raises the loop bandwidth to the PI corner frequency",
+      "removes the integrator so steady-state error returns",
+      "lowers the free-running noise of the laser itself"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "The PI zero adds up to 90° of extra lag below the corner. Near unity gain that lag reduces phase margin, so peaking grows. Kept a decade below, it adds low-frequency gain with little cost.",
+     "hint": "The integrator's extra 90° lag extends up to its corner."
     }
    ]
   },
@@ -635,7 +777,7 @@
      "id": "chain-1",
      "title": "One equation for the whole bench",
      "minutes": 10,
-     "body": "# The chain\nHP 8168D → paddles → **Brimrose AOM** (+$f_\\text{AOM}$, 400–500 MHz) → coupler with comb light → **ITU Ch.34 filter** → $f_\\text{opt}$ detector → beat → **50 MHz low-pass** → **OPL #2** → AOM driver tuning voltage.\n\nThe light leaving the AOM is what's locked:\n$$\\nu_\\text{out}=\\nu_\\text{laser}+f_\\text{AOM}=n f_\\text{rep}+f_\\text{ceo}\\pm f_\\text{target}.$$\nThe laser itself still drifts; the AOM absorbs the drift (within ±50 MHz) so $\\nu_\\text{out}$ stays on the tooth + offset. Your experiment gets light from after the AOM.\n\n## Knowing every term\n| Term | Known from | Uncertainty |\n|---|---|---|\n| $f_\\text{rep}$ | OPL #1 DDS, GPS | GPS-level |\n| $f_\\text{ceo}$ | FPGA lock target | Exact (sign must be known) |\n| $f_\\text{target}$ | OPL #2 DDS | Exact |\n| $n$ | Wavemeter reading ÷ $f_\\text{rep}$ | Needs < ±50 MHz reading |\n| ± sign | Beat direction test | Must be determined |\n\n## Finding the sign of the beat\nIncrease the laser (or AOM) frequency slightly and watch the beat. If $f_b$ **rises**, the light is **above** the tooth (+); if it **falls**, it's below (−). Or step $f_\\text{rep}$ slightly: the tooth moves by $n\\,\\delta f_\\text{rep}$ and the beat moves the opposite way if the light is above.\n\n## Choosing the target frequency\n- Keep it away from DC and 1/f noise, and from $f_\\text{rep}/2=50$ MHz, where the beat and its image $f_\\text{rep}-f_b$ meet.\n- 25 MHz is a sensible choice: the image sits at 75 MHz, cleanly removed by your 50 MHz low-pass.\n- The target must be inside the OPL range (≥10 MHz).\n\n## Why the image filter matters\nWithout it, both 25 MHz and 75 MHz reach the PFD. The OPL could lock to the wrong one, or the second one could corrupt the phase detector. The 50 MHz low-pass guarantees only one beat.\n\n## Hopping\nWhen the OPL output nears a limit, step the target so the lock moves to the equivalent point on the other side (with a 100 MHz tooth spacing and ±50 MHz AOM range, jumps of 50 MHz keep the AOM inside its band), wait, and mark the data. Because every term above is known, $\\nu_\\text{out}$ remains known after each hop.\n\n## What each instrument confirms\n- **8563E:** beat present, SNR ≥ 30 dB in 100 kHz, image removed, lock clean.\n- **Rigol:** phase records, cycle slips, long-term behavior.\n- **Wavemeter (when you have it):** $n$."
+     "body": "# The chain\nHP 8168D → paddles → **Brimrose AOM** (+$f_\\text{AOM}$, 400–500 MHz) → coupler with comb light → **ITU Ch.34 filter** → $f_\\text{opt}$ detector → beat → **50 MHz low-pass** → **OPL #2** → AOM driver tuning voltage.\n\n[[diagram:lock-chain]]\n\n\nThe light leaving the AOM is what's locked:\n$$\\nu_\\text{out}=\\nu_\\text{laser}+f_\\text{AOM}=n f_\\text{rep}+f_\\text{ceo}\\pm f_\\text{target}.$$\nThe laser itself still drifts; the AOM absorbs the drift (within ±50 MHz) so $\\nu_\\text{out}$ stays on the tooth + offset. Your experiment gets light from after the AOM.\n\n## Knowing every term\n| Term | Known from | Uncertainty |\n|---|---|---|\n| $f_\\text{rep}$ | OPL #1 DDS, GPS | GPS-level |\n| $f_\\text{ceo}$ | FPGA lock target | Exact (sign must be known) |\n| $f_\\text{target}$ | OPL #2 DDS | Exact |\n| $n$ | Wavemeter reading ÷ $f_\\text{rep}$ | Needs < ±50 MHz reading |\n| ± sign | Beat direction test | Must be determined |\n\n## Finding the sign of the beat\nIncrease the laser (or AOM) frequency slightly and watch the beat. If $f_b$ **rises**, the light is **above** the tooth (+); if it **falls**, it's below (−). Or step $f_\\text{rep}$ slightly: the tooth moves by $n\\,\\delta f_\\text{rep}$ and the beat moves the opposite way if the light is above.\n\n## Choosing the target frequency\n- Keep it away from DC and 1/f noise, and from $f_\\text{rep}/2=50$ MHz, where the beat and its image $f_\\text{rep}-f_b$ meet.\n- 25 MHz is a sensible choice: the image sits at 75 MHz, cleanly removed by your 50 MHz low-pass.\n- The target must be inside the OPL range (≥10 MHz).\n\n## Why the image filter matters\nWithout it, both 25 MHz and 75 MHz reach the PFD. The OPL could lock to the wrong one, or the second one could corrupt the phase detector. The 50 MHz low-pass guarantees only one beat.\n\n## Hopping\nWhen the OPL output nears a limit, step the target so the lock moves to the equivalent point on the other side (with a 100 MHz tooth spacing and ±50 MHz AOM range, jumps of 50 MHz keep the AOM inside its band), wait, and mark the data. Because every term above is known, $\\nu_\\text{out}$ remains known after each hop.\n\n## What each instrument confirms\n- **8563E:** beat present, SNR ≥ 30 dB in 100 kHz, image removed, lock clean.\n- **Rigol:** phase records, cycle slips, long-term behavior.\n- **Wavemeter (when you have it):** $n$."
     }
    ],
    "questions": [
@@ -729,8 +871,290 @@
      "followups": [],
      "difficulty": 2,
      "hint": "Aim for about 8 points. Start with: Comb equation with offset"
+    },
+    {
+     "id": "chd-1",
+     "type": "diagram",
+     "diagram": "lock-chain",
+     "ask": 1,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Laser-to-comb lock chain**: which block is hidden?",
+     "hint": "Sets the polarization before a part that cares about it.",
+     "solution": "**Polarization paddles.** The paddles align polarization for the Brimrose AOM and for the beat with the comb; beat power follows the polarization overlap."
+    },
+    {
+     "id": "chd-2",
+     "type": "diagram",
+     "diagram": "lock-chain",
+     "ask": 2,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Laser-to-comb lock chain**: which block is hidden?",
+     "hint": "Shifts the light by a few hundred MHz and is the fast actuator.",
+     "solution": "**Brimrose AOM.** The fiber AOM adds its drive frequency (+400 to 500 MHz) to the light. The lock moves this shift."
+    },
+    {
+     "id": "chd-3",
+     "type": "diagram",
+     "diagram": "lock-chain",
+     "ask": 3,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Laser-to-comb lock chain**: which block is hidden?",
+     "hint": "Its tuning voltage comes from the servo.",
+     "solution": "**AOM driver (VCO).** A voltage-controlled oscillator: OPL #2 output sets the RF frequency that drives the AOM."
+    },
+    {
+     "id": "chd-4",
+     "type": "diagram",
+     "diagram": "lock-chain",
+     "ask": 5,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Laser-to-comb lock chain**: which block is hidden?",
+     "hint": "Puts two lights on one fiber so they can beat.",
+     "solution": "**3 dB coupler.** It combines the shifted laser light with the comb light."
+    },
+    {
+     "id": "chd-5",
+     "type": "diagram",
+     "diagram": "lock-chain",
+     "ask": 6,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Laser-to-comb lock chain**: which block is hidden?",
+     "hint": "The frequency ruler.",
+     "solution": "**FFC-100 comb.** The comb gives teeth at $f_\\text{ceo}+n f_\\text{rep}$; the laser is locked to an offset from the nearest tooth."
+    },
+    {
+     "id": "chd-6",
+     "type": "diagram",
+     "diagram": "lock-chain",
+     "ask": 7,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Laser-to-comb lock chain**: which block is hidden?",
+     "hint": "Throws away comb light far from the laser.",
+     "solution": "**ITU Ch.34 filter.** The optical bandpass keeps only teeth near the laser, so the detector isn't saturated by the whole comb and far teeth add no noise."
+    },
+    {
+     "id": "chd-7",
+     "type": "diagram",
+     "diagram": "lock-chain",
+     "ask": 8,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Laser-to-comb lock chain**: which block is hidden?",
+     "hint": "Converts the optical beat into an RF signal.",
+     "solution": "**f_opt photodetector.** It outputs the beat between the laser and the comb teeth that reach it."
+    },
+    {
+     "id": "chd-8",
+     "type": "diagram",
+     "diagram": "lock-chain",
+     "ask": 9,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Laser-to-comb lock chain**: which block is hidden?",
+     "hint": "Lets the wanted beat through and blocks the beats with other teeth.",
+     "solution": "**50 MHz low-pass.** With $f_\\text{rep}$ = 100 MHz, beats with the other neighboring teeth land above 50 MHz; the low-pass removes them before the OPL."
+    },
+    {
+     "id": "chd-9",
+     "type": "diagram",
+     "diagram": "lock-chain",
+     "ask": 10,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Laser-to-comb lock chain**: which block is hidden?",
+     "hint": "Compares the beat with a DDS target and drives the actuator.",
+     "solution": "**SLICE-OPL #2.** The offset phase lock: PFD against the DDS target, then PID, then the AOM driver tuning input."
+    },
+    {
+     "id": "chd-10",
+     "type": "diagram",
+     "diagram": "lock-chain",
+     "ask": 11,
+     "difficulty": 1,
+     "kind": "concept",
+     "prompt": "**Laser-to-comb lock chain**: which block is hidden?",
+     "hint": "Makes every frequency in the chain traceable.",
+     "solution": "**GPS 10 MHz.** The reference that clocks the OPL DDS, so the locked offset is known absolutely."
     }
    ]
   }
- ]
+ ],
+ "diagrams": {
+  "opl-inside": {
+   "title": "Inside the SLICE-OPL",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 340\" width=\"640\" height=\"340\"><rect width=\"100%\" height=\"100%\" fill=\"#0b1128\"/><style>\n.b{fill:#16214a;stroke:#3fd0ff;stroke-width:2}.b2{fill:#1d1a3f;stroke:#a07cff;stroke-width:2}.b3{fill:#12301f;stroke:#36d399;stroke-width:2}.b4{fill:#33240c;stroke:#ffb547;stroke-width:2}\n.t{fill:#e8ecff;font:600 15px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}\n.s{fill:#9aa3c7;font:500 12px system-ui,sans-serif;text-anchor:middle}\n.a{fill:none;stroke:#7f8fc4;stroke-width:2.2;stroke-dasharray:7 6;animation:fl 1.1s linear infinite}\n.o{fill:none;stroke:#ff8a3d;stroke-width:2.6;stroke-dasharray:7 6;animation:fl .9s linear infinite}\n.r{fill:none;stroke:#36d399;stroke-width:2.2;stroke-dasharray:7 6;animation:fl 1.1s linear infinite}\n@keyframes fl{to{stroke-dashoffset:-26}}\n</style>\n<defs><marker id=\"m\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#9aa3c7\"/></marker></defs><rect class=\"b4\" x=\"15\" y=\"30\" width=\"130\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"80.0\" y=\"58.0\">Beat input</text><text class=\"s\" x=\"80.0\" y=\"101\">−10…+10 dBm</text><rect class=\"b\" x=\"175\" y=\"30\" width=\"130\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"240.0\" y=\"58.0\">N1 prescaler</text><text class=\"s\" x=\"240.0\" y=\"101\">keep f/N1 &lt; 175 MHz</text><rect class=\"b\" x=\"335\" y=\"30\" width=\"120\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"395.0\" y=\"58.0\">N2 divider</text><rect class=\"b2\" x=\"485\" y=\"30\" width=\"140\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"555.0\" y=\"49.0\">Phase-freq</text><text class=\"t\" x=\"555.0\" y=\"67.0\">detector</text><rect class=\"b\" x=\"485\" y=\"150\" width=\"140\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"555.0\" y=\"178.0\">M2 divider</text><rect class=\"b2\" x=\"335\" y=\"150\" width=\"120\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"395.0\" y=\"178.0\">DDS</text><text class=\"s\" x=\"395.0\" y=\"221\">sets the target</text><rect class=\"b3\" x=\"175\" y=\"150\" width=\"130\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"240.0\" y=\"169.0\">Reference</text><text class=\"t\" x=\"240.0\" y=\"187.0\">(TCXO / GPS)</text><rect class=\"b\" x=\"485\" y=\"265\" width=\"140\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"555.0\" y=\"284.0\">PID loop</text><text class=\"t\" x=\"555.0\" y=\"302.0\">filter</text><rect class=\"b\" x=\"335\" y=\"265\" width=\"120\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"395.0\" y=\"284.0\">Output</text><text class=\"t\" x=\"395.0\" y=\"302.0\">limits</text><rect class=\"b4\" x=\"175\" y=\"265\" width=\"130\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"240.0\" y=\"284.0\">Actuator</text><text class=\"t\" x=\"240.0\" y=\"302.0\">(AOM tuning)</text><path class=\"a\" d=\"M145,58 L173,58\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M305,58 L333,58\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M455,58 L483,58\" marker-end=\"url(#m)\"/><path class=\"r\" d=\"M305,178 L333,178\" marker-end=\"url(#m)\"/><path class=\"r\" d=\"M455,178 L483,178\" marker-end=\"url(#m)\"/><path class=\"r\" d=\"M555,150 L555,88\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M625,58 L632,58 L632,293 L627,293\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M485,293 L457,293\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M335,293 L307,293\" marker-end=\"url(#m)\"/></svg>",
+   "w": 640,
+   "h": 340,
+   "boxes": [
+    {
+     "x": 15,
+     "y": 30,
+     "w": 130,
+     "h": 56,
+     "label": "Beat input"
+    },
+    {
+     "x": 175,
+     "y": 30,
+     "w": 130,
+     "h": 56,
+     "label": "N1 prescaler"
+    },
+    {
+     "x": 335,
+     "y": 30,
+     "w": 120,
+     "h": 56,
+     "label": "N2 divider"
+    },
+    {
+     "x": 485,
+     "y": 30,
+     "w": 140,
+     "h": 56,
+     "label": "Phase-freq detector"
+    },
+    {
+     "x": 485,
+     "y": 150,
+     "w": 140,
+     "h": 56,
+     "label": "M2 divider"
+    },
+    {
+     "x": 335,
+     "y": 150,
+     "w": 120,
+     "h": 56,
+     "label": "DDS"
+    },
+    {
+     "x": 175,
+     "y": 150,
+     "w": 130,
+     "h": 56,
+     "label": "Reference (TCXO / GPS)"
+    },
+    {
+     "x": 485,
+     "y": 265,
+     "w": 140,
+     "h": 56,
+     "label": "PID loop filter"
+    },
+    {
+     "x": 335,
+     "y": 265,
+     "w": 120,
+     "h": 56,
+     "label": "Output limits"
+    },
+    {
+     "x": 175,
+     "y": 265,
+     "w": 130,
+     "h": 56,
+     "label": "Actuator (AOM tuning)"
+    }
+   ]
+  },
+  "lock-chain": {
+   "title": "Laser-to-comb lock chain",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 660 450\" width=\"660\" height=\"450\"><rect width=\"100%\" height=\"100%\" fill=\"#0b1128\"/><style>\n.b{fill:#16214a;stroke:#3fd0ff;stroke-width:2}.b2{fill:#1d1a3f;stroke:#a07cff;stroke-width:2}.b3{fill:#12301f;stroke:#36d399;stroke-width:2}.b4{fill:#33240c;stroke:#ffb547;stroke-width:2}\n.t{fill:#e8ecff;font:600 15px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}\n.s{fill:#9aa3c7;font:500 12px system-ui,sans-serif;text-anchor:middle}\n.a{fill:none;stroke:#7f8fc4;stroke-width:2.2;stroke-dasharray:7 6;animation:fl 1.1s linear infinite}\n.o{fill:none;stroke:#ff8a3d;stroke-width:2.6;stroke-dasharray:7 6;animation:fl .9s linear infinite}\n.r{fill:none;stroke:#36d399;stroke-width:2.2;stroke-dasharray:7 6;animation:fl 1.1s linear infinite}\n@keyframes fl{to{stroke-dashoffset:-26}}\n</style>\n<defs><marker id=\"m\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"#9aa3c7\"/></marker></defs><rect class=\"b\" x=\"15\" y=\"30\" width=\"120\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"75.0\" y=\"51.0\">HP 8168D</text><text class=\"t\" x=\"75.0\" y=\"69.0\">laser</text><rect class=\"b\" x=\"165\" y=\"30\" width=\"120\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"225.0\" y=\"51.0\">Polarization</text><text class=\"t\" x=\"225.0\" y=\"69.0\">paddles</text><rect class=\"b4\" x=\"315\" y=\"30\" width=\"130\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"380.0\" y=\"51.0\">Brimrose</text><text class=\"t\" x=\"380.0\" y=\"69.0\">AOM</text><text class=\"s\" x=\"380.0\" y=\"105\">+400…500 MHz</text><rect class=\"b4\" x=\"315\" y=\"150\" width=\"130\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"380.0\" y=\"169.0\">AOM driver</text><text class=\"t\" x=\"380.0\" y=\"187.0\">(VCO)</text><rect class=\"b3\" x=\"485\" y=\"30\" width=\"160\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"565.0\" y=\"51.0\">To experiment</text><text class=\"t\" x=\"565.0\" y=\"69.0\">(1×4 splitter)</text><rect class=\"b\" x=\"485\" y=\"150\" width=\"160\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"565.0\" y=\"178.0\">3 dB coupler</text><rect class=\"b2\" x=\"485\" y=\"260\" width=\"160\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"565.0\" y=\"279.0\">FFC-100</text><text class=\"t\" x=\"565.0\" y=\"297.0\">comb</text><rect class=\"b\" x=\"255\" y=\"260\" width=\"160\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"335.0\" y=\"279.0\">ITU Ch.34</text><text class=\"t\" x=\"335.0\" y=\"297.0\">filter</text><rect class=\"b\" x=\"15\" y=\"260\" width=\"175\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"102.5\" y=\"279.0\">f_opt</text><text class=\"t\" x=\"102.5\" y=\"297.0\">photodetector</text><rect class=\"b\" x=\"15\" y=\"352\" width=\"175\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"102.5\" y=\"371.0\">50 MHz</text><text class=\"t\" x=\"102.5\" y=\"389.0\">low-pass</text><rect class=\"b2\" x=\"255\" y=\"352\" width=\"160\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"335.0\" y=\"380.0\">SLICE-OPL #2</text><text class=\"s\" x=\"335.0\" y=\"423\">DDS target, e.g. 25 MHz</text><rect class=\"b3\" x=\"485\" y=\"352\" width=\"160\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"565.0\" y=\"380.0\">GPS 10 MHz</text><path class=\"o\" d=\"M135,60 L163,60\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M285,60 L313,60\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M445,60 L483,60\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M445,75 L470,75 L470,178 L483,178\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M565,260 L565,208\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M485,190 L430,230 L335,258\" marker-end=\"url(#m)\"/><path class=\"o\" d=\"M255,288 L192,288\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M100,316 L100,350\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M190,380 L253,380\" marker-end=\"url(#m)\"/><path class=\"r\" d=\"M485,380 L417,380\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M380,352 L380,208\" marker-end=\"url(#m)\"/><path class=\"a\" d=\"M380,150 L380,92\" marker-end=\"url(#m)\"/><text class=\"s\" x=\"330\" y=\"442\">light (orange) · RF (gray) · reference (green)</text></svg>",
+   "w": 660,
+   "h": 450,
+   "boxes": [
+    {
+     "x": 15,
+     "y": 30,
+     "w": 120,
+     "h": 60,
+     "label": "HP 8168D laser"
+    },
+    {
+     "x": 165,
+     "y": 30,
+     "w": 120,
+     "h": 60,
+     "label": "Polarization paddles"
+    },
+    {
+     "x": 315,
+     "y": 30,
+     "w": 130,
+     "h": 60,
+     "label": "Brimrose AOM"
+    },
+    {
+     "x": 315,
+     "y": 150,
+     "w": 130,
+     "h": 56,
+     "label": "AOM driver (VCO)"
+    },
+    {
+     "x": 485,
+     "y": 30,
+     "w": 160,
+     "h": 60,
+     "label": "To experiment (1×4 splitter)"
+    },
+    {
+     "x": 485,
+     "y": 150,
+     "w": 160,
+     "h": 56,
+     "label": "3 dB coupler"
+    },
+    {
+     "x": 485,
+     "y": 260,
+     "w": 160,
+     "h": 56,
+     "label": "FFC-100 comb"
+    },
+    {
+     "x": 255,
+     "y": 260,
+     "w": 160,
+     "h": 56,
+     "label": "ITU Ch.34 filter"
+    },
+    {
+     "x": 15,
+     "y": 260,
+     "w": 175,
+     "h": 56,
+     "label": "f_opt photodetector"
+    },
+    {
+     "x": 15,
+     "y": 352,
+     "w": 175,
+     "h": 56,
+     "label": "50 MHz low-pass"
+    },
+    {
+     "x": 255,
+     "y": 352,
+     "w": 160,
+     "h": 56,
+     "label": "SLICE-OPL #2"
+    },
+    {
+     "x": 485,
+     "y": 352,
+     "w": 160,
+     "h": 56,
+     "label": "GPS 10 MHz"
+    }
+   ]
+  }
+ }
 }

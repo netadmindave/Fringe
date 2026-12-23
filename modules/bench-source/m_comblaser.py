@@ -1,6 +1,6 @@
 from common import *
 
-begin('bench-comb-laser', 'Comb & Laser: Vescent FFC-100, SLICE-FPGA, SLICE-OPL, HP 8168D', '🌈', '#a07cff', '1.0.1',
+begin('bench-comb-laser', 'Comb & Laser: Vescent FFC-100, SLICE-FPGA, SLICE-OPL, HP 8168D', '🌈', '#a07cff', '1.1.0',
       r"Your comb, its digital lock box, the offset phase-lock servos and the tunable laser: how each works, what every setting means, "
       r"what a correct configuration looks like, their limits, and how they fit together to put the laser on a GPS-referenced comb tooth.")
 
@@ -171,6 +171,8 @@ Hold an RF beat at a **target frequency** set by its internal DDS, by feeding ba
 4. **Reference:** the internal **DDS** (clocked by its TCXO or an **external clock**, e.g., GPS 10 MHz) or an external reference (10–300 MHz, −10 to +10 dBm), divided by **M2**.
 5. **PID loop filter** → output (±10 V range, with **user voltage limits**) → actuator.
 
+[[diagram:opl-inside]]
+
 A PFD acts as a **frequency** detector when the beat is far from target (it pushes the right way) and a **phase** detector once close. That's why your error swings through zero as the beat crosses the target.
 
 ## The screens
@@ -267,6 +269,30 @@ OR('op-11', r"Explain, step by step, how you lock OPL #2 to put the AOM-shifted 
    r"""Set PLL output limits to the Brimrose tuning input's range and Sweep channel = PLL. Reference: DDS, clocked from GPS. Enter the target (e.g., 25 MHz); the OPL picks range and dividers. Make sure the beat is −10 to +10 dBm with ≥30 dB SNR in 100 kHz, and that the 50 MHz low-pass removes the $f_\text{rep}-f_b$ image. PLL/AUX = PLL. Sweep = Tune; adjust Bias (AOM frequency) and Range until the error crosses zero high→low; press Invert if it's low→high. Sweep off, Servo enable. Green = locked; confirm on the 8563E that the beat sits at 25 MHz with sensible servo bumps. Tune: gain to oscillation, back off 20 dB, PI corner, LFGL on. Then the lock-hop software watches the PLL output near the limits.""",
    ['Output limits match the actuator', 'GPS-referenced DDS target', 'Beat level and SNR check, image filtered', 'Tune sweep: zero crossing high to low, Invert if needed', 'Enable servo; green means locked', 'Verify on the spectrum analyzer', 'PID: gain, back off, PI, LFGL'])
 
+DG('opl-inside')
+DQ('opd', 'opl-inside', [
+ ('Beat input', 'Its level must sit between −10 and +10 dBm.',
+  r"The RF beat being locked. Too weak gives cycle slips and a '---' readout; too strong distorts."),
+ ('N1 prescaler', 'Divides first, so the frequency reaching the next stage stays under 175 MHz.',
+  r"The prescaler keeps $f_\text{in}/N_1<175$ MHz. Dividing also divides phase excursions, which widens the capture range."),
+ ('N2 divider', 'A second divider on the signal side, right before the comparison.',
+  r"It divides the prescaled beat before the phase-frequency detector."),
+ ('Phase-freq detector', 'Compares the divided beat with the divided reference.',
+  r"The PFD steers by frequency when the beat is far from target and by phase once it is close, so the lock pulls in from far away."),
+ ('M2 divider', 'Divides the reference side before the comparison.',
+  r"The reference-side divider; the target frequency setting chooses it automatically."),
+ ('DDS', 'This block sets the target frequency.',
+  r"The direct digital synthesizer makes the reference frequency, so it sets where the beat is locked."),
+ ('Reference (TCXO / GPS)', 'The clock that the target frequency is made from.',
+  r"The DDS clock. With the GPS 10 MHz as external clock, the locked beat frequency is traceable."),
+ ('PID loop filter', 'Turns the error signal into a correction.',
+  r"Proportional, integral and derivative gain shape the loop: bandwidth, steady-state error and phase margin."),
+ ('Output limits', 'Keeps the correction inside what the actuator can take.',
+  r"User voltage limits stop the output from driving the AOM tuning input out of range."),
+ ('Actuator (AOM tuning)', 'The physical thing the OPL output moves.',
+  r"OPL #2 drives the Brimrose AOM driver's tuning voltage, which shifts the laser light."),
+])
+
 # =====================================================================
 U('loop', 'Tuning locks and reading them', '🎯',
   r"PID in plain terms, integrator windup and LFGL, servo bumps, cycle slips, actuator range, and offloading the AOM.")
@@ -282,6 +308,10 @@ Beat → PFD (error ∝ phase difference) → PID → actuator (AOM frequency) �
 | D (PD corner) | Phase lead near bandwidth, more margin | Amplifies high-frequency noise |
 
 A phase lock is already "integrating" once (phase is the integral of frequency, and the AOM is a frequency actuator), so the loop has a natural $1/f$ slope. Adding the PI integrator makes it $1/f^2$ at low frequency: excellent tracking of drift, but less phase margin.
+
+## Try it
+Slide the loop bandwidth, PI corner and delay. Watch the servo bump grow as phase margin shrinks, and find the delay that makes the loop unstable.
+[[widget:servo]]
 
 ## Windup and LFGL
 When the actuator saturates (rail), the integrator keeps integrating error. When the beat comes back, the stored integral overshoots, and the loop can swing rail to rail (limit cycle). **LFGL** caps the low-frequency integral gain, so stored error stays bounded. **Trigger in → integrator hold** lets you freeze the integrator during a deliberate jump.
@@ -335,6 +365,21 @@ MC('lp-6', r"In a correct lock, where should the OPL's PLL output bar sit?",
    r"Exactly at 0 V, since the error signal must be zero",
    r"The output is the actuator command. Near a limit, the loop has no room left and will lose lock as the laser drifts. Zero error doesn't mean zero output: the output holds whatever the actuator needs.",
    "The output is the actuator command, not the error.")
+
+MC('lp-sim1', r"In the servo simulator, you raise the loop delay at a fixed loop bandwidth. What happens first, before the loop goes unstable?",
+   r"Phase margin drops and the servo bump near the unity-gain frequency grows",
+   r"The unity-gain frequency moves lower and the servo bump disappears",
+   r"Low-frequency noise suppression gets weaker while the bump stays the same",
+   r"The free-running noise curve rises across all offsets",
+   r"Delay adds phase lag $2\pi f\tau$ that grows with frequency. At the unity-gain frequency that eats phase margin, so noise is amplified there more (taller bump). When the margin reaches 0°, the loop oscillates. Gain far below the bandwidth is almost unchanged.",
+   "Delay is pure phase lag that grows with frequency.", d=2)
+MC('lp-sim2', r"In the servo simulator, moving the PI corner from far below the unity-gain frequency up close to it mainly…",
+   r"cuts phase margin and makes the servo bump taller",
+   r"raises the loop bandwidth to the PI corner frequency",
+   r"removes the integrator so steady-state error returns",
+   r"lowers the free-running noise of the laser itself",
+   r"The PI zero adds up to 90° of extra lag below the corner. Near unity gain that lag reduces phase margin, so peaking grows. Kept a decade below, it adds low-frequency gain with little cost.",
+   "The integrator's extra 90° lag extends up to its corner.", d=2)
 
 # =====================================================================
 U('hp8168', 'The HP 8168D tunable laser', '🔦',
@@ -418,6 +463,9 @@ L('chain-1', 'One equation for the whole bench', 10, r"""
 # The chain
 HP 8168D → paddles → **Brimrose AOM** (+$f_\text{AOM}$, 400–500 MHz) → coupler with comb light → **ITU Ch.34 filter** → $f_\text{opt}$ detector → beat → **50 MHz low-pass** → **OPL #2** → AOM driver tuning voltage.
 
+[[diagram:lock-chain]]
+
+
 The light leaving the AOM is what's locked:
 $$\nu_\text{out}=\nu_\text{laser}+f_\text{AOM}=n f_\text{rep}+f_\text{ceo}\pm f_\text{target}.$$
 The laser itself still drifts; the AOM absorbs the drift (within ±50 MHz) so $\nu_\text{out}$ stays on the tooth + offset. Your experiment gets light from after the AOM.
@@ -480,3 +528,27 @@ NQ('ch-5', r"The locked light is at $n f_\text{rep}+f_\text{target}$ with $n=1{,
 OR('ch-6', r"Your committee asks: 'How do you know the absolute frequency of the light in your interferometer?' Answer for your bench.",
    r"""The light after the AOM is phase-locked to a comb tooth plus a known offset: $\nu=n f_\text{rep}+f_\text{ceo}\pm f_\text{target}$. $f_\text{rep}$ is locked to a GPS-referenced DDS (OPL #1), $f_\text{ceo}$ is locked by the FPGA, and $f_\text{target}$ is set by OPL #2's DDS, so all RF terms are traceable to GPS. The sign comes from moving the laser and watching the beat direction. The tooth number $n$ needs a coarse frequency reading better than ±50 MHz (a wavemeter like the WA-7600); the 8168D's own ~0.1 nm accuracy isn't enough. The ITU Ch.34 filter restricts which teeth can beat, and a 50 MHz low-pass picks one of the two beats. During hops the target steps by known amounts, so ν stays known.""",
    ['Comb equation with offset', 'f_rep locked to GPS', 'f_ceo locked', 'Target from DDS', 'Sign from beat direction', 'Tooth number from wavemeter better than ±50 MHz', 'Image filtering', 'Hops keep ν known'])
+
+DG('lock-chain')
+DQ('chd', 'lock-chain', [
+ ('Polarization paddles', 'Sets the polarization before a part that cares about it.',
+  r"The paddles align polarization for the Brimrose AOM and for the beat with the comb; beat power follows the polarization overlap."),
+ ('Brimrose AOM', 'Shifts the light by a few hundred MHz and is the fast actuator.',
+  r"The fiber AOM adds its drive frequency (+400 to 500 MHz) to the light. The lock moves this shift."),
+ ('AOM driver (VCO)', 'Its tuning voltage comes from the servo.',
+  r"A voltage-controlled oscillator: OPL #2 output sets the RF frequency that drives the AOM."),
+ ('3 dB coupler', 'Puts two lights on one fiber so they can beat.',
+  r"It combines the shifted laser light with the comb light."),
+ ('FFC-100 comb', 'The frequency ruler.',
+  r"The comb gives teeth at $f_\text{ceo}+n f_\text{rep}$; the laser is locked to an offset from the nearest tooth."),
+ ('ITU Ch.34 filter', 'Throws away comb light far from the laser.',
+  r"The optical bandpass keeps only teeth near the laser, so the detector isn't saturated by the whole comb and far teeth add no noise."),
+ ('f_opt photodetector', 'Converts the optical beat into an RF signal.',
+  r"It outputs the beat between the laser and the comb teeth that reach it."),
+ ('50 MHz low-pass', 'Lets the wanted beat through and blocks the beats with other teeth.',
+  r"With $f_\text{rep}$ = 100 MHz, beats with the other neighboring teeth land above 50 MHz; the low-pass removes them before the OPL."),
+ ('SLICE-OPL #2', 'Compares the beat with a DDS target and drives the actuator.',
+  r"The offset phase lock: PFD against the DDS target, then PID, then the AOM driver tuning input."),
+ ('GPS 10 MHz', 'Makes every frequency in the chain traceable.',
+  r"The reference that clocks the OPL DDS, so the locked offset is known absolutely."),
+])
