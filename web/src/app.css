@@ -132,3 +132,6 @@ canvas.fx{position:fixed;inset:0;pointer-events:none;z-index:25}
 .fixn{margin-top:10px;padding:8px 10px;border-radius:10px;background:#ffb5471a;border:1px solid #ffb54766;font-size:.92rem}
 img.fig{display:block;max-width:100%;height:auto;margin:10px auto;border-radius:8px;background:#fff}
 code{overflow-wrap:anywhere;word-break:break-all}
+
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}.hrow h2{margin-bottom:8px}
+.arr{display:flex;gap:6px;margin-top:10px}.arr .btn{flex:1}.arr .btn[disabled]{opacity:.35}
