@@ -20,6 +20,8 @@ Three bench-equipment modules: `bench-instruments` (HP 8563E spectrum analyzer a
 
 `modules/index-materials.fringe.json` covers refractive index and optical materials for candidacy prep: 16 units from the complex index and Lorentz/Drude models through glass science, dn/dT, index measurement and absolute index/thickness metrology at 1550 nm, plus every index/materials question from the qual module (tagged `qual`). Its source is in `modules/materials-source/`; run `python3 build_materials.py` to rebuild it.
 
+`modules/metrology-errors.fringe.json` covers errors, uncertainty and error budgets (GUM Type A/B, distributions, propagation and correlation, Monte Carlo, expanded uncertainty, budget allocation, Allan deviation, fits, systematics, interferometer error sources, traceability). Source: `modules/metrology-source/`; run `python3 build_metrology.py`.
+
 The module format is documented in the app under Settings → Module format.
 
 ## Build
