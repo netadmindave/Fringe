@@ -925,7 +925,7 @@ const SPEC=`A module is one JSON file. Import it from **Home → Import module**
 | \`description\`, \`icon\`, \`color\`, \`author\`, \`moduleVersion\` | optional |
 | \`units[]\` | each has \`id\`, \`title\`, \`icon\`, \`summary\`, \`lessons[]\`, \`questions[]\` |
 
-**Lessons** have \`id\`, \`title\`, \`minutes\` and \`body\`. The body is Markdown (headings, lists, tables, \`>\` callouts) with LaTeX: \`$...$\` inline and \`$$...$$\` display. Embed a built-in simulator with \`[[widget:comb]]\`, \`[[widget:aom]]\`, \`[[widget:mzi]]\`, \`[[widget:iq]]\`, \`[[widget:db]]\`, \`[[widget:alias]]\`, \`[[widget:rbw]]\`, \`[[widget:poincare]]\`, \`[[widget:servo]]\`, \`[[widget:lorentz]]\` or \`[[widget:nbudget]]\` (in lessons, prompts or solutions), and a labeled diagram with \`[[diagram:ID]]\`. **Diagram questions** (\`type: \"diagram\"\`, \`diagram\`, \`ask\`) hide one labeled box of a module-level diagram (\`diagrams: {ID: {svg, w, h, boxes:[{x,y,w,h,label}]}}\`) and ask you to name it.
+**Lessons** have \`id\`, \`title\`, \`minutes\` and \`body\`. The body is Markdown (headings, lists, tables, \`>\` callouts) with LaTeX: \`$...$\` inline and \`$$...$$\` display. Embed a built-in simulator with \`[[widget:comb]]\`, \`[[widget:aom]]\`, \`[[widget:mzi]]\`, \`[[widget:iq]]\`, \`[[widget:db]]\`, \`[[widget:alias]]\`, \`[[widget:rbw]]\`, \`[[widget:poincare]]\`, \`[[widget:servo]]\`, \`[[widget:lorentz]]\`, \`[[widget:nbudget]]\`, \`[[widget:avgsim]]\` or \`[[widget:allan]]\` (in lessons, prompts or solutions), and a labeled diagram with \`[[diagram:ID]]\`. **Diagram questions** (\`type: \"diagram\"\`, \`diagram\`, \`ask\`) hide one labeled box of a module-level diagram (\`diagrams: {ID: {svg, w, h, boxes:[{x,y,w,h,label}]}}\`) and ask you to name it.
 
 **Questions** all have \`id\`, \`type\`, \`prompt\`, and optional \`difficulty\` (1–3), \`explain\`, \`hint\`, \`tags\` and \`kind\` (\`"concept"\` or \`"math"\`; if left out, numeric questions count as math and the rest as concepts):
 - \`mcq\`: \`choices[]\` plus \`answer\` (0-based index)
@@ -1042,6 +1042,44 @@ const WIDGETS={
     out.innerHTML=`Displayed floor ≈ DANL(−151 dBm/Hz) + 10·log10(RBW) + attenuation = <b>${floor.toFixed(0)} dBm</b>. SNR ≈ <b>${(P-floor).toFixed(0)} dB in ${fmtF(R)}</b>.
      Mixer level ${mixer} dBm ${comp?'<span style="color:#ff5c7a">— above −5 dBm: compression and false harmonics. Add attenuation.</span>':mixer>-30?'(OK, but distortion products may show).':'(clean).'}
      Sweep time ≈ 2.5·Span/RBW² ≈ <b>${sw}</b>${st<0.05?' (the analyzer won\'t go below ~50 ms)':''}. ${R<S/600?'RBW is narrower than one display bucket: use the peak detector so the peak isn\'t missed.':''}`}
+  draw();},
+ avgsim(el){
+  el.innerHTML='<div class="wt">Averaging fixes noise, not bias</div>';const {g,w,h}=mkCanvas(el,200);
+  const sg=slider(el,'Noise per reading σ',0.2,3,0.1,1,v=>(+v).toFixed(1),draw),bi=slider(el,'Hidden bias',-2,2,0.1,0.6,v=>(+v).toFixed(1),draw),
+        nn=slider(el,'Readings N',1,3,0.05,1.3,v=>Math.round(Math.pow(10,v)),draw);
+  const b=document.createElement('button');b.className='btn';b.textContent='🎲 New data';b.style.marginTop='6px';b.onclick=()=>{seed=Math.random()*1e9|0;draw()};el.appendChild(b);
+  const out=document.createElement('div');out.className='out';el.appendChild(out);let seed=12345;
+  function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+  function gauss(){let u=0,v=0;while(!u)u=rnd();v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+  function draw(){const s0=seed;const N=Math.round(Math.pow(10,nn.v)),S=sg.v,B=bi.v;const xs=[];for(let i=0;i<N;i++)xs.push(B+S*gauss());seed=s0;
+    const m=xs.reduce((a,x)=>a+x,0)/N,sd=N>1?Math.sqrt(xs.reduce((a,x)=>a+(x-m)**2,0)/(N-1)):S,se=sd/Math.sqrt(N);
+    g.clearRect(0,0,w,h);const lo=-6,hi=6,X=v=>20+(w-40)*(v-lo)/(hi-lo);g.font='11px system-ui';
+    const bins=new Array(48).fill(0);xs.forEach(x=>{const k=Math.floor((x-lo)/(hi-lo)*48);if(k>=0&&k<48)bins[k]++});const bm=Math.max(1,...bins);
+    bins.forEach((c,k)=>{const x=X(lo+(hi-lo)*k/48),bw=(w-40)/48;g.fillStyle='#2a3a6a';g.fillRect(x,150-110*c/bm,bw-1,110*c/bm)});
+    g.strokeStyle='#36d399';g.lineWidth=2;g.beginPath();g.moveTo(X(0),20);g.lineTo(X(0),158);g.stroke();g.fillStyle='#36d399';g.fillText('true value',X(0)+4,30);
+    g.fillStyle='rgba(63,208,255,.25)';g.fillRect(X(m-2*se),160,X(m+2*se)-X(m-2*se),18);g.strokeStyle='#3fd0ff';g.beginPath();g.moveTo(X(m),156);g.lineTo(X(m),182);g.stroke();
+    g.fillStyle='#3fd0ff';g.fillText('mean ± 2·SEM',Math.min(X(m)+4,w-90),194);g.lineWidth=1;
+    const hit=Math.abs(m)<=2*se;
+    out.innerHTML=`Mean ${m.toFixed(3)} ± ${(2*se).toFixed(3)} (2·SEM). The interval ${hit?'<b style="color:#36d399">covers</b>':'<b style="color:#ff5c7a">misses</b>'} the true value. More readings shrink the interval as 1/√N, but the hidden bias (${B.toFixed(1)}) never shrinks: with enough data every interval misses unless the bias is found and corrected (or included as a Type B term).`}
+  draw();},
+ allan(el){
+  el.innerHTML='<div class="wt">Allan deviation: which noise dominates when</div>';const {g,w,h}=mkCanvas(el,230);
+  const a=slider(el,'White PM (τ⁻¹)',-3,0,0.1,-1.5,v=>'10^'+(+v).toFixed(1),draw),b=slider(el,'White FM (τ^−½)',-3,0,0.1,-1,v=>'10^'+(+v).toFixed(1),draw),
+        c=slider(el,'Flicker floor (τ⁰)',-4,-1,0.1,-2.7,v=>'10^'+(+v).toFixed(1),draw),d=slider(el,'Random walk (τ^+½)',-6,-2,0.1,-4,v=>'10^'+(+v).toFixed(1),draw),
+        e=slider(el,'Linear drift (τ^+1)',-7,-3,0.1,-5,v=>'10^'+(+v).toFixed(1),draw);
+  const out=document.createElement('div');out.className='out';el.appendChild(out);
+  function draw(){const A=10**a.v,B=10**b.v,C=10**c.v,D=10**d.v,E=10**e.v;const t0=-1,t1=4,yl=-6,yh=0;
+    const f=t=>Math.sqrt((A/t)**2+B*B/t+C*C+D*D*t+(E*t)**2/2);
+    g.clearRect(0,0,w,h);g.font='11px system-ui';const X=lt=>40+(w-50)*(lt-t0)/(t1-t0),Y=ly=>10+(h-40)*(yh-ly)/(yh-yl);
+    g.strokeStyle='#22305a';for(let k=yl;k<=yh;k++){g.beginPath();g.moveTo(40,Y(k));g.lineTo(w-10,Y(k));g.stroke();g.fillStyle='#6f7bb0';g.fillText('1e'+k,4,Y(k)+4)}
+    for(let k=t0;k<=t1;k++){g.beginPath();g.moveTo(X(k),10);g.lineTo(X(k),h-30);g.stroke();g.fillText(k<0?'0.1 s':k===0?'1 s':(10**k)+' s',Math.min(X(k)-12,w-48),h-16)}
+    g.fillText('averaging time τ',w/2-40,h-3);
+    const comps=[[t=>A/t,'#6f7bb0'],[t=>B/Math.sqrt(t),'#a07cff'],[t=>C,'#ffb547'],[t=>D*Math.sqrt(t),'#ff8a3d'],[t=>E*t/Math.SQRT2,'#ff5c7a']];
+    const curve=(fn,col,lw,dash)=>{g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();for(let i=0;i<=200;i++){const lt=t0+(t1-t0)*i/200,v=Math.log10(Math.max(1e-9,fn(10**lt)));const y=Y(Math.max(yl,Math.min(yh,v)));i?g.lineTo(X(lt),y):g.moveTo(X(lt),y)}g.stroke();g.setLineDash([]);g.lineWidth=1};
+    comps.forEach(([fn,col])=>curve(fn,col,1,[3,4]));curve(f,'#36d399',2.5);
+    let best=0,bv=1e9;for(let i=0;i<=400;i++){const lt=t0+(t1-t0)*i/400,v=f(10**lt);if(v<bv){bv=v;best=lt}}
+    g.fillStyle='#36d399';g.beginPath();g.arc(X(best),Y(Math.log10(bv)),5,0,7);g.fill();
+    const tb=10**best;out.innerHTML=`Green: total Allan deviation; dashed: each noise type alone. Best averaging time ≈ <b>${tb<1?tb.toFixed(2):tb<100?tb.toFixed(1):tb.toFixed(0)} s</b>, where σ(τ) ≈ <b>${bv.toExponential(1)}</b>. Averaging past the minimum makes the result worse: drift and random walk grow with τ. Switch sample in/out faster than that time.`}
   draw();},
  lorentz(el){
   el.innerHTML='<div class="wt">Lorentz oscillator: n and κ vs frequency</div>';const {g,w,h}=mkCanvas(el,230);

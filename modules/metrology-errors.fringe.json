@@ -1,0 +1,1756 @@
+{
+ "format": "fringe-module",
+ "formatVersion": 1,
+ "author": "Built for Dave · CREOL",
+ "id": "metrology-errors",
+ "title": "Errors, Uncertainty & Error Budgets",
+ "icon": "📊",
+ "color": "#2bb8a0",
+ "moduleVersion": "1.0.0",
+ "description": "Measurement error and uncertainty for experimental optics: vocabulary, random vs systematic errors, GUM Type A and B evaluation, distributions, propagation and correlation, Monte Carlo, combined and expanded uncertainty, building and allocating error budgets, averaging and Allan deviation, least-squares fits, hunting systematics, interferometer error sources, noise-limited phase, and traceability.",
+ "units": [
+  {
+   "id": "voc",
+   "title": "The vocabulary of measurement",
+   "icon": "📖",
+   "summary": "Measurand, error vs uncertainty, accuracy, precision, trueness, resolution, repeatability and reproducibility.",
+   "lessons": [
+    {
+     "id": "voc-1",
+     "title": "Say exactly what you mean",
+     "minutes": 7,
+     "body": "# Words that committees listen for\n(From the VIM, JCGM 200, and the GUM, JCGM 100.)\n- **Measurand:** the quantity you intend to measure, **fully specified**. \"The index of fused silica\" isn't one; \"the absolute phase index of this sample, at 193.414 THz, at 77.0 K, in vacuum, for light polarized along x\" is.\n- **Error:** measured value minus true value. You never know it exactly (you don't know the true value).\n- **Uncertainty:** a parameter (usually a standard deviation) describing the spread of values that could reasonably be attributed to the measurand. You **can** evaluate it. Report uncertainty, not \"error\".\n- **Accuracy:** closeness to the true value (qualitative). **Trueness:** closeness of the **average** to the true value (systematic). **Precision:** closeness of repeated results to each other (random).\n- **Repeatability:** precision under the same conditions, short time. **Reproducibility:** precision when conditions change (operator, day, setup, lab).\n- **Resolution:** the smallest change an instrument can display or detect. Not the same as accuracy: a 14-bit ADC on a drifting reference is precise and wrong.\n- **Bias:** an estimate of the systematic error.\n- **Correction:** a value added to compensate a known systematic effect. After correcting, you still carry the **uncertainty of the correction**.\n- **Sensitivity coefficient:** $c_i=\\partial y/\\partial x_i$, how much the result moves per unit change of an input.\n\n## A model first\nEvery evaluation starts with a **measurement model** $y=f(x_1,\\dots,x_N)$ that includes the corrections. For sample in/out: $n=1+\\frac{\\Delta\\text{OPD}}{L}$, and each of ΔOPD and L hides its own model (phase × λ/2π, length from some method, thermal correction to temperature T...)."
+    }
+   ],
+   "questions": [
+    {
+     "id": "vo-1",
+     "type": "mcq",
+     "prompt": "A measurement is very repeatable but every result sits $5\\times10^{-5}$ above a certified reference value. How do you describe it?",
+     "choices": [
+      "High precision, poor trueness: a systematic error dominates",
+      "High trueness, poor precision: a random error dominates the result",
+      "High accuracy, because the results agree closely with each other",
+      "Low resolution, because the instrument cannot see changes of $10^{-5}$"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Tight clustering = precision. A consistent offset from the reference = poor trueness (bias). Accuracy needs both.",
+     "hint": "Spread vs offset."
+    },
+    {
+     "id": "vo-2",
+     "type": "mcq",
+     "prompt": "What is the difference between measurement **error** and measurement **uncertainty**?",
+     "choices": [
+      "Error is the unknowable difference from the true value; uncertainty is the evaluated spread of plausible values",
+      "Error is the random part of a result; uncertainty is the systematic part that remains after averaging all the readings",
+      "Error applies to single readings; uncertainty applies only to averages of many readings",
+      "They are the same quantity expressed in different units, absolute and relative"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The GUM deliberately separates them: you can't know the error (you'd need the true value), but you can evaluate uncertainty from data and knowledge.",
+     "hint": "Which one can you actually compute?"
+    },
+    {
+     "id": "vo-3",
+     "type": "mcq",
+     "prompt": "Which is the best-specified measurand?",
+     "choices": [
+      "Phase index of sample FS-01 at 193.414 THz, 77.0 K, in vacuum, x-polarized",
+      "Refractive index of fused silica, measured very carefully at low temperature",
+      "Index of the sample in the cryostat, as accurately as the equipment allows",
+      "Group and phase index of glass, averaged over all temperatures and wavelengths"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "A measurand needs the object, quantity type (phase vs group), frequency, temperature, environment and polarization. Missing conditions are a hidden uncertainty ('definitional uncertainty').",
+     "hint": "What conditions does n depend on?"
+    },
+    {
+     "id": "vo-4",
+     "type": "mcq",
+     "prompt": "You apply a correction for the air index to a measurement made in air. What remains in the budget?",
+     "choices": [
+      "The uncertainty of the correction (from T, P, humidity and the Ciddor formula)",
+      "Nothing, because a correction removes the systematic error completely",
+      "The full size of the air index, $2.7\\times10^{-4}$, added as an extra uncertainty term",
+      "Only the random scatter of the air index during the measurement period"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "A correction compensates the estimated effect; the uncertainty of the estimate stays. That's why vacuum (no correction needed) is often better than a perfect correction.",
+     "hint": "Corrections carry uncertainty."
+    },
+    {
+     "id": "vo-5",
+     "type": "tf",
+     "prompt": "Reproducibility is evaluated by repeating the measurement under changed conditions (different day, realignment, different sample mount), so it is usually larger than repeatability.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Changing conditions exposes systematic effects that stay constant within a single run. Reproducibility ≥ repeatability is the normal case; if not, something's wrong.",
+     "hint": "What changes between the two?"
+    },
+    {
+     "id": "vo-5b",
+     "type": "mcq",
+     "prompt": "A 24-bit digitizer reads your detector to $10^{-7}$ of full scale. What does that tell you about the accuracy of your phase measurement?",
+     "choices": [
+      "Only that resolution is fine; accuracy depends on calibration, nonlinearity and every other error source",
+      "That the phase is accurate to $10^{-7}$ of a cycle, since the digitizer's resolution sets the accuracy limit",
+      "That systematic errors are below $10^{-7}$, since they would show up in the last digits",
+      "That averaging is unnecessary, because each sample already has $10^{-7}$ accuracy"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Resolution is the smallest displayable step. Gain errors, offsets, nonlinearity, drift and the rest of the chain decide accuracy.",
+     "hint": "Resolution vs accuracy."
+    },
+    {
+     "id": "vo-6",
+     "type": "numeric",
+     "prompt": "For $n=1+\\Delta\\text{OPD}/L$, what is the sensitivity coefficient $\\partial n/\\partial L$ for $\\Delta\\text{OPD}=4.44$ mm and $L=10$ mm, in mm⁻¹?",
+     "answer": -0.0444,
+     "unit": "mm⁻¹",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$\\partial n/\\partial L=-\\Delta\\text{OPD}/L^2=-4.44/100=-0.0444\\ \\text{mm}^{-1}$, i.e. $-(n-1)/L$.\n\n🧮 **On the calculator** (DEG mode): `−4.44÷10^2`",
+     "hint": "Differentiate with respect to L."
+    },
+    {
+     "id": "vo-7",
+     "type": "numeric",
+     "prompt": "Same model: what is $\\partial n/\\partial(\\Delta\\text{OPD})$, in mm⁻¹?",
+     "answer": 0.1,
+     "unit": "mm⁻¹",
+     "tol": 0.001,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$1/L=0.1\\ \\text{mm}^{-1}$: 1 nm of OPD error gives $10^{-7}$ in $n$.\n\n🧮 **On the calculator** (DEG mode): `1÷10`",
+     "hint": "Differentiate with respect to ΔOPD."
+    }
+   ]
+  },
+  {
+   "id": "types",
+   "title": "Kinds of error: random, systematic, blunders, drift",
+   "icon": "🎲",
+   "summary": "What each kind does, how each shows up, and how GUM Type A and Type B evaluations differ from 'random' and 'systematic'.",
+   "lessons": [
+    {
+     "id": "types-1",
+     "title": "Random, systematic and the GUM types",
+     "minutes": 7,
+     "body": "# The classic split\n- **Random errors** vary unpredictably between repeats: detector noise, laser phase noise, vibration, air turbulence. They **average down** (for uncorrelated noise, as $1/\\sqrt N$).\n- **Systematic errors** stay the same (or vary predictably) over repeats: wrong calibration, cosine error, unknown offset, refractive index of air, temperature sensor offset, cyclic nonlinearity at a fixed phase. They **do not average down.** You find them by changing something.\n- **Drift:** slowly varying offset (temperature, laser frequency, mount creep). Looks random over days, systematic over minutes. Reveal it by time series, Allan deviation, and interleaving (A-B-A-B).\n- **Blunders (mistakes):** wrong units, transposed digits, a sample measured upside-down, air wavelength used as vacuum. Not uncertainty; find and fix them.\n\n## The GUM classification is about **how you evaluate**, not the nature of the error\n- **Type A:** evaluated statistically from repeated observations (standard deviation of the mean, fit residuals).\n- **Type B:** evaluated any other way: calibration certificates, manufacturer specs, physics bounds, previous data, judgment.\nA systematic effect can be Type A (if you vary it and measure the scatter) and a random one can be Type B (noise from a datasheet). Both end up as **standard uncertainties** combined the same way.\n\n## Random-looking systematics\nSome systematics look random if you only vary one thing: the etalon ghost in your slab gives a phase error $\\approx R\\sin2\\varphi$ that changes with laser frequency. Measure at one frequency: a fixed bias. Scan over a free spectral range: it averages toward zero and shows up as scatter. **Design the experiment to randomize systematics you can't remove**, then they become Type A."
+    }
+   ],
+   "questions": [
+    {
+     "id": "ty-1",
+     "type": "mcq",
+     "prompt": "You average 10,000 phase readings. Which error is **not** reduced at all?",
+     "choices": [
+      "A 3 nm cosine error from sample tilt",
+      "White detector noise on each phase reading",
+      "Laser phase noise uncorrelated between readings",
+      "Random vibration with a short correlation time"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Averaging reduces uncorrelated random errors as $1/\\sqrt N$. A fixed geometric offset (tilt) is identical in every reading.",
+     "hint": "What's the same in every reading?"
+    },
+    {
+     "id": "ty-2",
+     "type": "mcq",
+     "prompt": "Is a GUM 'Type B' uncertainty the same as a systematic error?",
+     "choices": [
+      "No: Type B means evaluated by non-statistical means, whatever the nature of the effect",
+      "Yes: Type B is the GUM's new name for systematic error, and Type A for random error",
+      "No: Type B is reserved for blunders found after the measurement has been reported",
+      "Yes, except that Type B uncertainties must always use a rectangular distribution"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Type A/B describe the evaluation method. A manufacturer's noise spec (random effect) is Type B; a scatter study of realignment (a systematic effect varied on purpose) is Type A.",
+     "hint": "Evaluation method vs nature."
+    },
+    {
+     "id": "ty-3",
+     "type": "mcq",
+     "prompt": "Your index result changes by $4\\times10^{-6}$ when you rotate the sample 180° about the beam axis. What does that suggest?",
+     "choices": [
+      "A systematic effect tied to the sample orientation, e.g. wedge, inhomogeneity or birefringence",
+      "Random detector noise, since rotating the sample doesn't change the physics",
+      "A blunder in the unit conversion between the two measurements",
+      "Laser frequency drift between the two measurements, since rotating the sample takes several minutes"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Reversal is a classic systematic hunt: physics that's symmetric should give the same answer; a change reveals an orientation-dependent effect. (Check drift by repeating the first orientation afterwards: A-B-A.)",
+     "hint": "Reversal tests."
+    },
+    {
+     "id": "ty-4",
+     "type": "mcq",
+     "prompt": "How do you tell slow drift from a constant offset in a series of measurements?",
+     "choices": [
+      "Interleave A-B-A-B (or repeat A at the end) and look at the time series or Allan deviation",
+      "Take more readings in a row, since drift averages down faster than offsets do",
+      "Compute the standard deviation of all readings, since drift increases it by a known, fixed factor",
+      "Repeat the calibration once, since drift only affects calibration constants"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Drift shows as a trend in time; interleaving cancels linear drift between A and B. An offset stays constant whatever the order.",
+     "hint": "Time ordering."
+    },
+    {
+     "id": "ty-5",
+     "type": "tf",
+     "prompt": "Using an air wavelength where a vacuum wavelength belongs is an uncertainty contribution of about $2.7\\times10^{-4}$.",
+     "answer": false,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "It's a **blunder**, not an uncertainty: you fix it. Uncertainty describes doubt about a correctly made measurement.",
+     "hint": "Mistake or doubt?"
+    },
+    {
+     "id": "ty-6",
+     "type": "mcq",
+     "prompt": "The etalon ghost in your sample gives a phase error $\\approx R\\sin2\\varphi$. How can you turn this systematic into a random error you can average away?",
+     "choices": [
+      "Measure at many frequencies spread over one free spectral range of the slab",
+      "Measure many times at the same locked frequency and take the mean",
+      "Raise the laser power so the ghost becomes a smaller fraction of the signal",
+      "Use a longer integration time on the lock-in amplifier at one frequency"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "The ghost phase depends on $2\\varphi$, i.e. on frequency, with period = FSR. Sampling uniformly over an FSR averages $\\sin$ to zero. At one frequency, it's the same every time. Power doesn't change a ratio.",
+     "hint": "What does the error depend on?"
+    },
+    {
+     "id": "q6111-292",
+     "type": "mcq",
+     "prompt": "How does noise affect the DFT?",
+     "choices": [
+      "Noise spreads; tones concentrate; averaging reduces variance",
+      "Noise collects at DC; the DFT removes it elsewhere",
+      "The DFT removes noise",
+      "Per-bin noise grows with N"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "White noise spreads evenly over all bins. Its per-bin level falls relative to a coherent tone as $N$ grows, since a tone's energy concentrates in one bin (processing gain). Averaging spectra (Welch) reduces the variance of noise estimates.",
+     "tags": [
+      "6111",
+      "qual"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stats",
+   "title": "Statistics you need: mean, SEM, t and confidence",
+   "icon": "📈",
+   "summary": "Sample statistics, standard error of the mean, the t-distribution, degrees of freedom, coverage factors and confidence intervals.",
+   "lessons": [
+    {
+     "id": "stats-1",
+     "title": "From readings to a Type A uncertainty",
+     "minutes": 8,
+     "body": "# The recipe\nFor $N$ independent readings $q_k$:\n$$\\bar q=\\frac1N\\sum q_k,\\qquad s=\\sqrt{\\frac{1}{N-1}\\sum(q_k-\\bar q)^2},\\qquad u(\\bar q)=s_{\\bar q}=\\frac{s}{\\sqrt N}.$$\n- $s$ describes the scatter of **one** reading; $s/\\sqrt N$ (SEM) is the standard uncertainty of the **mean**, with $\\nu=N-1$ degrees of freedom.\n- The $N-1$ (Bessel) corrects for using $\\bar q$ instead of the true mean.\n- **Independence matters.** Correlated readings (slow drift, 1/f noise, lock residuals) make $s/\\sqrt N$ too optimistic. Check with an autocorrelation or Allan deviation, or average in blocks longer than the correlation time.\n\n[[widget:avgsim]]\n\n## Confidence intervals and coverage\nFor a normal distribution, $\\pm1u$ covers 68%, $\\pm2u$ 95.4%, $\\pm3u$ 99.7%. With few readings, use Student's $t$:\n$$\\bar q\\pm t_{0.975,\\nu}\\,\\frac{s}{\\sqrt N}\\quad(95\\%).$$\n$t_{0.975,\\nu}$: 12.71 (ν=1), 4.30 (2), 2.78 (4), 2.26 (9), 2.09 (19), 2.01 (50), 1.96 (∞).\n\n## Uncertainty of the uncertainty\nWith $N$ readings, $s$ itself is uncertain by about $1/\\sqrt{2(N-1)}$ (relative): 10 readings → ±24%, 50 → ±10%. Two significant figures in an uncertainty need many readings.\n\n## Expanded uncertainty\n$U=k\\,u_c$, with coverage factor $k=2$ for ≈95% when the effective degrees of freedom are large. Always say which $k$."
+    }
+   ],
+   "questions": [
+    {
+     "id": "st-1",
+     "type": "numeric",
+     "prompt": "Ten readings of an index have $s=3.0\\times10^{-6}$. What is the standard uncertainty of their mean, in units of $10^{-6}$?",
+     "answer": 0.9486832980505138,
+     "unit": "×10⁻⁶",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$s/\\sqrt N=3.0/3.162=0.95\\times10^{-6}$.\n\n🧮 **On the calculator** (DEG mode): `3÷√(10)`",
+     "hint": "s/√N."
+    },
+    {
+     "id": "st-2",
+     "type": "numeric",
+     "prompt": "For those 10 readings, what is the 95% confidence half-width using $t_{0.975,9}=2.262$, in units of $10^{-6}$?",
+     "answer": 2.145921620190262,
+     "unit": "×10⁻⁶",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$2.262\\times0.949=2.15\\times10^{-6}$. (With $k=2$ you'd have quoted 1.90, slightly too small for ν = 9.)\n\n🧮 **On the calculator** (DEG mode): `2.262×3÷√(10)`",
+     "hint": "t × SEM."
+    },
+    {
+     "id": "st-3",
+     "type": "numeric",
+     "prompt": "How many uncorrelated readings do you need to bring a single-reading scatter of $2\\times10^{-6}$ down to a mean uncertainty of $1\\times10^{-7}$?",
+     "answer": 400.0,
+     "unit": "readings",
+     "tol": 0.001,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$N=(s/u)^2=(20)^2=400$, assuming white (uncorrelated) noise.\n\n🧮 **On the calculator** (DEG mode): `(2E−6÷1E−7)^2`",
+     "hint": "Solve s/√N = u."
+    },
+    {
+     "id": "st-4",
+     "type": "numeric",
+     "prompt": "Relative uncertainty of a standard deviation estimated from $N=10$ readings, $1/\\sqrt{2(N-1)}$, in percent?",
+     "answer": 23.570226039551585,
+     "unit": "%",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$1/\\sqrt{18}=0.236$, so ±24%. An uncertainty from 10 readings deserves one significant figure.\n\n🧮 **On the calculator** (DEG mode): `100÷√(2×9)`",
+     "hint": "Plug in N = 10."
+    },
+    {
+     "id": "st-5",
+     "type": "mcq",
+     "prompt": "Your 1000 phase readings were taken 1 ms apart, but the lock residual has a 50 ms correlation time. Why is $s/\\sqrt{1000}$ too optimistic?",
+     "choices": [
+      "Neighboring readings aren't independent; there are only about 1000/50 = 20 independent samples",
+      "The standard deviation $s$ must be computed with $N-2$ instead of $N-1$ for correlated data",
+      "The readings follow a t-distribution, so the factor should be $1/\\sqrt{1000-1}$",
+      "Correlated noise always has a mean of zero, so the uncertainty of the mean is zero"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "For correlated data the effective number of independent samples is roughly total time / correlation time. Use block averaging or the Allan deviation at the relevant τ.",
+     "hint": "How many truly independent readings?"
+    },
+    {
+     "id": "st-6",
+     "type": "mcq",
+     "prompt": "An uncertainty budget quotes $U=4\\times10^{-7}$. What extra statement makes it usable?",
+     "choices": [
+      "The coverage factor $k$ (or confidence level) used to expand the standard uncertainty",
+      "The number of digits shown by the instrument that produced each reading",
+      "The color of the error bars that will be used in the plots of the final result",
+      "Whether the measurement was performed in the morning or in the afternoon"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "$U=k\\,u_c$. Without $k$ the reader can't recover the standard uncertainty or compare results. Standard practice: $k=2$, ≈95%.",
+     "hint": "U = k·u_c."
+    },
+    {
+     "id": "st-7",
+     "type": "tf",
+     "prompt": "If you report an index as $1.444024\\pm0.000002$ with $k=2$, the standard uncertainty is $1\\times10^{-6}$.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "$u_c=U/k=2\\times10^{-6}/2=1\\times10^{-6}$.",
+     "hint": "Divide by k."
+    },
+    {
+     "id": "st-8",
+     "type": "numeric",
+     "prompt": "Five readings: 1.444021, 1.444025, 1.444023, 1.444026, 1.444020. What is the sample standard deviation $s$, in units of $10^{-6}$?",
+     "answer": 2.5495,
+     "unit": "×10⁻⁶",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "Mean 1.444023. Deviations (×10⁻⁶): −2, +2, 0, +3, −3. Sum of squares 26; $s=\\sqrt{26/4}=2.55\\times10^{-6}$.\n\n🧮 **On the calculator** (DEG mode): `2.5495`",
+     "hint": "Subtract the mean; use N − 1."
+    }
+   ]
+  },
+  {
+   "id": "typeb",
+   "title": "Type B evaluation: distributions from specs and bounds",
+   "icon": "📏",
+   "summary": "Rectangular, triangular, U-shaped and normal distributions; resolution and quantization; reading datasheets and certificates.",
+   "lessons": [
+    {
+     "id": "typeb-1",
+     "title": "Turning a bound into a standard uncertainty",
+     "minutes": 8,
+     "body": "# Choose a distribution that matches what you know\n| What you know | Distribution | $u$ |\n|---|---|---|\n| Certificate: $U$ with $k=2$ | normal | $U/2$ |\n| Certificate: \"95% confidence\" interval $\\pm a$ | normal | $a/1.96$ |\n| Only bounds $\\pm a$, anywhere inside equally likely | rectangular | $a/\\sqrt3$ |\n| Bounds $\\pm a$, values near the center more likely | triangular | $a/\\sqrt6$ |\n| Sinusoidal error of amplitude $a$ at an unknown phase | U-shaped (arcsine) | $a/\\sqrt2$ |\n| Digital resolution $q$ (rounding) | rectangular, half-width $q/2$ | $q/\\sqrt{12}$ |\n| Datasheet \"typical\" value | judgment | often treat as $\\approx u$, but say so |\n\n## Examples from your bench\n- **Wavemeter spec ±50 MHz** (no confidence stated): rectangular, $u=29$ MHz.\n- **Cyclic (periodic) phase error** of amplitude $a$, e.g. the etalon ghost or polarization leakage: at an unknown phase it's arcsine: $u=a/\\sqrt2$. For 8 nm amplitude: 5.7 nm.\n- **ADC quantization** with step $q$: $q/\\sqrt{12}$ (if the signal spans many LSBs).\n- **Temperature sensor accuracy \"±0.1 K\"**: rectangular unless the certificate says otherwise: 0.058 K.\n- **Micrometer ±1 µm**: rectangular, 0.58 µm; but check whether that's the spec for the instrument or the whole measurement (contact force, temperature, flatness).\n\n## Datasheets need skepticism\n\"Accuracy\" may mean max error over a temperature range, typical performance, or a 1σ value. Read the definitions; when unsure, pick the more conservative interpretation and record the assumption in the budget."
+    }
+   ],
+   "questions": [
+    {
+     "id": "tb-1",
+     "type": "numeric",
+     "prompt": "A wavemeter is specified as ±50 MHz accurate with no further information. What standard uncertainty (MHz) do you assign?",
+     "answer": 28.86751345948129,
+     "unit": "MHz",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "Rectangular: $50/\\sqrt3=28.9$ MHz.\n\n🧮 **On the calculator** (DEG mode): `50÷√(3)`",
+     "hint": "a/√3."
+    },
+    {
+     "id": "tb-2",
+     "type": "numeric",
+     "prompt": "A cyclic phase error has amplitude 8 nm of OPD at an unknown phase. Standard uncertainty (nm)?",
+     "answer": 5.65685424949238,
+     "unit": "nm",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "Arcsine (U-shaped): $8/\\sqrt2=5.7$ nm. (A sine spends most of its time near its peaks.)\n\n🧮 **On the calculator** (DEG mode): `8÷√(2)`",
+     "hint": "a/√2."
+    },
+    {
+     "id": "tb-3",
+     "type": "numeric",
+     "prompt": "A display resolves 0.01 K. What standard uncertainty (mK) comes from resolution alone?",
+     "answer": 2.886751345948129,
+     "unit": "mK",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$q/\\sqrt{12}=10\\ \\text{mK}/3.464=2.9$ mK.\n\n🧮 **On the calculator** (DEG mode): `10÷√(12)`",
+     "hint": "q/√12."
+    },
+    {
+     "id": "tb-4",
+     "type": "numeric",
+     "prompt": "A calibration certificate gives $U=0.02$ K at $k=2$ for your Pt sensor. Standard uncertainty (K)?",
+     "answer": 0.01,
+     "unit": "K",
+     "tol": 0.001,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$U/k=0.01$ K.\n\n🧮 **On the calculator** (DEG mode): `0.01`",
+     "hint": "Divide by k."
+    },
+    {
+     "id": "tb-5",
+     "type": "mcq",
+     "prompt": "Why is the U-shaped (arcsine) distribution right for a sinusoidal cyclic error at an unknown phase?",
+     "choices": [
+      "A sinusoid spends more time near its extremes than near zero, so values near ±a are most likely",
+      "A sinusoid spends equal time at each value between −a and +a, so every value in that range is equally likely",
+      "A sinusoid is a sum of many small effects, so the central limit theorem makes it normal",
+      "A sinusoid is most likely near zero, because positive and negative halves cancel"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "For $a\\sin\\theta$ with θ uniform, the probability density is $1/(\\pi\\sqrt{a^2-x^2})$, peaked at ±a; its standard deviation is $a/\\sqrt2$.",
+     "hint": "Where does a sine spend its time?"
+    },
+    {
+     "id": "tb-5b",
+     "type": "numeric",
+     "prompt": "A 14-bit ADC spans ±1 V. What is the quantization standard uncertainty, in µV?",
+     "answer": 35.238663890968375,
+     "unit": "µV",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$q=2\\ \\text{V}/16384=122\\ \\mu$V; $u=q/\\sqrt{12}=35\\ \\mu$V.\n\n🧮 **On the calculator** (DEG mode): `2÷2^14÷√(12)×1E6`",
+     "hint": "q = range / 2ⁿ, then q/√12."
+    },
+    {
+     "id": "tb-6",
+     "type": "mcq",
+     "prompt": "A laser datasheet says 'wavelength accuracy: 0.1 nm (typical)'. How should you treat it in a budget?",
+     "choices": [
+      "As a judgment-based Type B estimate, stating your assumption about what 'typical' means",
+      "As a guaranteed maximum error, so use 0.1 nm directly as the expanded uncertainty with $k=3$",
+      "As irrelevant, because only Type A uncertainties may appear in a GUM budget",
+      "As the standard uncertainty with infinite degrees of freedom and no assumptions"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "'Typical' isn't a bound or a confidence level. Make a reasonable interpretation (e.g. treat as ≈1σ, or as a rectangular half-width), document it, and if it matters, measure it yourself.",
+     "hint": "Judgment, documented."
+    },
+    {
+     "id": "tb-7",
+     "type": "tf",
+     "prompt": "For the same half-width $a$, a rectangular distribution gives a larger standard uncertainty than a triangular one.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "$a/\\sqrt3=0.577a$ vs $a/\\sqrt6=0.408a$. Rectangular is the more conservative choice when you know only the bounds.",
+     "hint": "Compare √3 and √6."
+    }
+   ]
+  },
+  {
+   "id": "prop",
+   "title": "Propagation of uncertainty & correlation",
+   "icon": "🔀",
+   "summary": "Sensitivity coefficients, relative uncertainties for products and powers, correlated inputs, nonlinear models and Monte Carlo.",
+   "lessons": [
+    {
+     "id": "prop-1",
+     "title": "The law of propagation",
+     "minutes": 9,
+     "body": "# First-order propagation (GUM eq. 10 and 13)\nFor $y=f(x_1,\\dots,x_N)$ with standard uncertainties $u(x_i)$:\n$$u_c^2(y)=\\sum_i c_i^2u^2(x_i)+2\\sum_{i<j}c_ic_j\\,u(x_i)u(x_j)\\,r(x_i,x_j),\\qquad c_i=\\frac{\\partial f}{\\partial x_i}.$$\n- Uncorrelated inputs: **root-sum-square** of the contributions $c_iu(x_i)$.\n- Fully correlated ($r=+1$): contributions **add linearly**. Anti-correlated ($r=-1$): they subtract; that's how a differential or common-path design cancels errors.\n\n## Shortcuts\n- Sum/difference $y=x_1\\pm x_2$: $u^2=u_1^2+u_2^2$ (uncorrelated).\n- Product/quotient/power $y=Cx_1^ax_2^b$: $\\left(\\frac{u_y}{y}\\right)^2=\\left(a\\frac{u_1}{x_1}\\right)^2+\\left(b\\frac{u_2}{x_2}\\right)^2$.\n- Exponentials/logs: $y=\\ln x$ → $u_y=u_x/x$.\n\n## Correlation shows up more than you think\n- Two quantities computed from the **same** calibration (same wavelength, same thermometer) are correlated.\n- n and L fitted from the same data are usually **anti**-correlated (a longer L forces a smaller n−1). Report the covariance if someone will combine them.\n- Measuring a **difference** with a common reference (sample in vs out with the same laser, same arm) cancels the correlated parts: a design choice, not luck.\n\n## When first order fails: Monte Carlo (GUM Supplement 1, JCGM 101)\nIf the model is strongly nonlinear over the uncertainty range, or an input distribution is very non-normal (e.g. arcsine cyclic error dominates), or the output is asymmetric: draw $10^5$–$10^6$ samples of each input from its distribution, compute $y$ for each, and read the mean, standard deviation and a 95% coverage interval from the result. It also checks your linear propagation.\n\n## Example: cosine error is second order\n$\\Delta\\text{OPD}$ through a tilted slab grows as $\\theta^2$. With $\\theta=0\\pm1$ mrad, first-order propagation gives $\\partial/\\partial\\theta=0$ at $\\theta=0$, so **zero** uncertainty. Wrong: the effect is a one-sided bias of mean $\\propto u_\\theta^2$. Use the second-order term or Monte Carlo."
+    }
+   ],
+   "questions": [
+    {
+     "id": "pr-1",
+     "type": "numeric",
+     "prompt": "$n=1+A/L$ with $A=4.44024$ mm ($u_A=1$ nm) and $L=10.00000$ mm ($u_L=3$ nm), uncorrelated. Combined standard uncertainty of $n$, in units of $10^{-7}$?",
+     "answer": 1.6656577719279553,
+     "unit": "×10⁻⁷",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$c_A=1/L=0.1$/mm → $0.1\\times10^{-6}=1.0\\times10^{-7}$. $c_L=-A/L^2=-0.0444$/mm → $0.0444\\times3\\times10^{-6}=1.33\\times10^{-7}$. RSS: $1.67\\times10^{-7}$.\n\n🧮 **On the calculator** (DEG mode): `√((1E−6÷10)^2+(4.44024÷100×3E−6)^2)÷1E−7`",
+     "hint": "Two contributions, then RSS. Keep mm."
+    },
+    {
+     "id": "pr-2",
+     "type": "numeric",
+     "prompt": "Optical path $nL$ with $n=1.444$ ($u_n=1\\times10^{-6}$) and $L=10$ mm ($u_L/L=2\\times10^{-7}$). Relative uncertainty of $nL$, in units of $10^{-7}$?",
+     "answer": 7.208224640435769,
+     "unit": "×10⁻⁷",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "Relative: $u_n/n=6.93\\times10^{-7}$, $u_L/L=2\\times10^{-7}$. RSS: $7.2\\times10^{-7}$.\n\n🧮 **On the calculator** (DEG mode): `√((1E−6÷1.444)^2+(2E−7)^2)÷1E−7`",
+     "hint": "Product rule with relative uncertainties."
+    },
+    {
+     "id": "pr-3",
+     "type": "numeric",
+     "prompt": "Two contributions of $3\\times10^{-7}$ and $4\\times10^{-7}$ are **fully correlated** ($r=+1$, same sign). Combined, in units of $10^{-7}$?",
+     "answer": 7.0,
+     "unit": "×10⁻⁷",
+     "tol": 0.001,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "Fully correlated contributions add linearly: 7. (Uncorrelated would give 5.)\n\n🧮 **On the calculator** (DEG mode): `7`",
+     "hint": "r = +1 → linear sum."
+    },
+    {
+     "id": "pr-4",
+     "type": "numeric",
+     "prompt": "Same two contributions but uncorrelated. Combined, in units of $10^{-7}$?",
+     "answer": 5.0,
+     "unit": "×10⁻⁷",
+     "tol": 0.001,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$\\sqrt{9+16}=5$.\n\n🧮 **On the calculator** (DEG mode): `5`",
+     "hint": "RSS."
+    },
+    {
+     "id": "pr-5",
+     "type": "numeric",
+     "prompt": "An area is computed from a measured radius: $A=\\pi r^2$. If $u_r/r=0.1\\%$, what is $u_A/A$ in percent?",
+     "answer": 0.2,
+     "unit": "%",
+     "tol": 0.001,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "Power rule: $u_A/A=2\\,u_r/r=0.2\\%$.\n\n🧮 **On the calculator** (DEG mode): `0.2`",
+     "hint": "Exponent times relative uncertainty."
+    },
+    {
+     "id": "pr-6",
+     "type": "mcq",
+     "prompt": "Why does linear propagation give zero uncertainty for a cosine (tilt) error when the nominal tilt is zero?",
+     "choices": [
+      "The first derivative of $1-\\cos\\theta$ is zero at $\\theta=0$, so only the second-order term contributes",
+      "Tilt errors are always fully correlated with the length error, so they cancel exactly",
+      "Cosine errors are random, and random errors propagate with a sensitivity factor of zero at the origin",
+      "The GUM forbids including geometric errors in a propagation of uncertainty"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "$c=\\partial f/\\partial\\theta=\\sin\\theta\\to0$. The real effect is a one-sided bias ≈ $L\\langle\\theta^2\\rangle/2$. Include it via the second-order term, as a correction with uncertainty, or by Monte Carlo.",
+     "hint": "Look at the first derivative at θ = 0."
+    },
+    {
+     "id": "pr-7",
+     "type": "mcq",
+     "prompt": "Your sample-in and sample-out measurements both use the same laser frequency. How does a frequency error enter the difference?",
+     "choices": [
+      "Mostly cancels in the common path; only its effect on the extra path $(n-1)L$ remains",
+      "Adds twice, since the error appears in both measurements independently",
+      "Adds as the RSS of the two measurements, since they are uncorrelated",
+      "Doesn't enter at all, since the laser frequency is never part of the OPD measurement model"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Both arms see the same frequency: the error is correlated and cancels in the common part, leaving $(n-1)L\\,\\delta\\nu/\\nu$. That's the payoff of a differential design.",
+     "hint": "Correlated errors in a difference."
+    },
+    {
+     "id": "pr-8",
+     "type": "mcq",
+     "prompt": "When should you use a Monte Carlo evaluation (GUM-S1) instead of linear propagation?",
+     "choices": [
+      "When the model is strongly nonlinear over the input range or an input distribution is far from normal",
+      "Whenever there are more than three input quantities in the measurement model",
+      "Only when the inputs are all normally distributed and the model is linear",
+      "When there's no time to compute derivatives, since it always gives exactly the same answer as linear propagation"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Linear propagation assumes the model is linear over ± a few u and summarizes with a normal distribution. Strong curvature or a dominant arcsine/rectangular term makes that inaccurate; sampling the inputs handles both.",
+     "hint": "What does the linear method assume?"
+    },
+    {
+     "id": "pr-9",
+     "type": "tf",
+     "prompt": "n and L fitted from the same data set are often negatively correlated, so a reader combining them should be given their covariance.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "If the data constrain $(n-1)L$ tightly, an error that lengthens L must shrink n−1. Ignoring the covariance overstates the uncertainty of $(n-1)L$ and understates others.",
+     "hint": "What does the data constrain?"
+    }
+   ]
+  },
+  {
+   "id": "comb",
+   "title": "Combined & expanded uncertainty, and reporting",
+   "icon": "🧾",
+   "summary": "Building u_c, effective degrees of freedom, choosing k, rounding and writing the result.",
+   "lessons": [
+    {
+     "id": "comb-1",
+     "title": "From budget to a reported number",
+     "minutes": 7,
+     "body": "# Steps\n1. Model: $y=f(x_i)$, including corrections.\n2. Estimate each $x_i$ and its standard uncertainty (Type A or B) and degrees of freedom $\\nu_i$.\n3. Sensitivity coefficients $c_i$; contributions $u_i(y)=|c_i|u(x_i)$.\n4. Combine (with correlations): $u_c$.\n5. **Effective degrees of freedom** (Welch–Satterthwaite):\n$$\\nu_\\text{eff}=\\frac{u_c^4}{\\sum_i u_i(y)^4/\\nu_i}.$$\nType B terms usually get $\\nu_i=\\infty$ (or a value from how uncertain you think the uncertainty is: $\\nu\\approx\\frac12(\\Delta u/u)^{-2}$).\n6. Expanded $U=k\\,u_c$, $k=t_{0.975}(\\nu_\\text{eff})$, often ≈2.\n7. Report.\n\n## Writing the result\n- Round the uncertainty to **one or two significant figures**; round the value to the same decimal place.\n- $n=1.444\\,024\\,3(12)$ means $u_c=1.2\\times10^{-6}$ in the last digits (concise notation, standard uncertainty).\n- Or: $n=1.444\\,024\\,3\\pm0.000\\,002\\,4$ ($k=2$, ≈95%).\n- State the measurand conditions (frequency, temperature, vacuum, polarization) and the budget.\n\n## Budget table columns\nSource | type (A/B) | distribution | value/estimate | $u(x_i)$ | $c_i$ | $u_i(y)$ | $\\nu_i$ | notes. Sort by contribution; the top two or three usually set $u_c$."
+    }
+   ],
+   "questions": [
+    {
+     "id": "cb-1",
+     "type": "numeric",
+     "prompt": "Contributions: Type A $1.0\\times10^{-7}$ with $\\nu=9$; Type B $1.5\\times10^{-7}$ with $\\nu=\\infty$. Combined $u_c$ in units of $10^{-7}$?",
+     "answer": 1.8027756377319946,
+     "unit": "×10⁻⁷",
+     "tol": 0.005,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$\\sqrt{1.0^2+1.5^2}=1.80\\times10^{-7}$.\n\n🧮 **On the calculator** (DEG mode): `√(1+1.5^2)`",
+     "hint": "RSS."
+    },
+    {
+     "id": "cb-2",
+     "type": "numeric",
+     "prompt": "Same two contributions: effective degrees of freedom by Welch–Satterthwaite?",
+     "answer": 95.0625,
+     "unit": "",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$\\nu_\\text{eff}=u_c^4/(u_A^4/9)=(3.25)^2/(1/9)=95$. Large, so $k=2$ is fine.\n\n🧮 **On the calculator** (DEG mode): `(1+1.5^2)^2÷(1^4÷9)`",
+     "hint": "u_c⁴ / Σ uᵢ⁴/νᵢ; infinite ν drops out."
+    },
+    {
+     "id": "cb-3",
+     "type": "numeric",
+     "prompt": "Now the Type A term dominates: $u_A=2.0\\times10^{-7}$ ($\\nu=4$), $u_B=0.5\\times10^{-7}$ ($\\nu=\\infty$). Effective degrees of freedom?",
+     "answer": 4.515625,
+     "unit": "",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$u_c^2=4.25$; $\\nu_\\text{eff}=4.25^2/(2^4/4)=18.06/4=4.5$. Use $t_{0.975}(4.5)\\approx2.7$, not 2.\n\n🧮 **On the calculator** (DEG mode): `(4+0.25)^2÷(16÷4)`",
+     "hint": "Same formula."
+    },
+    {
+     "id": "cb-4",
+     "type": "mcq",
+     "prompt": "Which is a correctly rounded result?",
+     "choices": [
+      "$n=1.444\\,024(3)$, i.e. $u_c=3\\times10^{-6}$",
+      "$n=1.444\\,024\\,317(3)$, i.e. $u_c=3\\times10^{-6}$",
+      "$n=1.44(3\\times10^{-6})$, i.e. $u_c=3\\times10^{-6}$",
+      "$n=1.444\\,024\\pm0.000\\,003\\,174\\,2$ with $k=2$"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Round the uncertainty to 1–2 significant figures and the value to the same decimal place. Extra digits beyond the uncertainty are noise; too few throw away information.",
+     "hint": "Match the decimal places."
+    },
+    {
+     "id": "cb-5",
+     "type": "mcq",
+     "prompt": "Why isn't $k=2$ always right for a 95% interval?",
+     "choices": [
+      "With few effective degrees of freedom the t-distribution is wider, so $k$ must be larger",
+      "Because $k=2$ is reserved for Type B uncertainties, and Type A uncertainties need a different factor",
+      "Because the GUM requires $k=3$ for any result reported to more than six digits",
+      "Because a 95% interval always needs $k=1.96$ exactly, never a rounded value"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "$k=2$ assumes a normal output with large $\\nu_\\text{eff}$. When a Type A term from few readings dominates, use $t_{0.975}(\\nu_\\text{eff})$, e.g. 2.78 for ν = 4.",
+     "hint": "Student's t."
+    },
+    {
+     "id": "cb-6",
+     "type": "numeric",
+     "prompt": "You estimate that a Type B uncertainty is itself uncertain by about 25%. What degrees of freedom does $\\nu\\approx\\frac12(\\Delta u/u)^{-2}$ assign?",
+     "answer": 8.0,
+     "unit": "",
+     "tol": 0.001,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$0.5/0.0625=8$.\n\n🧮 **On the calculator** (DEG mode): `0.5÷0.25^2`",
+     "hint": "Plug in 0.25."
+    }
+   ]
+  },
+  {
+   "id": "budget",
+   "title": "Building & allocating an error budget",
+   "icon": "🧮",
+   "summary": "Bottom-up budgets, top-down allocation, worst case vs RSS, dominant terms and design trades.",
+   "lessons": [
+    {
+     "id": "budget-1",
+     "title": "Bottom-up and top-down",
+     "minutes": 9,
+     "body": "# Bottom-up: what will my uncertainty be?\nList **every** effect (brainstorm by category: source, beam path, sample, detection, environment, analysis, definition), write its model, estimate $u_i(y)$, combine. A useful order:\n1. Write the measurement equation and every correction.\n2. Sensitivity of $y$ to each input (analytic derivative, or perturb a simulation).\n3. Size each input's uncertainty, citing a source (spec, calibration, measurement, physics).\n4. Sort by contribution. The largest one or two typically set the total: in RSS, a term at 30% of the largest adds only ~4%.\n\n## Top-down: what must each part achieve?\nStart from the target (e.g. $u_c(n)=1\\times10^{-7}$) and **allocate**. With $N$ comparable terms each may be $\\approx\\text{target}/\\sqrt N$. Give hard-to-improve items a larger share; tighten cheap ones. The allocation turns into specs: δL ≤ 2 nm, δOPD ≤ 1 nm, δT ≤ 10 mK, tilt ≤ 0.8 mrad...\n\n[[widget:nbudget]]\n\n## Worst case vs RSS\n- **RSS** (statistical): independent contributions rarely all peak together. Standard for uncertainty.\n- **Worst case** (linear sum of bounds): used for tolerances and safety, or when effects are correlated. Always ≥ RSS; overly pessimistic for many terms.\n\n## Budgets drive design\n- If length dominates, every nm of length capability is worth more than any OPD improvement.\n- If temperature dominates, a thinner sample doesn't help (dn/dT δT doesn't depend on L), but a thicker one helps OPD and length terms (they scale as 1/L).\n- Thickness trade: OPD and length terms ∝ 1/L; tilt and temperature terms don't depend on L; inhomogeneity and gradients get worse with larger samples.\n\n## Keep the budget alive\nUpdate it when the apparatus changes; compare it with the observed reproducibility. If the observed scatter is larger than the budget predicts, something's missing."
+    }
+   ],
+   "questions": [
+    {
+     "id": "bu-1",
+     "type": "numeric",
+     "prompt": "Target $u_c(n)=1\\times10^{-7}$ split equally among 5 independent terms. What may each term contribute, in units of $10^{-8}$?",
+     "answer": 4.47213595499958,
+     "unit": "×10⁻⁸",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$10^{-7}/\\sqrt5=4.5\\times10^{-8}$ each.\n\n🧮 **On the calculator** (DEG mode): `10÷√(5)`",
+     "hint": "target/√N."
+    },
+    {
+     "id": "bu-2",
+     "type": "numeric",
+     "prompt": "Terms of 10, 3, 3 and 2 (arbitrary units). By what percent does the RSS exceed the largest term alone?",
+     "answer": 10.453610171872608,
+     "unit": "%",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$\\sqrt{122}=11.05$, only 10.5% above 10. Shrinking the three small terms barely helps; attack the 10.\n\n🧮 **On the calculator** (DEG mode): `100×(√(100+9+9+4)÷10−1)`",
+     "hint": "RSS vs largest."
+    },
+    {
+     "id": "bu-3",
+     "type": "numeric",
+     "prompt": "Worst-case (linear) sum of the same four terms, divided by their RSS?",
+     "answer": 1.6296434287653334,
+     "unit": "",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$18/11.05=1.63$. Worst case is 63% more pessimistic here.\n\n🧮 **On the calculator** (DEG mode): `(10+3+3+2)÷√(122)`",
+     "hint": "Linear sum / RSS."
+    },
+    {
+     "id": "bu-4",
+     "type": "mcq",
+     "prompt": "Your budget is dominated by the temperature term $(dn/dT)\\,\\delta T$. Does a thicker sample help?",
+     "choices": [
+      "No: that term doesn't depend on L, though a thicker sample still shrinks the OPD and length terms",
+      "Yes: all terms scale as $1/L$, so doubling L halves the temperature term as well",
+      "Yes: a thicker sample has more thermal mass, which reduces $\\delta T$ by the same factor that L increases",
+      "No: a thicker sample always makes every term in the budget larger"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "$\\delta n=(dn/dT)\\delta T$ is per unit length already. Only better temperature knowledge (or working where dn/dT is small) helps. OPD/L and (n−1)δL/L do improve with L.",
+     "hint": "Which terms contain L?"
+    },
+    {
+     "id": "bu-5",
+     "type": "mcq",
+     "prompt": "Observed reproducibility (day-to-day) is $8\\times10^{-7}$ but your budget predicts $u_c=3\\times10^{-7}$. What's the right conclusion?",
+     "choices": [
+      "An effect is missing or underestimated; find it before trusting the budget",
+      "The budget is right; the day-to-day scatter is just bad luck and can be ignored",
+      "Report $3\\times10^{-7}$, since budgets are more reliable than measured scatter",
+      "Average more days until the scatter falls to the predicted value"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Reproducibility is a direct test of the budget. A large excess means an unmodeled effect (alignment, mount stress, thermal history, drift). Average more only if the scatter is truly random, and report at least the observed spread.",
+     "hint": "Data beat assumptions."
+    },
+    {
+     "id": "bu-6",
+     "type": "mcq",
+     "prompt": "When is a worst-case (linear) sum of error bounds the right choice instead of RSS?",
+     "choices": [
+      "For tolerancing to guarantee a spec, or when the effects are correlated",
+      "Whenever the measurement has more than ten independent contributions",
+      "For any uncertainty reported under the GUM, which requires linear sums of all contributions",
+      "Only when all inputs are normally distributed with identical widths"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "RSS estimates the likely spread of independent effects. A guarantee (fit, safety) or correlated effects call for linear addition.",
+     "hint": "Guarantee vs likely spread."
+    },
+    {
+     "id": "bu-7",
+     "type": "oral",
+     "prompt": "Walk through how you'd build the error budget for your absolute index measurement, from the measurement equation to the reported number.",
+     "model": "Define the measurand (phase index, frequency, temperature, vacuum, polarization). Model: $n=1+\\Delta\\text{OPD}/L$ with $\\Delta\\text{OPD}=(\\varphi/2\\pi+m)\\,c/\\nu$, plus corrections (tilt, ghosts, thermal expansion of L to temperature T). List inputs by category: source (ν, linewidth), path (tilt, ghosts, beam/Gouy, polarization leakage), sample (L, wedge, inhomogeneity, birefringence, surface layers, T and gradients), detection (phase noise, ADC, nonlinearity, I/Q imbalance), analysis (fit model, fringe order). Sensitivities: 1/L, (n−1)/L, (n−1)/ν, dn/dT. Assign u's (Type A from repeats/Allan; Type B from specs/certificates/physics, with distributions). Combine with correlations, ν_eff, k. Sort, find dominant terms, allocate targets top-down, redesign. Validate against reproducibility and independent checks. Report value(u) with conditions.",
+     "keypoints": [
+      "Specify measurand",
+      "Measurement model with corrections",
+      "Categorized list of inputs",
+      "Sensitivity coefficients",
+      "Type A and B with distributions",
+      "Combine, ν_eff, k",
+      "Sort and allocate",
+      "Validate vs reproducibility",
+      "Report"
+     ],
+     "followups": [],
+     "difficulty": 3,
+     "hint": "Aim for about 9 points. Start with: Specify measurand"
+    }
+   ]
+  },
+  {
+   "id": "noise",
+   "title": "Noise, averaging & Allan deviation",
+   "icon": "〽️",
+   "summary": "When averaging helps, noise types and their Allan slopes, drift, SNR-limited phase, and detector noise.",
+   "lessons": [
+    {
+     "id": "noise-1",
+     "title": "Averaging and its limits",
+     "minutes": 9,
+     "body": "# 1/√N only for white noise\nAveraging $N$ independent samples divides white noise by $\\sqrt N$. Real data also contain **flicker (1/f)** noise, **random walk**, and **drift**, which don't average down, or get worse with longer averaging.\n\n## Allan deviation\nFor a series of averages over time τ, $\\sigma_y^2(\\tau)=\\tfrac12\\langle(\\bar y_{k+1}-\\bar y_k)^2\\rangle$: half the mean squared difference of **adjacent** averages. Unlike the standard deviation, it converges for drift-type noise and shows **which noise dominates at each τ** on a log–log plot:\n\n| noise | slope of $\\sigma_y(\\tau)$ |\n|---|---|\n| white/flicker phase (PM) | $\\tau^{-1}$ |\n| white frequency (FM) | $\\tau^{-1/2}$ |\n| flicker FM | $\\tau^{0}$ (floor) |\n| random-walk FM | $\\tau^{+1/2}$ |\n| linear drift | $\\tau^{+1}$ |\n\n(The modified Allan deviation separates white from flicker PM.) For a measured **quantity** (your index or phase readings), the same analysis tells you the best averaging time: the bottom of the curve. Averaging longer than that makes things worse.\n\n[[widget:allan]]\n\n## SNR-limited phase\nA sinusoid with additive noise, power signal-to-noise ratio SNR in the measurement bandwidth, has phase uncertainty\n$$\\sigma_\\varphi\\approx\\frac{1}{\\sqrt{2\\,\\text{SNR}}}\\ \\text{rad}.$$\nOPD uncertainty: $\\sigma_\\varphi\\lambda/2\\pi$. 60 dB SNR in the detection bandwidth → $7\\times10^{-4}$ rad → 0.17 nm at 1550 nm. Narrowing the bandwidth (longer averaging, lock-in) raises SNR.\n\n## Detector noise\n- **Shot noise:** $i_n=\\sqrt{2qIB}$; shot-noise-limited SNR grows with power.\n- **Thermal (Johnson):** $\\sqrt{4kTB/R}$.\n- **Balanced detection** cancels common-mode laser intensity noise (your cryostat MZI uses this).\n- **Lock-in / I/Q demodulation** narrows the bandwidth around a carrier (80 MHz here), escaping 1/f noise at baseband."
+    }
+   ],
+   "questions": [
+    {
+     "id": "no-1",
+     "type": "numeric",
+     "prompt": "Phase readings have 2 mrad white noise each. Averaging 10,000 independent readings gives what uncertainty, in µrad?",
+     "answer": 20.0,
+     "unit": "µrad",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$2\\ \\text{mrad}/100=20\\ \\mu$rad, if the noise stays white for that long.\n\n🧮 **On the calculator** (DEG mode): `0.002÷√(10000)×1E6`",
+     "hint": "σ/√N."
+    },
+    {
+     "id": "no-2",
+     "type": "numeric",
+     "prompt": "SNR = 60 dB (power) in the detection bandwidth. Phase uncertainty $\\sigma_\\varphi=1/\\sqrt{2\\,\\text{SNR}}$, in mrad?",
+     "answer": 0.7071067811865475,
+     "unit": "mrad",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "SNR = $10^6$. $\\sigma_\\varphi=1/\\sqrt{2\\times10^6}=7.1\\times10^{-4}$ rad = 0.71 mrad.\n\n🧮 **On the calculator** (DEG mode): `1÷√(2×1E6)×1000`",
+     "hint": "Convert dB to a ratio first."
+    },
+    {
+     "id": "no-3",
+     "type": "numeric",
+     "prompt": "What OPD (nm) does 0.71 mrad of phase correspond to at 1550 nm?",
+     "answer": 0.17515001487263082,
+     "unit": "nm",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$0.71\\times10^{-3}\\times1550/2\\pi=0.175$ nm.\n\n🧮 **On the calculator** (DEG mode): `7.1E−4×1550÷(2×π)`",
+     "hint": "λφ/2π."
+    },
+    {
+     "id": "no-4",
+     "type": "mcq",
+     "prompt": "On a log–log Allan plot of your index readings the curve falls as $\\tau^{-1/2}$, flattens at 200 s, then rises as $\\tau^{+1}$. What should you do?",
+     "choices": [
+      "Average for about 200 s per point and look for the drift source that dominates longer times",
+      "Average as long as possible, since the long-term rise is just a statistical fluctuation",
+      "Average for 1 s, since the shortest averaging time gives the smallest uncertainty for any type of noise",
+      "Ignore the Allan plot and use the standard deviation of the whole data set instead"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "White noise falls as $\\tau^{-1/2}$; the minimum near 200 s marks where drift ($\\tau^{+1}$) takes over. Use ~200 s blocks; interleave sample in/out faster than the drift; hunt the drift (temperature, laser, mounts).",
+     "hint": "Find the bottom of the curve."
+    },
+    {
+     "id": "no-5",
+     "type": "mcq",
+     "prompt": "Why is the ordinary standard deviation a poor statistic for data with drift or flicker noise?",
+     "choices": [
+      "It keeps growing with the record length instead of converging, so it doesn't describe a fixed property",
+      "It underestimates the white noise by a factor of $\\sqrt2$ in such data, and that factor can't be corrected afterwards",
+      "It cannot be computed for more than about a thousand data points",
+      "It ignores the mean value, which is the only thing affected by drift"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "For non-stationary noise the variance about the overall mean depends on how long you record. The Allan variance uses adjacent differences, which converge for these noise types.",
+     "hint": "Does it converge?"
+    },
+    {
+     "id": "no-6",
+     "type": "numeric",
+     "prompt": "Shot-noise current for 1 mA of photocurrent in a 1 kHz bandwidth, $\\sqrt{2qIB}$, in nA?",
+     "answer": 0.5660700723408719,
+     "unit": "nA",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$\\sqrt{2(1.6\\times10^{-19})(10^{-3})(10^3)}=0.57$ nA. SNR (current ratio) = 1 mA/0.57 nA ≈ 1.8×10⁶.\n\n🧮 **On the calculator** (DEG mode): `√(2×1.602176634E−19×0.001×1000)×1E9`",
+     "hint": "√(2qIB)."
+    },
+    {
+     "id": "no-7",
+     "type": "mcq",
+     "prompt": "Why does demodulating at an 80 MHz heterodyne carrier help compared with measuring a DC interference signal?",
+     "choices": [
+      "It moves the measurement away from baseband 1/f noise and drifts, into a narrow band around 80 MHz",
+      "It increases the optical power on the detector by a factor proportional to the carrier frequency in MHz",
+      "It removes the need to know the laser frequency, since the carrier sets the wavelength",
+      "It converts phase noise into amplitude noise, which then averages away completely"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Low-frequency technical noise (intensity drift, electronics 1/f, ambient light) sits near DC. A heterodyne carrier plus I/Q demodulation measures phase in a narrow band where noise is white and small; phase is also insensitive to intensity drifts.",
+     "hint": "Where is technical noise largest?"
+    },
+    {
+     "id": "no-8",
+     "type": "tf",
+     "prompt": "A linear drift appears in the Allan deviation with a slope of $\\tau^{+1}$.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Adjacent averages differ by (drift rate)×τ, so $\\sigma_y\\propto\\tau$.",
+     "hint": "Difference of adjacent averages."
+    },
+    {
+     "id": "q6115-112",
+     "type": "mcq",
+     "prompt": "Explain shot noise in photodetection.",
+     "choices": [
+      "Random photoelectrons: $i_n^2=2qIB$",
+      "Thermal resistor noise: $i_n^2=4kTB/R$",
+      "1/f noise: $i_n^2\\propto1/f$",
+      "Amplifier offset: $i_n=I$"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Photoelectrons are discrete and arrive randomly (Poisson), so current fluctuates:\n$$i_n^2=2qIB.$$\nIt's the fundamental (standard quantum limit) noise for coherent light; SNR grows as $\\sqrt I$.",
+     "tags": [
+      "6115",
+      "qual"
+     ]
+    },
+    {
+     "id": "q6115-116",
+     "type": "mcq",
+     "prompt": "Why is a low-noise transimpedance amplifier (TIA) essential?",
+     "choices": [
+      "Its noise with detector capacitance sets the floor",
+      "It increases the photocurrent itself by internal multiplication",
+      "It converts light directly to voltage",
+      "It removes shot noise"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The TIA converts photocurrent to voltage ($V=-iR_f$). Its input current noise ($\\sqrt{4kT/R_f}$ plus op-amp noise times the detector capacitance) usually sets the floor at low light. Large $R_f$ means less noise but less bandwidth, a design trade-off.",
+     "tags": [
+      "6115",
+      "qual"
+     ]
+    },
+    {
+     "id": "q6115-119",
+     "type": "mcq",
+     "prompt": "How does balanced detection suppress common-mode noise?",
+     "choices": [
+      "Subtracting complementary outputs cancels common noise",
+      "Adding the two outputs doubles the signal and halves the noise",
+      "It removes shot noise",
+      "Subtracting complementary outputs cancels shot noise and the signal"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Two photodiodes see complementary interferometer outputs. Subtracting them cancels identical intensity noise (LO RIN, slow power drift) and doubles the interference signal. Rejection is set by CMRR (detector and split matching). Shot noise doesn't cancel.",
+     "tags": [
+      "6115",
+      "qual"
+     ]
+    },
+    {
+     "id": "q6115-120",
+     "type": "mcq",
+     "prompt": "Define noise-equivalent power (NEP).",
+     "choices": [
+      "Power for SNR = 1 in 1 Hz (W/√Hz)",
+      "Power at saturation for SNR = 1 (W)",
+      "Average dark current (A)",
+      "Damage threshold (W/cm²)"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The optical power that gives SNR = 1 in a 1 Hz bandwidth: $\\text{NEP}=i_n/\\mathcal R$ (W/√Hz). Specific detectivity $D^*=\\sqrt{A\\Delta f}/\\text{NEP}$ normalizes for area.",
+     "tags": [
+      "6115",
+      "qual"
+     ]
+    },
+    {
+     "id": "n6115-8-5",
+     "type": "numeric",
+     "prompt": "Shot-noise rms current for 1 mA photocurrent in 1 GHz bandwidth, $\\sqrt{2qIB}$.",
+     "answer": 0.56607,
+     "unit": "µA",
+     "tol": 0.02,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$\\sqrt{2(1.602\\times10^{-19})(10^{-3})(10^9)}=0.566$ µA.\n\n🧮 **On the calculator** (DEG mode): `√(2×q×0.001×1E9)×1E6`",
+     "tags": [
+      "6115",
+      "calc",
+      "qual"
+     ]
+    },
+    {
+     "id": "q6211-65",
+     "type": "mcq",
+     "prompt": "What is read noise and where does it come from?",
+     "choices": [
+      "Per-readout: amplifier, kTC, ADC",
+      "Per-photon: Poisson arrival statistics",
+      "Per-second: thermally generated carriers",
+      "Per-pixel: gain mismatch, PRNU, vignetting"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Noise added per readout independent of signal: output amplifier noise (thermal and 1/f), reset (kTC) noise unless removed by correlated double sampling, and ADC quantization. It sets the floor at low light: a few e⁻ rms in modern CMOS, under 1 e⁻ in EMCCD or qCMOS effectively.",
+     "tags": [
+      "6211",
+      "qual"
+     ]
+    },
+    {
+     "id": "q6211-66",
+     "type": "mcq",
+     "prompt": "Describe shot noise and why it's Poissonian.",
+     "choices": [
+      "Independent arrivals: Poisson, variance = mean",
+      "Amplifier fluctuations: Gaussian, fixed variance",
+      "Correlated arrivals: variance = mean squared",
+      "Slow drifts: 1/f spectrum, variance ∝ time"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Photon arrivals (and photoelectron generation) are independent random events, so counts in an interval are Poisson-distributed with variance equal to the mean $N$. Noise is $\\sqrt N$ and SNR is $\\sqrt N$ when it dominates.",
+     "tags": [
+      "6211",
+      "qual"
+     ]
+    },
+    {
+     "id": "q6211-67",
+     "type": "mcq",
+     "prompt": "How does SNR scale with integration time in the shot-noise limit?",
+     "choices": [
+      "Shot-limited SNR ∝ √T",
+      "SNR ∝ T²",
+      "SNR independent of T",
+      "SNR ∝ 1/T"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Signal $\\propto T$, noise $\\propto\\sqrt T$, so $\\text{SNR}\\propto\\sqrt T$. With read noise dominant (very short exposure), $\\text{SNR}\\propto T$.",
+     "tags": [
+      "6211",
+      "qual"
+     ]
+    },
+    {
+     "id": "q6211-68",
+     "type": "mcq",
+     "prompt": "Define noise-equivalent power (NEP).",
+     "choices": [
+      "Power for SNR = 1 in 1 Hz",
+      "Power for SNR = 1 at saturation",
+      "Dark current",
+      "Saturation power"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The optical power giving $\\text{SNR}=1$ in a 1 Hz bandwidth: $\\text{NEP}=i_n/\\mathcal R$ in W/√Hz. Lower NEP means a more sensitive detector.",
+     "tags": [
+      "6211",
+      "qual"
+     ]
+    },
+    {
+     "id": "n6211-6-2",
+     "type": "numeric",
+     "prompt": "Dynamic range (dB) of a sensor with full well 30,000 e⁻ and read noise 3 e⁻.",
+     "answer": 80.0,
+     "unit": "dB",
+     "tol": 0.001,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$20\\log_{10}10^4=80$ dB.\n\n🧮 **On the calculator** (DEG mode): `20×log(10000)`",
+     "tags": [
+      "6211",
+      "calc",
+      "qual"
+     ]
+    },
+    {
+     "id": "n6211-6-3",
+     "type": "numeric",
+     "prompt": "Shot-noise SNR for 10,000 detected photons.",
+     "answer": 100.0,
+     "unit": "",
+     "tol": 0.001,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$\\sqrt{10^4}=100$.\n\n🧮 **On the calculator** (DEG mode): `100`",
+     "tags": [
+      "6211",
+      "calc",
+      "qual"
+     ]
+    },
+    {
+     "id": "n6211-6-6",
+     "type": "numeric",
+     "prompt": "SPAD timing jitter 50 ps corresponds to what range uncertainty (c·t/2)?",
+     "answer": 0.749481,
+     "unit": "cm",
+     "tol": 0.02,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$0.75$ cm.\n\n🧮 **On the calculator** (DEG mode): `c×5E−11÷2×100`",
+     "tags": [
+      "6211",
+      "calc",
+      "qual"
+     ]
+    },
+    {
+     "id": "q6211-95",
+     "type": "mcq",
+     "prompt": "How does lock-in detection boost SNR?",
+     "choices": [
+      "Move signal off 1/f noise; narrow demodulation",
+      "Move signal into 1/f noise; wide demodulation",
+      "Amplify signal and noise equally at DC",
+      "Average longer at DC; narrow low-pass filter"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Move the signal to a modulation frequency away from 1/f noise and DC drifts, then demodulate synchronously with a narrow low-pass filter. Effective bandwidth shrinks to about $1/\\tau_\\text{LP}$, rejecting broadband noise, and phase-sensitive detection rejects uncorrelated interference.",
+     "tags": [
+      "6211",
+      "qual"
+     ]
+    },
+    {
+     "id": "n6211-7-4",
+     "type": "numeric",
+     "prompt": "Lock-in with 1 s time constant: equivalent noise bandwidth ≈ 1/(4τ) for a first-order filter.",
+     "answer": 0.25,
+     "unit": "Hz",
+     "tol": 0.001,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$1/(4\\cdot1)=0.25$ Hz.\n\n🧮 **On the calculator** (DEG mode): `0.25`",
+     "tags": [
+      "6211",
+      "calc",
+      "qual"
+     ]
+    },
+    {
+     "id": "q6115-130",
+     "type": "mcq",
+     "prompt": "Explain laser linewidth in terms of quantum noise.",
+     "choices": [
+      "Spontaneous emission phase noise: Schawlow–Townes",
+      "Thermal motion of the mirrors, which vanishes at 0 K",
+      "Zero in principle",
+      "Pump frequency noise"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Spontaneous emission into the lasing mode adds random phase kicks, so the phase diffuses and the line takes a Lorentzian shape. Schawlow–Townes:\n$$\\Delta\\nu=\\frac{\\pi h\\nu(\\Delta\\nu_c)^2}{P_\\text{out}}\\,n_{sp}$$\n(times $(1+\\alpha^2)$ for diode lasers). Higher Q and power narrow it. Technical noise usually dominates in practice.",
+     "tags": [
+      "6115",
+      "qual"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fit",
+   "title": "Least-squares fits & their uncertainties",
+   "icon": "📉",
+   "summary": "Linear regression, parameter uncertainties and covariance, residuals, χ², weighted fits and overfitting.",
+   "lessons": [
+    {
+     "id": "fit-1",
+     "title": "Fitting with honest error bars",
+     "minutes": 8,
+     "body": "# Linear least squares\nFit $y=a+bx$ to $N$ points with equal uncertainty σ:\n$$u(b)=\\frac{\\sigma}{\\sqrt{\\sum(x_i-\\bar x)^2}},\\qquad u(a)=\\sigma\\sqrt{\\frac{\\sum x_i^2}{N\\sum(x_i-\\bar x)^2}},\\qquad \\text{cov}(a,b)=-\\frac{\\bar x\\,\\sigma^2}{\\sum(x_i-\\bar x)^2}.$$\n- **Spread your x values**: slope uncertainty shrinks with the spread, not just with N. Put points at the ends of the range.\n- Intercept and slope are correlated unless $\\bar x=0$; center x (fit $y=a'+b(x-\\bar x)$) to decorrelate.\n- If σ isn't known, estimate it from the residuals: $s^2=\\frac{1}{N-p}\\sum r_i^2$ ($p$ = number of parameters).\n\n## Goodness of fit\n$$\\chi^2=\\sum\\frac{(y_i-f(x_i))^2}{\\sigma_i^2},\\qquad \\chi^2_\\nu=\\chi^2/(N-p).$$\n- $\\chi^2_\\nu\\approx1$: model and error bars consistent.\n- $\\gg1$: wrong model or underestimated σ (or outliers). $\\ll1$: overestimated σ or overfitting.\n- **Look at the residuals.** Structure (curvature, steps, periodicity) means the model is missing physics: e.g. a periodic residual vs frequency = etalon ghost; curvature in $n(T)$ = you need a higher-order term.\n- **Weighted fits** use $1/\\sigma_i^2$ weights when points have different uncertainties.\n\n## Your fits\n- $dn/dT$ is the slope of $n(T)$; a temperature-dependent Sellmeier is a multi-parameter fit; $n_gL$ from echo delays across the comb span is a linear fit vs frequency. Every one of these needs parameter uncertainties **and** covariances.\n- More parameters always lower χ², but beyond what the data support they add uncertainty and wiggles (overfitting). Use reduced χ², an F-test, or information criteria (AIC/BIC) to choose the order."
+    }
+   ],
+   "questions": [
+    {
+     "id": "fi-1",
+     "type": "numeric",
+     "prompt": "You fit $n(T)$ with 5 points at T = 280, 285, 290, 295, 300 K, each with σ = $1\\times10^{-6}$. Slope uncertainty $u(b)=\\sigma/\\sqrt{\\sum(T_i-\\bar T)^2}$, in units of $10^{-8}$ K⁻¹?",
+     "answer": 6.324555320336758,
+     "unit": "×10⁻⁸ K⁻¹",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$\\sum(T-\\bar T)^2=100+25+0+25+100=250$ K². $u(b)=10^{-6}/15.8=6.3\\times10^{-8}$ K⁻¹, about 0.7% of dn/dT = 9×10⁻⁶.\n\n🧮 **On the calculator** (DEG mode): `1E−6÷√(250)÷1E−8`",
+     "hint": "Sum of squared deviations first."
+    },
+    {
+     "id": "fi-2",
+     "type": "numeric",
+     "prompt": "Same 5 points but spread over 200–300 K (200, 225, 250, 275, 300 K). Slope uncertainty in units of $10^{-8}$ K⁻¹?",
+     "answer": 1.2649110640673515,
+     "unit": "×10⁻⁸ K⁻¹",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$\\sum=2500+625+0+625+2500=6250$; $u(b)=10^{-6}/79.1=1.26\\times10^{-8}$: five times better from the spread alone (but dn/dT isn't constant over 100 K, so you'd fit a curve).\n\n🧮 **On the calculator** (DEG mode): `1E−6÷√(2×50^2+2×25^2)÷1E−8`",
+     "hint": "Same formula."
+    },
+    {
+     "id": "fi-3",
+     "type": "numeric",
+     "prompt": "A fit with 3 parameters to 20 points gives $\\chi^2=51$. Reduced $\\chi^2$?",
+     "answer": 3.0,
+     "unit": "",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$\\chi^2_\\nu=51/(20-3)=3.0$: the model or the error bars are wrong. Inspect the residuals.\n\n🧮 **On the calculator** (DEG mode): `51÷17`",
+     "hint": "Divide by N − p."
+    },
+    {
+     "id": "fi-4",
+     "type": "mcq",
+     "prompt": "Residuals of your OPD-vs-frequency fit show a clean sinusoid with a period of 10.25 GHz. What is it most likely to be?",
+     "choices": [
+      "The etalon ghost of the 10 mm sample, whose free spectral range is 10.25 GHz",
+      "White detector noise, which always looks sinusoidal after a linear fit",
+      "A blunder in the laser's frequency readout that repeats with every measurement in the scan",
+      "Thermal drift of the sample, which is periodic in frequency by nature"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "$c/(2n_gL)=10.25$ GHz for 10 mm of silica: the internal multiple reflection. Model it (fit amplitude/phase) or average over whole periods.",
+     "hint": "Compute the sample's FSR."
+    },
+    {
+     "id": "fi-5",
+     "type": "mcq",
+     "prompt": "Why do slope and intercept of a straight-line fit come out correlated, and how do you avoid it?",
+     "choices": [
+      "Because $\\bar x\\ne0$; fit against $x-\\bar x$ to decorrelate them",
+      "Because the data are noisy; add more points until the correlation disappears",
+      "Because least squares assumes it; switch to a median fit with no correlation",
+      "Because both are measured in the same units; rescale one to remove it"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "cov(a,b) ∝ $-\\bar x$. Pivoting the line around a point far from x = 0 trades intercept against slope. Centering x makes them independent.",
+     "hint": "Look at the covariance formula."
+    },
+    {
+     "id": "fi-6",
+     "type": "mcq",
+     "prompt": "Adding a fourth-order term to your $n(T)$ fit lowers χ² slightly. Should you keep it?",
+     "choices": [
+      "Only if the drop is significant (F-test, AIC/BIC) and the residuals justify it",
+      "Yes, since a lower χ² means a better and more physical model of the data, whatever the number of parameters",
+      "No, because polynomial fits above second order are not allowed in metrology",
+      "Yes, because more parameters always reduce the uncertainty of each parameter"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Every extra parameter lowers χ². Keep it only if the drop exceeds what chance gives; otherwise it adds variance and wiggles (overfitting).",
+     "hint": "Extra parameters always lower χ²."
+    },
+    {
+     "id": "fi-7",
+     "type": "tf",
+     "prompt": "For a fixed number of points, putting all of them near the two ends of the x range minimizes the slope uncertainty of a straight-line fit.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "$u(b)\\propto1/\\sqrt{\\sum(x-\\bar x)^2}$, maximized spread at the ends. But you lose the ability to see curvature; keep a few points in the middle as a model check.",
+     "hint": "Maximize Σ(x − x̄)²."
+    }
+   ]
+  },
+  {
+   "id": "syst",
+   "title": "Hunting systematics & validating results",
+   "icon": "🔎",
+   "summary": "Reversal, substitution, null tests, changing parameters, independent methods, blind analysis, comparisons and the E_n number.",
+   "lessons": [
+    {
+     "id": "syst-1",
+     "title": "Making hidden errors visible",
+     "minutes": 8,
+     "body": "# Systematics don't announce themselves\nYou find them by **changing things that shouldn't matter** and **comparing with things you trust**:\n- **Reversal:** flip or rotate the sample, swap arms, reverse scan direction, reverse polarization. Real physics is invariant; errors often aren't.\n- **Substitution:** replace the sample by a reference of known value in the same position; the difference is less sensitive to apparatus errors.\n- **Null measurements:** measure something that should give zero (sample out vs sample out, two identical arms) to expose offsets and cyclic errors.\n- **Parameter variation:** change thickness, power, beam position, alignment, temperature ramp rate, averaging time. Plot the result vs each; a trend reveals a dependence.\n- **Thickness series:** surface effects don't scale with L; plot OPD vs L.\n- **Independent methods:** a different physical principle (prism refractometer vs interferometer) shares few systematics.\n- **Blind analysis:** hide the final number (add an unknown offset) until the analysis is frozen, so you can't tune toward the answer you expect.\n- **Interlaboratory comparison:** compare with another lab's value of the same artifact.\n\n## Is my result consistent with theirs?\n$$E_n=\\frac{|x_1-x_2|}{\\sqrt{U_1^2+U_2^2}}$$\nwith expanded ($k=2$) uncertainties. $|E_n|\\le1$: consistent. $>1$: discrepant (or a correlated error is missing). Equivalent: $|x_1-x_2|\\le2\\sqrt{u_1^2+u_2^2}$.\n\n## Outliers\nDon't delete points because they're inconvenient. Investigate; use a documented criterion (Grubbs' test) only with a physical reason, and report what was removed."
+    }
+   ],
+   "questions": [
+    {
+     "id": "sy-1",
+     "type": "numeric",
+     "prompt": "Your value $1.444\\,0243$ with $U=0.000\\,0020$; literature $1.444\\,0270$ with $U=0.000\\,0020$ (both $k=2$). What is $E_n$?",
+     "answer": 0.954594154609663,
+     "unit": "",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "Difference $2.7\\times10^{-6}$; $\\sqrt{U_1^2+U_2^2}=2.83\\times10^{-6}$. $E_n=0.95$: consistent, just barely.",
+     "hint": "|Δ|/√(U₁²+U₂²)."
+    },
+    {
+     "id": "sy-2",
+     "type": "mcq",
+     "prompt": "You measure two samples of 5 mm and 20 mm and find the 5 mm one gives an index $2\\times10^{-6}$ higher. What does a thickness dependence suggest?",
+     "choices": [
+      "A fixed OPD offset from the surfaces or the setup, which matters more for the thin sample",
+      "The glass index depends on thickness, which is a known bulk material property",
+      "Random noise, since thickness can't affect the result of a correct measurement",
+      "A laser frequency error, since the frequency enters the thin sample's result more strongly than the thick one's"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "An offset δ in OPD gives $\\delta n=\\delta/L$: four times larger for 5 mm. Plot OPD vs L: the slope gives $n-1$; the intercept is the offset.",
+     "hint": "Which errors scale as 1/L?"
+    },
+    {
+     "id": "sy-3",
+     "type": "mcq",
+     "prompt": "What is the point of a blind analysis?",
+     "choices": [
+      "To keep you from consciously or unconsciously tuning cuts and corrections toward an expected value",
+      "To hide the raw data from your committee until the dissertation is approved",
+      "To remove the need for an uncertainty budget by comparing the result against the literature value first",
+      "To let a second person redo the measurement without knowing which sample is which"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Experimenters stop looking for bugs when the answer looks right. Hiding the result until the analysis is frozen removes that bias.",
+     "hint": "Confirmation bias."
+    },
+    {
+     "id": "sy-4",
+     "type": "mcq",
+     "prompt": "Which validation test shares the **fewest** systematic errors with your interferometric index measurement?",
+     "choices": [
+      "A minimum-deviation prism measurement of a prism cut from the same glass",
+      "Repeating your interferometric measurement on the same sample the next day",
+      "Re-analysing your raw data with a different fitting program",
+      "Measuring the same sample at a slightly different laser frequency"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "An independent method based on a different principle (angles, not OPD and length) has different systematics. Repeats and re-analysis only test random and software errors.",
+     "hint": "Different physics, different errors."
+    },
+    {
+     "id": "sy-5",
+     "type": "mcq",
+     "prompt": "A null test (sample out in both measurements) gives a phase difference of 4 mrad, not zero. What does this tell you?",
+     "choices": [
+      "There's an apparatus offset or drift you must correct or remove before trusting sample-in data",
+      "Nothing useful, since a null test always shows some random noise",
+      "That the sample is inhomogeneous, which shows up in the phase even when it's out of the beam",
+      "That the laser frequency is wrong by 4 mrad of a fringe"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "A null should be zero within noise. A significant value is a systematic (offset, drift, motion of optics when the stage moves). Characterize it versus time and stage position.",
+     "hint": "What should a null give?"
+    },
+    {
+     "id": "sy-6",
+     "type": "tf",
+     "prompt": "If your result and a literature value differ by more than both stated uncertainties combined, at least one uncertainty is underestimated or the measurands differ.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "$E_n>1$ means inconsistency. Either a budget misses something, or you didn't measure the same thing (different grade, thermal history, air vs vacuum, phase vs group).",
+     "hint": "What does E_n > 1 mean?"
+    }
+   ]
+  },
+  {
+   "id": "interf",
+   "title": "Error sources in interferometric length & phase",
+   "icon": "🪞",
+   "summary": "Cosine and Abbe errors, dead path, thermal expansion, air index, periodic nonlinearity, beam and diffraction effects, fringe-order errors.",
+   "lessons": [
+    {
+     "id": "interf-1",
+     "title": "The usual suspects",
+     "minutes": 9,
+     "body": "# Geometry\n- **Cosine error:** measuring along a direction tilted by θ from the true axis: $\\delta L\\approx L\\theta^2/2$ (always one-sided). Align by back-reflection.\n- **Abbe error:** measuring a displacement at an offset $h$ from the line where it happens, with an angular error θ: $\\delta\\approx h\\theta$ (first order!). Keep the measurement axis on the line of interest (Abbe principle).\n- **Wedge/parallelism:** a slab with wedge $\\epsilon$ gives thickness change $\\epsilon\\,\\Delta x$ as the beam moves by $\\Delta x$; beam position between in/out must be reproducible.\n\n## Environment\n- **Thermal expansion:** $\\delta L=\\alpha L\\,\\delta T$: steel ≈12×10⁻⁶ K⁻¹ (12 nm per 100 mm per 0.01 K), Invar ≈1×10⁻⁶, fused silica 0.55×10⁻⁶, Zerodur/ULE ≈0.\n- **Dead path:** unequal arm lengths in air pick up $d\\,\\delta n_\\text{air}$; also convert laser frequency noise into phase noise: $\\delta\\varphi=2\\pi\\,\\delta\\nu\\,\\Delta\\ell/c$.\n- **Air index** (Edlén/Ciddor): ~$-0.93\\times10^{-6}$/K, $+2.7\\times10^{-9}$/Pa. Vacuum removes it.\n- **Vibration** and **turbulence**: random phase noise; average or common-path design.\n\n## Optics and detection\n- **Periodic (cyclic) nonlinearity:** polarization leakage, frequency mixing in heterodyne systems, and ghost reflections add fields at the same frequency, producing phase errors periodic in the measured phase (first and second harmonic). Amplitude ≈ leakage field ratio (rad).\n- **Beam effects:** Gouy phase and wavefront curvature through a slab in a focused beam; beam shear and walk-off; diffraction (a finite beam's effective wavelength is slightly longer than λ).\n- **Fringe-order (integer) errors:** a wrong integer is an error of a whole λ in OPD: huge but discrete. Guard with synthetic wavelengths and plausibility checks.\n- **Electronics:** I/Q gain/phase imbalance (gives periodic error), ADC quantization, demodulator offsets, timing between channels.\n\n## Frequency\n$\\delta\\text{OPD}/\\text{OPD}=\\delta\\nu/\\nu$ for a fixed fringe count. A comb lock makes this negligible."
+    }
+   ],
+   "questions": [
+    {
+     "id": "if-1",
+     "type": "numeric",
+     "prompt": "Abbe error: the measurement axis is 5 mm away from the sample's displacement axis and the stage pitches by 20 µrad. Error in nm?",
+     "answer": 100.00000000000001,
+     "unit": "nm",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$h\\theta=5\\ \\text{mm}\\times20\\ \\mu\\text{rad}=100$ nm, first order in θ, unlike the cosine error.\n\n🧮 **On the calculator** (DEG mode): `0.005×2E−5×1E9`",
+     "hint": "hθ."
+    },
+    {
+     "id": "if-2",
+     "type": "numeric",
+     "prompt": "Cosine error: a 10 mm length measured 1 mrad off axis. Error in nm?",
+     "answer": 5.0,
+     "unit": "nm",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$L\\theta^2/2=10\\ \\text{mm}\\times10^{-6}/2=5$ nm, second order and one-sided.\n\n🧮 **On the calculator** (DEG mode): `0.01×0.001^2÷2×1E9`",
+     "hint": "Lθ²/2."
+    },
+    {
+     "id": "if-3",
+     "type": "numeric",
+     "prompt": "A steel spacer of 100 mm warms by 10 mK ($\\alpha=12\\times10^{-6}$ K⁻¹). Length change, in nm?",
+     "answer": 12.000000000000002,
+     "unit": "nm",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$\\alpha L\\delta T=12\\times10^{-6}\\times0.1\\ \\text{m}\\times0.01\\ \\text{K}=12$ nm.\n\n🧮 **On the calculator** (DEG mode): `1.2E−5×0.1×0.01×1E9`",
+     "hint": "αLΔT."
+    },
+    {
+     "id": "if-4",
+     "type": "numeric",
+     "prompt": "An unequal-path interferometer has $\\Delta\\ell=0.5$ m path difference. The laser frequency jitters by 1 MHz. Phase noise, in mrad? ($\\delta\\varphi=2\\pi\\delta\\nu\\Delta\\ell/c$)",
+     "answer": 10.479225109758408,
+     "unit": "mrad",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$2\\pi(10^6)(0.5)/3\\times10^8=10.5$ mrad, about 2.6 nm of OPD at 1550 nm. Balance the arms or lock the laser.\n\n🧮 **On the calculator** (DEG mode): `2×π×1E6×0.5÷2.99792458E8×1000`",
+     "hint": "Plug in."
+    },
+    {
+     "id": "if-5",
+     "type": "numeric",
+     "prompt": "Polarization leakage gives an unwanted field 1% of the main one (amplitude). What peak OPD error (nm) does that cause at 1550 nm?",
+     "answer": 2.466901617924378,
+     "unit": "nm",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "Peak phase error ≈ ε = 10 mrad → $0.01\\times1550/2\\pi=2.5$ nm peak (1.7 nm rms for an arcsine distribution).\n\n🧮 **On the calculator** (DEG mode): `0.01×1550÷(2×π)`",
+     "hint": "ε rad → λε/2π."
+    },
+    {
+     "id": "if-6",
+     "type": "mcq",
+     "prompt": "Why is an Abbe error usually more dangerous than a cosine error of similar angle?",
+     "choices": [
+      "Abbe error is first order in the angle, cosine error second order",
+      "Abbe error depends on temperature, cosine error doesn't depend on anything",
+      "Abbe error always adds, while cosine error always averages to zero",
+      "Abbe error scales with wavelength, cosine error is wavelength independent"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "$h\\theta$ vs $L\\theta^2/2$: for θ = 10 µrad, h = 10 mm gives 100 nm while L = 10 mm gives 0.5 pm.",
+     "hint": "Compare powers of θ."
+    },
+    {
+     "id": "if-7",
+     "type": "mcq",
+     "prompt": "What is the best defense against a wrong integer fringe order?",
+     "choices": [
+      "Coarse independent data (synthetic wavelengths, or prior n and L) good to well under half a fringe",
+      "Longer averaging at a single locked frequency, which reduces the integer-order error by √N",
+      "Higher optical power, which makes the fringe count unambiguous",
+      "A higher-resolution ADC, which resolves individual fringes better"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Phase measurements only see the fraction. The integer must come from coarser measurements whose uncertainty is ≪ 0.5 fringe at each stage. A wrong integer is a full-λ error that averaging can't reveal.",
+     "hint": "Phase sees only the fraction."
+    },
+    {
+     "id": "if-8",
+     "type": "tf",
+     "prompt": "Measuring in vacuum removes the dead-path error from changes in air index but not the one from laser frequency noise in an unequal-path interferometer.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "With no air, $\\delta n_\\text{air}=0$. But $\\delta\\varphi=2\\pi\\delta\\nu\\Delta\\ell/c$ remains for any path difference, in vacuum too.",
+     "hint": "Two different dead-path effects."
+    }
+   ]
+  },
+  {
+   "id": "trace",
+   "title": "Traceability & calibration",
+   "icon": "🔗",
+   "summary": "SI traceability, calibration chains, frequency and temperature traceability, certificates and decision rules.",
+   "lessons": [
+    {
+     "id": "trace-1",
+     "title": "Why anyone should believe your number",
+     "minutes": 7,
+     "body": "# Metrological traceability\nA result is traceable when it's related to an SI reference through a **documented, unbroken chain of calibrations, each contributing to the uncertainty** (VIM 2.41). Not \"I used a good instrument\".\n\n## Your chains\n- **Length via frequency.** The metre is defined through $c$; a length from interferometry is traceable through the optical frequency: comb ← $f_\\text{rep}$, $f_\\text{ceo}$ ← RF reference ← GPS-disciplined oscillator ← GNSS ← UTC(k) national time scale. A GPSDO reaches ~$10^{-12}$ fractional at a day's averaging, far below anything your index needs. Document the chain (lock status logs, reference specs).\n- **Temperature.** ITS-90 via a calibrated sensor (certificate with uncertainty), plus your installation effects (thermal contact, self-heating, gradients). Check points: LN₂ boils at 77.355 K at 101.325 kPa (correct for the actual pressure), water triple point 273.16 K.\n- **Length by mechanics.** A micrometer or CMM traceable through gauge blocks; temperature-corrected to 20 °C (the reference temperature for dimensional metrology).\n\n## Calibration in practice\n- Calibration establishes the relation between indication and reference **with an uncertainty**; it doesn't make the instrument 'right'.\n- **Recalibration interval** and drift between calibrations belong in the budget.\n- **Check standards:** a stable sample you measure regularly (control chart) to catch changes in the apparatus.\n- **Decision rules** (ISO/IEC 17025): when comparing a result with a spec, account for uncertainty (guard bands)."
+    }
+   ],
+   "questions": [
+    {
+     "id": "tr-1",
+     "type": "mcq",
+     "prompt": "What makes a measurement result metrologically traceable?",
+     "choices": [
+      "A documented, unbroken chain of calibrations to the SI, each with an uncertainty",
+      "The use of the most accurate instrument available, bought new from a well-known and reputable manufacturer",
+      "Agreement of the result with a published literature value within its uncertainty",
+      "Repeating the measurement enough times that the standard deviation is negligible"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "VIM definition. Agreement with literature is validation, not traceability; expensive instruments aren't traceable without calibration.",
+     "hint": "VIM 2.41."
+    },
+    {
+     "id": "tr-2",
+     "type": "mcq",
+     "prompt": "How is your interferometric length traceable to the SI metre?",
+     "choices": [
+      "Through the optical frequency: comb locked to a GPS-disciplined reference, $c$ fixed",
+      "Through the wavelength printed on the laser's datasheet, which is certified by the manufacturer",
+      "Through the micrometer reading, since only mechanical lengths are traceable",
+      "Through the vacuum level in the cryostat, which sets the speed of light"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "$\\lambda=c/\\nu$ with $c$ exact. The frequency chain (comb → RF → GPSDO → UTC) carries traceability, with documented uncertainty at each link.",
+     "hint": "λ = c/ν."
+    },
+    {
+     "id": "tr-3",
+     "type": "numeric",
+     "prompt": "A GPSDO has fractional frequency uncertainty $1\\times10^{-11}$ over your averaging time. What index uncertainty does that cause for silica, $(n-1)\\delta\\nu/\\nu$? Give it in units of $10^{-12}$.",
+     "answer": 4.4399999999999995,
+     "unit": "×10⁻¹²",
+     "tol": 0.01,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$0.444\\times10^{-11}=4.4\\times10^{-12}$: negligible next to $10^{-7}$.\n\n🧮 **On the calculator** (DEG mode): `0.444×1E−11÷1E−12`",
+     "hint": "Multiply."
+    },
+    {
+     "id": "tr-4",
+     "type": "mcq",
+     "prompt": "Your sensor reads 77.62 K in LN₂ at 101.3 kPa (boiling point 77.355 K). What should you do?",
+     "choices": [
+      "Treat the 0.27 K offset as a calibration correction with its uncertainty, after checking thermal contact",
+      "Ignore it, since LN₂ boiling points vary too much to be useful as a reference",
+      "Adjust dn/dT by the same percentage so that the index comes out right",
+      "Report the temperature as 77.62 K, since a calibrated sensor is more reliable than a liquid's boiling point"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "A fixed point is a check standard. A significant offset needs investigating (immersion, self-heating, wiring) and then a correction with an uncertainty. Remember the boiling point moves with pressure, about 0.09 K per kPa near 1 atm (Clausius–Clapeyron), so record the barometric pressure.",
+     "hint": "Fixed-point check."
+    },
+    {
+     "id": "tr-5",
+     "type": "tf",
+     "prompt": "Calibrating an instrument removes its uncertainty.",
+     "answer": false,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Calibration tells you the correction and **its** uncertainty, valid at the time of calibration; drift until the next calibration adds more.",
+     "hint": "What does a calibration certificate give?"
+    },
+    {
+     "id": "tr-6",
+     "type": "mcq",
+     "prompt": "What is a check standard used for?",
+     "choices": [
+      "Measuring the same stable artifact regularly to detect changes or drift in the apparatus",
+      "Replacing the calibration certificate when the instrument's calibration interval has expired",
+      "Defining the SI unit locally so that no external calibration is needed",
+      "Choosing the coverage factor for an expanded uncertainty"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "A control chart of a stable artifact (e.g. a reference silica piece) reveals apparatus changes between calibrations and supports the reproducibility claim.",
+     "hint": "Control charts."
+    }
+   ]
+  },
+  {
+   "id": "oralerr",
+   "title": "Oral practice: errors & budgets",
+   "icon": "🎓",
+   "summary": "Committee-style questions about uncertainty in your project.",
+   "lessons": [],
+   "questions": [
+    {
+     "id": "oe-1",
+     "type": "oral",
+     "prompt": "What's the difference between random and systematic error, and how do you find each in your experiment?",
+     "model": "Random errors vary between repeats and average down (white noise ∝ 1/√N); evaluate from scatter (Type A), check independence with Allan deviation/autocorrelation. Systematic errors repeat identically and don't average down; find them by changing what shouldn't matter (reversal, substitution, null tests, thickness series, alignment and power changes), by independent methods and reference samples. Some systematics can be randomized (scan frequency over an FSR to average ghosts). GUM Type A/B is about evaluation method, not nature.",
+     "keypoints": [
+      "Definitions",
+      "Averaging behavior",
+      "Type A from scatter; check independence",
+      "Find systematics by varying things",
+      "Independent methods / references",
+      "Randomize where possible",
+      "Type A/B ≠ random/systematic"
+     ],
+     "followups": [],
+     "difficulty": 2,
+     "hint": "Aim for about 7 points. Start with: Definitions"
+    },
+    {
+     "id": "oe-2",
+     "type": "oral",
+     "prompt": "Your PI wants 10⁻⁷. Using an error budget, argue what's achievable with your current equipment.",
+     "model": "Write n = 1 + ΔOPD/L. For 10 mm silica, 10⁻⁷ needs ΔOPD to 1 nm and L to 2.3 nm in situ, tilt < 0.8 mrad, temperature to ~10 mK at 300 K, ghosts suppressed or averaged (8 nm peak otherwise), polarization defined (stress birefringence nm/cm), frequency is easy (comb). With one laser and one comb, no in-situ length beyond a micrometer (±1 µm → 4×10⁻⁵), the length term dominates: realistically 10⁻⁵ now; 10⁻⁶ with an in-situ method (platen/step height or echo with measured dispersion); 10⁻⁷ needs nm-level length and careful systematics. Plan: build the budget, measure reproducibility, attack the dominant term, validate with references.",
+     "keypoints": [
+      "Measurement equation and sensitivities",
+      "Numbers for each requirement",
+      "Length dominates with micrometer",
+      "Realistic staged targets",
+      "What would enable 10⁻⁶ and 10⁻⁷",
+      "Validate"
+     ],
+     "followups": [],
+     "difficulty": 3,
+     "hint": "Aim for about 6 points. Start with: Measurement equation and sensitivities"
+    },
+    {
+     "id": "oe-3",
+     "type": "oral",
+     "prompt": "How would you determine the best averaging time for your phase measurement?",
+     "model": "Record a long time series of the quantity (phase or index) under constant conditions; compute the overlapping Allan deviation vs τ; identify regions (τ^−1/2 white, floor flicker, τ^+1/2 random walk, τ^+1 drift); choose τ near the minimum. Make sample-in/out switching faster than the drift's characteristic time (interleave), and use block averages of that length to compute Type A uncertainty with realistic degrees of freedom.",
+     "keypoints": [
+      "Long time series",
+      "Allan deviation vs τ",
+      "Identify noise types by slope",
+      "Pick τ at minimum",
+      "Interleave faster than drift",
+      "Block averages for Type A"
+     ],
+     "followups": [],
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: Long time series"
+    },
+    {
+     "id": "oe-4",
+     "type": "oral",
+     "prompt": "A committee member says: 'Your uncertainty is just the standard deviation of your measurements.' Respond.",
+     "model": "The standard deviation (or SEM) is only the Type A part from the variations I actually sampled. Systematic effects that were constant during the run (length calibration, temperature sensor offset, cyclic errors at fixed phase, tilt, surface layers, fringe-order) don't show in the scatter. They're evaluated as Type B with distributions and combined with the Type A part per GUM. I check completeness by comparing the budget with day-to-day reproducibility and independent references; if reproducibility is worse, something is missing.",
+     "keypoints": [
+      "Scatter = Type A only",
+      "Constant systematics invisible",
+      "Type B evaluation",
+      "Combined per GUM",
+      "Check with reproducibility and references"
+     ],
+     "followups": [],
+     "difficulty": 2,
+     "hint": "Aim for about 5 points. Start with: Scatter = Type A only"
+    }
+   ]
+  }
+ ],
+ "diagrams": {}
+}
