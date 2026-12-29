@@ -1,0 +1,1291 @@
+{
+ "format": "fringe-module",
+ "formatVersion": 1,
+ "id": "sim-gallery",
+ "title": "Sim Gallery & Module Features",
+ "icon": "🧪",
+ "color": "#ff8a3d",
+ "moduleVersion": "1.0.0",
+ "minApp": 19,
+ "requires": [
+  "sims-v1",
+  "q-multi",
+  "q-order",
+  "q-match",
+  "q-numeric-template",
+  "md-callouts"
+ ],
+ "author": "Built for Dave · CREOL",
+ "description": "Working examples of every simulator type (line, parametric, map, bars, ODE, FFT, Monte Carlo, thin-film stack, ray trace, animation) and every question type. A reference for future modules.",
+ "sims": {
+  "gal-etalon": {
+   "title": "Etalon (Fabry–Pérot) transmission",
+   "params": [
+    {
+     "id": "R",
+     "label": "Face reflectance R",
+     "min": 0.01,
+     "max": 0.99,
+     "value": 0.033,
+     "step": 0.001
+    },
+    {
+     "id": "L",
+     "label": "Thickness L (mm)",
+     "min": 1,
+     "max": 30,
+     "value": 10,
+     "step": 0.5
+    },
+    {
+     "id": "n",
+     "label": "Group index",
+     "min": 1.0,
+     "max": 3.6,
+     "value": 1.4626,
+     "step": 0.001
+    }
+   ],
+   "vars": {
+    "fsr": "c/(2*n*L*1e-3)",
+    "F": "pi*sqrt(R)/(1-R)"
+   },
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "df",
+      "min": 0,
+      "max": "3*fsr/1e9",
+      "label": "frequency offset (GHz)"
+     },
+     "y": {
+      "min": 0,
+      "max": 1.05,
+      "label": "T"
+     },
+     "series": [
+      {
+       "y": "etalonT(R, 2*pi*df*1e9/fsr)",
+       "label": "T"
+      }
+     ]
+    }
+   ],
+   "readouts": [
+    {
+     "label": "FSR",
+     "expr": "fsr/1e9",
+     "unit": "GHz"
+    },
+    {
+     "label": "Finesse",
+     "expr": "F"
+    },
+    {
+     "label": "Linewidth",
+     "expr": "fsr/F/1e6",
+     "unit": "MHz"
+    }
+   ],
+   "note": "An uncoated 10 mm silica slab is a weak etalon (R ≈ 3.3%): the transmission ripples by about $4R$ = {{4*R*100|2}}% with period FSR = {{fsr/1e9|4}} GHz."
+  },
+  "gal-gauss": {
+   "title": "Gaussian beam: radius, curvature, Gouy phase",
+   "params": [
+    {
+     "id": "w0",
+     "label": "Waist w₀ (µm)",
+     "min": 5,
+     "max": 2000,
+     "value": 250,
+     "log": true,
+     "sig": 3
+    },
+    {
+     "id": "lam",
+     "label": "Wavelength (nm)",
+     "min": 400,
+     "max": 2000,
+     "value": 1550,
+     "step": 10
+    }
+   ],
+   "vars": {
+    "zr_m": "zr(w0*1e-6, lam*1e-9)"
+   },
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "z",
+      "min": "-4*zr_m",
+      "max": "4*zr_m",
+      "label": "z (m)"
+     },
+     "y": {
+      "label": "radius (mm)"
+     },
+     "series": [
+      {
+       "y": "gbw(z, w0*1e-6, lam*1e-9)*1e3",
+       "label": "w(z)"
+      },
+      {
+       "y": "-gbw(z, w0*1e-6, lam*1e-9)*1e3",
+       "label": "",
+       "color": "#3fd0ff"
+      }
+     ],
+     "markers": [
+      {
+       "x": "zr_m",
+       "label": "z_R"
+      },
+      {
+       "x": "-zr_m"
+      }
+     ]
+    },
+    {
+     "type": "line",
+     "title": "Gouy phase",
+     "x": {
+      "var": "z",
+      "min": "-4*zr_m",
+      "max": "4*zr_m",
+      "label": "z (m)"
+     },
+     "y": {
+      "label": "rad"
+     },
+     "series": [
+      {
+       "y": "gouy(z, w0*1e-6, lam*1e-9)",
+       "label": "ψ(z)",
+       "color": "#ffb547"
+      }
+     ]
+    }
+   ],
+   "readouts": [
+    {
+     "label": "Rayleigh range",
+     "expr": "zr_m*1e3",
+     "unit": "mm"
+    },
+    {
+     "label": "Divergence θ",
+     "expr": "lam*1e-9/(pi*w0*1e-6)*1e3",
+     "unit": "mrad"
+    }
+   ]
+  },
+  "gal-fresnel": {
+   "title": "Fresnel reflectance vs angle",
+   "params": [
+    {
+     "id": "n1",
+     "label": "n₁ (incident)",
+     "min": 1,
+     "max": 4,
+     "value": 1,
+     "step": 0.01
+    },
+    {
+     "id": "n2",
+     "label": "n₂",
+     "min": 1,
+     "max": 4,
+     "value": 1.444,
+     "step": 0.001
+    }
+   ],
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "th",
+      "min": 0,
+      "max": 89.9,
+      "label": "angle of incidence (°)"
+     },
+     "y": {
+      "min": 0,
+      "max": 1,
+      "label": "R"
+     },
+     "series": [
+      {
+       "y": "fresnelRs(n1,n2,th)",
+       "label": "Rs"
+      },
+      {
+       "y": "fresnelRp(n1,n2,th)",
+       "label": "Rp"
+      }
+     ],
+     "markers": [
+      {
+       "x": "deg(atan(n2/n1))",
+       "label": "Brewster"
+      },
+      {
+       "x": "n1>n2 ? deg(asin(n2/n1)) : -1",
+       "label": "critical",
+       "color": "#ff5c7a"
+      }
+     ]
+    }
+   ],
+   "readouts": [
+    {
+     "label": "R at normal incidence",
+     "expr": "((n1-n2)/(n1+n2))^2"
+    },
+    {
+     "label": "Brewster",
+     "expr": "deg(atan(n2/n1))",
+     "unit": "°"
+    }
+   ]
+  },
+  "gal-sellmeier": {
+   "title": "Sellmeier dispersion: phase and group index (fused silica)",
+   "params": [
+    {
+     "id": "T0",
+     "label": "Shift all B by (×10⁻³, toy)",
+     "min": -5,
+     "max": 5,
+     "value": 0,
+     "step": 0.1
+    }
+   ],
+   "vars": {
+    "B1": "0.6961663*(1+T0*1e-3)",
+    "B2": "0.4079426*(1+T0*1e-3)",
+    "B3": "0.8974794*(1+T0*1e-3)"
+   },
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "l",
+      "min": 0.3,
+      "max": 2.5,
+      "label": "wavelength (µm)"
+     },
+     "y": {
+      "label": "index"
+     },
+     "series": [
+      {
+       "y": "sellmeier(l,B1,0.0684043,B2,0.1162414,B3,9.896161)",
+       "label": "n"
+      },
+      {
+       "y": "sellmeier(l,B1,0.0684043,B2,0.1162414,B3,9.896161) - l*(sellmeier(l+1e-4,B1,0.0684043,B2,0.1162414,B3,9.896161)-sellmeier(l-1e-4,B1,0.0684043,B2,0.1162414,B3,9.896161))/2e-4",
+       "label": "n_g"
+      }
+     ],
+     "markers": [
+      {
+       "x": 1.55,
+       "label": "1550 nm"
+      }
+     ]
+    }
+   ],
+   "readouts": [
+    {
+     "label": "n(1.55)",
+     "expr": "sellmeier(1.55,B1,0.0684043,B2,0.1162414,B3,9.896161)",
+     "sig": 7
+    }
+   ]
+  },
+  "gal-fft": {
+   "title": "Sampling, aliasing and beat notes (FFT)",
+   "params": [
+    {
+     "id": "f1",
+     "label": "Tone 1 (MHz)",
+     "min": 1,
+     "max": 120,
+     "value": 25,
+     "step": 0.5
+    },
+    {
+     "id": "f2",
+     "label": "Tone 2 (MHz)",
+     "min": 1,
+     "max": 120,
+     "value": 80,
+     "step": 0.5
+    },
+    {
+     "id": "fs",
+     "label": "Sample rate (MS/s)",
+     "min": 20,
+     "max": 250,
+     "value": 125,
+     "step": 1
+    },
+    {
+     "id": "nz",
+     "label": "Noise rms",
+     "min": 0.0001,
+     "max": 0.3,
+     "value": 0.01,
+     "log": true
+    },
+    {
+     "id": "win",
+     "label": "Window",
+     "type": "select",
+     "options": [
+      [
+       "Hann",
+       0
+      ],
+      [
+       "Rectangular",
+       1
+      ]
+     ],
+     "value": 0
+    }
+   ],
+   "plots": [
+    {
+     "type": "fft",
+     "signal": "sin(2*pi*f1*1e6*t) + 0.5*sin(2*pi*f2*1e6*t) + randn(0,nz)",
+     "fs": "fs*1e6",
+     "N": 2048,
+     "window": "win",
+     "fmax": "fs*1e6/2"
+    }
+   ],
+   "readouts": [
+    {
+     "label": "Nyquist",
+     "expr": "fs/2",
+     "unit": "MHz"
+    },
+    {
+     "label": "Tone 2 appears at",
+     "expr": "abs(f2 - fs*round(f2/fs))",
+     "unit": "MHz"
+    }
+   ],
+   "note": "Any tone above Nyquist ({{fs/2|3}} MHz) folds back to $|f-k f_s|$. Your 80 MHz cryostat beat sampled at 125 MS/s shows up at 45 MHz."
+  },
+  "gal-pi": {
+   "title": "PI loop step response (ODE)",
+   "params": [
+    {
+     "id": "Kp",
+     "label": "Proportional gain Kp",
+     "min": 0,
+     "max": 10,
+     "value": 1.5,
+     "step": 0.05
+    },
+    {
+     "id": "Ki",
+     "label": "Integral gain Ki (1/s)",
+     "min": 0,
+     "max": 50,
+     "value": 5,
+     "step": 0.5
+    },
+    {
+     "id": "tau",
+     "label": "Plant time constant (s)",
+     "min": 0.05,
+     "max": 2,
+     "value": 0.5,
+     "step": 0.01
+    }
+   ],
+   "plots": [
+    {
+     "type": "ode",
+     "t": {
+      "min": 0,
+      "max": 5,
+      "n": 500
+     },
+     "state": {
+      "y": 0,
+      "I": 0
+     },
+     "deriv": {
+      "y": "(Kp*(1-y) + Ki*I - y)/tau",
+      "I": "1-y"
+     },
+     "series": [
+      {
+       "y": "y",
+       "label": "output"
+      },
+      {
+       "y": "1",
+       "label": "setpoint",
+       "color": "#6f7bb0"
+      }
+     ],
+     "y": {
+      "label": "y"
+     },
+     "x": {
+      "label": "time (s)"
+     }
+    }
+   ],
+   "readouts": [
+    {
+     "label": "final output",
+     "expr": "y",
+     "sig": 3
+    }
+   ],
+   "note": "First-order plant $\\tau\\dot y=u-y$ with $u=K_p e+K_i\\int e$. Integral action removes the steady-state error; too much makes it ring."
+  },
+  "gal-rate": {
+   "title": "Laser rate equations: relaxation oscillations (ODE)",
+   "params": [
+    {
+     "id": "pump",
+     "label": "Pump / threshold",
+     "min": 1.05,
+     "max": 5,
+     "value": 2,
+     "step": 0.05
+    },
+    {
+     "id": "tr",
+     "label": "Photon lifetime / carrier lifetime",
+     "min": 0.005,
+     "max": 0.1,
+     "value": 0.01,
+     "log": true
+    }
+   ],
+   "plots": [
+    {
+     "type": "ode",
+     "t": {
+      "min": 0,
+      "max": 40,
+      "n": 800
+     },
+     "substeps": 20,
+     "state": {
+      "N": 0,
+      "P": 0.0001
+     },
+     "deriv": {
+      "N": "pump - N - N*P",
+      "P": "((N-1)*P + 1e-5)/tr"
+     },
+     "series": [
+      {
+       "y": "N",
+       "label": "inversion N"
+      },
+      {
+       "y": "P",
+       "label": "photons P"
+      }
+     ],
+     "x": {
+      "label": "time (carrier lifetimes)"
+     }
+    }
+   ],
+   "note": "Normalized rate equations: $\\dot N=p-N-NP$, $\\tau_r\\dot P=(N-1)P$. The inversion clamps at threshold (N → 1) and P → p − 1 after damped relaxation oscillations."
+  },
+  "gal-mc": {
+   "title": "Monte Carlo uncertainty: n = 1 + ΔOPD/L",
+   "resample": true,
+   "params": [
+    {
+     "id": "uA",
+     "label": "u(ΔOPD) (nm)",
+     "min": 0.1,
+     "max": 20,
+     "value": 1,
+     "log": true
+    },
+    {
+     "id": "uL",
+     "label": "u(L) (nm)",
+     "min": 0.1,
+     "max": 2000,
+     "value": 3,
+     "log": true
+    },
+    {
+     "id": "ga",
+     "label": "Ghost amplitude (nm, arcsine)",
+     "min": 0,
+     "max": 10,
+     "value": 0,
+     "step": 0.1
+    }
+   ],
+   "plots": [
+    {
+     "type": "hist",
+     "expr": "1e6*((4.44024e-3 + randn(0,uA*1e-9) + randarc(ga*1e-9))/(10e-3 + randn(0,uL*1e-9)) - 0.444024)",
+     "N": 20000,
+     "bins": 60,
+     "x": {
+      "label": "(n − n₀) × 10⁶"
+     }
+    }
+   ],
+   "readouts": [
+    {
+     "label": "Linear prediction u(n)",
+     "expr": "rss(uA*1e-9/10e-3, 0.444*uL*1e-9/10e-3, ga*1e-9/sqrt(2)/10e-3)*1e6",
+     "unit": "×10⁻⁶"
+    },
+    {
+     "label": "Monte Carlo sd",
+     "expr": "mc_sd",
+     "unit": "×10⁻⁶"
+    }
+   ],
+   "note": "Turn up the ghost amplitude to see a non-Gaussian (arcsine) output: the 95% interval no longer equals ±2 sd."
+  },
+  "gal-budget": {
+   "title": "Error budget bars",
+   "params": [
+    {
+     "id": "L",
+     "label": "L (mm)",
+     "min": 1,
+     "max": 30,
+     "value": 10,
+     "step": 0.5
+    },
+    {
+     "id": "dL",
+     "label": "δL (nm)",
+     "min": 0.1,
+     "max": 1000,
+     "value": 5,
+     "log": true
+    },
+    {
+     "id": "dO",
+     "label": "δOPD (nm)",
+     "min": 0.1,
+     "max": 100,
+     "value": 1,
+     "log": true
+    },
+    {
+     "id": "dT",
+     "label": "δT (mK)",
+     "min": 0.1,
+     "max": 1000,
+     "value": 10,
+     "log": true
+    }
+   ],
+   "plots": [
+    {
+     "type": "bars",
+     "items": [
+      {
+       "label": "Length",
+       "value": "0.444*dL/(L*1e6)"
+      },
+      {
+       "label": "OPD",
+       "value": "dO/(L*1e6)"
+      },
+      {
+       "label": "Temperature",
+       "value": "9e-6*dT*1e-3"
+      }
+     ],
+     "total": "rss",
+     "refs": [
+      {
+       "value": 1e-07,
+       "label": "10⁻⁷"
+      },
+      {
+       "value": 1e-06,
+       "label": "10⁻⁶"
+      }
+     ]
+    }
+   ]
+  },
+  "gal-film": {
+   "title": "Thin films: single-layer AR and a quarter-wave Bragg mirror (transfer matrix)",
+   "params": [
+    {
+     "id": "l0",
+     "label": "Design wavelength (nm)",
+     "min": 800,
+     "max": 2000,
+     "value": 1550,
+     "step": 10
+    },
+    {
+     "id": "np",
+     "label": "Pairs",
+     "min": 0,
+     "max": 15,
+     "value": 6,
+     "step": 1
+    },
+    {
+     "id": "ang",
+     "label": "Angle (°)",
+     "min": 0,
+     "max": 70,
+     "value": 0,
+     "step": 1
+    },
+    {
+     "id": "pol",
+     "label": "Polarization",
+     "type": "select",
+     "options": [
+      [
+       "s",
+       0
+      ],
+      [
+       "p",
+       1
+      ]
+     ],
+     "value": 0
+    }
+   ],
+   "plots": [
+    {
+     "type": "stack",
+     "title": "MgF₂ quarter-wave AR on silica",
+     "x": {
+      "min": 800,
+      "max": 2200
+     },
+     "incident": {
+      "n": 1
+     },
+     "substrate": {
+      "n": 1.444
+     },
+     "layers": [
+      {
+       "n": 1.38,
+       "d": "l0/(4*1.38)"
+      }
+     ],
+     "angle": "ang",
+     "pol": "pol",
+     "show": [
+      "R"
+     ],
+     "ymax": 0.05
+    },
+    {
+     "type": "stack",
+     "title": "(HL)ᴺ mirror: Ta₂O₅/SiO₂",
+     "x": {
+      "min": 800,
+      "max": 2200
+     },
+     "incident": {
+      "n": 1
+     },
+     "substrate": {
+      "n": 1.444
+     },
+     "layers": [
+      {
+       "repeat": "np",
+       "group": [
+        {
+         "n": 2.07,
+         "d": "l0/(4*2.07)"
+        },
+        {
+         "n": 1.444,
+         "d": "l0/(4*1.444)"
+        }
+       ]
+      }
+     ],
+     "angle": "ang",
+     "pol": "pol",
+     "show": [
+      "R",
+      "T"
+     ]
+    }
+   ],
+   "readouts": [
+    {
+     "label": "Mirror peak R (normal inc., lossless)",
+     "expr": "((1-1.444*(2.07/1.444)^(2*np))/(1+1.444*(2.07/1.444)^(2*np)))^2",
+     "sig": 6
+    }
+   ]
+  },
+  "gal-rays": {
+   "title": "Paraxial ray trace: Keplerian telescope",
+   "params": [
+    {
+     "id": "f1",
+     "label": "f₁ (mm)",
+     "min": 20,
+     "max": 200,
+     "value": 100,
+     "step": 1
+    },
+    {
+     "id": "f2",
+     "label": "f₂ (mm)",
+     "min": 10,
+     "max": 200,
+     "value": 50,
+     "step": 1
+    },
+    {
+     "id": "h",
+     "label": "Object height (mm)",
+     "min": 0.5,
+     "max": 10,
+     "value": 3,
+     "step": 0.5
+    }
+   ],
+   "plots": [
+    {
+     "type": "rays",
+     "object": {
+      "z": 0,
+      "h": "h"
+     },
+     "elements": [
+      {
+       "type": "lens",
+       "z": 150,
+       "f": "f1",
+       "label": "f₁"
+      },
+      {
+       "type": "lens",
+       "z": "150+f1+f2",
+       "f": "f2",
+       "label": "f₂"
+      },
+      {
+       "type": "screen",
+       "z": "150+f1+f2+250",
+       "label": "screen"
+      }
+     ],
+     "rays": 7,
+     "spread": 0.02,
+     "zmax": "150+f1+f2+250",
+     "height": 230
+    }
+   ],
+   "readouts": [
+    {
+     "label": "Image z",
+     "expr": "zImage",
+     "unit": "mm"
+    },
+    {
+     "label": "Magnification",
+     "expr": "mag"
+    },
+    {
+     "label": "System EFL",
+     "expr": "efl",
+     "unit": "mm"
+    }
+   ],
+   "note": "Afocal when the lenses are separated by $f_1+f_2$: angular magnification $f_1/f_2$ = {{f1/f2|3}}."
+  },
+  "gal-map": {
+   "title": "Interference and diffraction maps",
+   "params": [
+    {
+     "id": "tilt",
+     "label": "Beam tilt (mrad)",
+     "min": 0,
+     "max": 5,
+     "value": 1,
+     "step": 0.05
+    },
+    {
+     "id": "wa",
+     "label": "Wavefront curvature (waves at edge)",
+     "min": -5,
+     "max": 5,
+     "value": 0,
+     "step": 0.1
+    },
+    {
+     "id": "lam",
+     "label": "Wavelength (µm)",
+     "min": 0.4,
+     "max": 2,
+     "value": 1.55,
+     "step": 0.01
+    }
+   ],
+   "plots": [
+    {
+     "type": "map",
+     "title": "Two-beam fringes on a 5 mm detector",
+     "x": {
+      "min": -2.5,
+      "max": 2.5,
+      "label": "x (mm)"
+     },
+     "y": {
+      "min": -2.5,
+      "max": 2.5,
+      "label": "y (mm)"
+     },
+     "n": 120,
+     "z": "1 + cos(2*pi*(tilt*1e-3*x*1e-3/(lam*1e-6) + wa*(x^2+y^2)/6.25))",
+     "cmap": "gray"
+    },
+    {
+     "type": "map",
+     "title": "Airy pattern (circular aperture)",
+     "x": {
+      "min": -3,
+      "max": 3,
+      "label": "x (λF#)"
+     },
+     "y": {
+      "min": -3,
+      "max": 3,
+      "label": "y"
+     },
+     "n": 120,
+     "z": "(2*besselj(1, pi*sqrt(x^2+y^2)+1e-9)/(pi*sqrt(x^2+y^2)+1e-9))^2",
+     "cmap": "viridis"
+    }
+   ],
+   "readouts": [
+    {
+     "label": "Fringe period",
+     "expr": "lam/(tilt*1e-3)*1e-3",
+     "unit": "mm"
+    }
+   ]
+  },
+  "gal-pol": {
+   "title": "Polarization ellipse (parametric + animation)",
+   "animate": {
+    "min": 0,
+    "max": "2*pi",
+    "speed": 2
+   },
+   "params": [
+    {
+     "id": "ax",
+     "label": "Ex amplitude",
+     "min": 0,
+     "max": 1,
+     "value": 1,
+     "step": 0.01
+    },
+    {
+     "id": "ay",
+     "label": "Ey amplitude",
+     "min": 0,
+     "max": 1,
+     "value": 0.6,
+     "step": 0.01
+    },
+    {
+     "id": "d",
+     "label": "Phase δ (°)",
+     "min": 0,
+     "max": 360,
+     "value": 45,
+     "step": 1
+    }
+   ],
+   "plots": [
+    {
+     "type": "param",
+     "s": {
+      "min": 0,
+      "max": "2*pi",
+      "n": 300
+     },
+     "series": [
+      {
+       "x": "ax*cos(s)",
+       "y": "ay*cos(s - rad(d))",
+       "label": "E-field tip"
+      }
+     ],
+     "equal": true,
+     "x": {
+      "min": -1.1,
+      "max": 1.1,
+      "label": "Ex"
+     },
+     "y": {
+      "min": -1.1,
+      "max": 1.1,
+      "label": "Ey"
+     },
+     "points": [
+      {
+       "x": "ax*cos(t)",
+       "y": "ay*cos(t-rad(d))",
+       "label": "now"
+      }
+     ]
+    }
+   ],
+   "readouts": [
+    {
+     "label": "Ellipticity angle χ",
+     "expr": "deg(0.5*asin(2*ax*ay*sin(rad(d))/(ax^2+ay^2)))",
+     "unit": "°"
+    },
+    {
+     "label": "Orientation ψ",
+     "expr": "deg(0.5*atan2(2*ax*ay*cos(rad(d)), ax^2-ay^2))",
+     "unit": "°"
+    }
+   ]
+  },
+  "gal-fourier": {
+   "title": "Fourier series of a square wave (sum)",
+   "params": [
+    {
+     "id": "N",
+     "label": "Harmonics (odd terms)",
+     "min": 1,
+     "max": 60,
+     "value": 5,
+     "step": 1
+    }
+   ],
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "x",
+      "min": 0,
+      "max": "4*pi",
+      "n": 800,
+      "label": "phase"
+     },
+     "y": {
+      "min": -1.4,
+      "max": 1.4
+     },
+     "series": [
+      {
+       "y": "sq(x)",
+       "label": "square",
+       "color": "#6f7bb0"
+      },
+      {
+       "y": "4/pi*sum(k, 1, N, sin((2*k-1)*x)/(2*k-1))",
+       "label": "partial sum"
+      }
+     ]
+    }
+   ],
+   "note": "The overshoot near each jump stays near 9% however many terms you add (Gibbs phenomenon)."
+  },
+  "gal-packet": {
+   "title": "Phase velocity vs group velocity (animation)",
+   "animate": {
+    "min": 0,
+    "max": 20,
+    "speed": 3
+   },
+   "params": [
+    {
+     "id": "vp",
+     "label": "Phase velocity",
+     "min": 0.2,
+     "max": 2,
+     "value": 1,
+     "step": 0.05
+    },
+    {
+     "id": "vg",
+     "label": "Group velocity",
+     "min": 0.2,
+     "max": 2,
+     "value": 0.6,
+     "step": 0.05
+    }
+   ],
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "x",
+      "min": -5,
+      "max": 25,
+      "n": 900
+     },
+     "y": {
+      "min": -1.1,
+      "max": 1.1
+     },
+     "series": [
+      {
+       "y": "gpk(x, vg*t, 4)*cos(6*(x - vp*t))",
+       "label": "field"
+      },
+      {
+       "y": "gpk(x, vg*t, 4)",
+       "label": "envelope",
+       "color": "#ffb547",
+       "dash": [
+        4,
+        4
+       ]
+      }
+     ]
+    }
+   ],
+   "note": "Crests move at $v_p$; the envelope (and the energy and information) moves at $v_g$. In glass at 1550 nm, $v_p=c/n$ and $v_g=c/n_g$ with $n_g>n$."
+  },
+  "gal-bode": {
+   "title": "Bode plot of an RC low-pass (log axes)",
+   "params": [
+    {
+     "id": "R",
+     "label": "R (Ω)",
+     "min": 10,
+     "max": 1000000.0,
+     "value": 1000,
+     "log": true
+    },
+    {
+     "id": "Cn",
+     "label": "C (nF)",
+     "min": 0.01,
+     "max": 1000,
+     "value": 10,
+     "log": true
+    }
+   ],
+   "vars": {
+    "fc": "1/(2*pi*R*Cn*1e-9)"
+   },
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "f",
+      "min": 1,
+      "max": 100000000.0,
+      "log": true,
+      "label": "frequency (Hz)"
+     },
+     "y": {
+      "min": -80,
+      "max": 5,
+      "label": "dB"
+     },
+     "series": [
+      {
+       "y": "-10*log10(1+(f/fc)^2)",
+       "label": "|H|"
+      }
+     ],
+     "markers": [
+      {
+       "x": "fc",
+       "label": "f_c"
+      }
+     ],
+     "hlines": [
+      {
+       "y": -3,
+       "label": "−3 dB"
+      }
+     ]
+    }
+   ],
+   "readouts": [
+    {
+     "label": "Corner f_c",
+     "expr": "fc",
+     "unit": "Hz"
+    }
+   ]
+  }
+ },
+ "units": [
+  {
+   "id": "gal",
+   "title": "Simulators & new question types",
+   "icon": "🧪",
+   "summary": "Every sim type and question type in one place.",
+   "lessons": [
+    {
+     "id": "g-1",
+     "title": "What modules can do now",
+     "minutes": 4,
+     "body": "\n# A gallery and a reference\nEvery simulator below is defined **inside this JSON module**, not in the app. New modules can add their own without an app update.\n\n:::tip How to embed\nDefine `\"sims\": {\"my-sim\": {...}}` at module level and write `[[sim:my-sim]]` in any lesson, prompt or solution.\n:::\n\n:::details Expression language (click to open)\nArithmetic `+ - * / ^`, comparisons, `a ? b : c`, `sum(k, 1, N, expr)`, `prod(...)`, constants `pi c h hbar kB qe eps0 mu0 NA me`, and functions such as `sin exp ln log10 sqrt hypot atan2 sinc gauss gpk lpk erf besselj db dbv undb etalonT fresnelRs fresnelRp sellmeier planck gbw gbR gouy zr rss rand randn randu randarc randtri wrap clamp`.\n:::\n\n[[sim:gal-etalon]]\n"
+    },
+    {
+     "id": "g-2",
+     "title": "Beams, interfaces and dispersion",
+     "minutes": 5,
+     "body": "[[sim:gal-gauss]]\n\n[[sim:gal-fresnel]]\n\n[[sim:gal-sellmeier]]\n\n[[sim:gal-packet]]"
+    },
+    {
+     "id": "g-3",
+     "title": "Signals, loops and dynamics",
+     "minutes": 5,
+     "body": "[[sim:gal-fft]]\n\n[[sim:gal-pi]]\n\n[[sim:gal-rate]]\n\n[[sim:gal-bode]]\n\n[[sim:gal-fourier]]"
+    },
+    {
+     "id": "g-4",
+     "title": "Uncertainty tools",
+     "minutes": 4,
+     "body": "[[sim:gal-mc]]\n\n[[sim:gal-budget]]"
+    },
+    {
+     "id": "g-5",
+     "title": "Optics design tools",
+     "minutes": 5,
+     "body": "[[sim:gal-film]]\n\n[[sim:gal-rays]]\n\n[[sim:gal-map]]\n\n[[sim:gal-pol]]\n\n:::warn Paraxial only\nThe ray tracer uses thin lenses and small angles. Use it for layouts and first-order numbers, not aberrations.\n:::"
+    }
+   ],
+   "questions": [
+    {
+     "id": "g-multi",
+     "type": "multi",
+     "prompt": "Which of these errors are reduced by averaging many readings? (Select all.)",
+     "choices": [
+      "White detector noise",
+      "A cosine error from sample tilt",
+      "Laser phase noise uncorrelated between readings",
+      "A wrong length calibration"
+     ],
+     "answers": [
+      0,
+      2
+     ],
+     "solution": "Averaging reduces uncorrelated random errors as $1/\\sqrt N$. Tilt and calibration errors are identical in every reading."
+    },
+    {
+     "id": "g-order",
+     "type": "order",
+     "prompt": "Put the steps of a GUM uncertainty evaluation in order.",
+     "items": [
+      "Write the measurement model",
+      "Estimate each input and its standard uncertainty",
+      "Compute sensitivity coefficients",
+      "Combine (with correlations)",
+      "Expand with a coverage factor and report"
+     ],
+     "solution": "Model → inputs → sensitivities → combine → expand and report."
+    },
+    {
+     "id": "g-match",
+     "type": "match",
+     "prompt": "Match each distribution to its standard uncertainty for half-width $a$.",
+     "pairs": [
+      [
+       "Rectangular",
+       "a/√3"
+      ],
+      [
+       "Triangular",
+       "a/√6"
+      ],
+      [
+       "Arcsine (U-shaped)",
+       "a/√2"
+      ],
+      [
+       "Resolution step q",
+       "q/√12"
+      ]
+     ],
+     "solution": "Rectangular $a/\\sqrt3$, triangular $a/\\sqrt6$, arcsine $a/\\sqrt2$, resolution $q/\\sqrt{12}$."
+    },
+    {
+     "id": "g-tmpl",
+     "type": "numeric",
+     "kind": "math",
+     "vars": {
+      "L": [
+       5,
+       25,
+       0.5
+      ],
+      "A": {
+       "min": 2,
+       "max": 12,
+       "step": 0.01
+      }
+     },
+     "prompt": "Sample in/out in vacuum: $L={{L|3}}$ mm and $\\Delta\\text{OPD}={{A|4}}$ mm. What is $n$? (New numbers every time.)",
+     "expr": "1 + A/L",
+     "tol": 1e-05,
+     "solution": "$n=1+\\Delta\\text{OPD}/L=1+{{A|4}}/{{L|3}}={{answer|7}}$.",
+     "hint": "n = 1 + ΔOPD/L."
+    },
+    {
+     "id": "g-tmpl2",
+     "type": "numeric",
+     "kind": "math",
+     "vars": {
+      "Lmm": [
+       2,
+       30,
+       1
+      ]
+     },
+     "let": {
+      "fsr": "c/(2*1.4626*Lmm*1e-3)"
+     },
+     "prompt": "A silica etalon ($n_g=1.4626$) is {{Lmm|2}} mm thick. What is its free spectral range in GHz?",
+     "expr": "fsr/1e9",
+     "tol": 0.005,
+     "solution": "$\\text{FSR}=c/(2n_gL)={{fsr/1e9|4}}$ GHz. Here is that etalon: [[sim:gal-etalon L={{Lmm|3}}]]"
+    },
+    {
+     "id": "g-sim-q",
+     "type": "mcq",
+     "prompt": "Use the simulator: in the Fresnel plot for glass ($n_2=1.5$), at what angle does $R_p$ vanish? [[sim:gal-fresnel]]",
+     "choices": [
+      "About 56°",
+      "About 42°",
+      "About 34°",
+      "About 48°"
+     ],
+     "answer": 0,
+     "solution": "Brewster: $\\tan\\theta_B=1.5$, so 56.3°. (42° is the critical angle going the other way.)"
+    }
+   ]
+  }
+ ]
+}

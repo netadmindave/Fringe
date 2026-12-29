@@ -11,7 +11,7 @@ def font(m):
 css=re.sub(r',\s*url\(fonts/[^)]+\.(woff|ttf)\) format\("(woff|truetype)"\)','',css)
 css=re.sub(r'url\((fonts/[^)]+\.woff2)\)',font,css)
 js=open(K+'katex.min.js').read()
-app=open(R+'/src/app.js').read(); acss=open(R+'/src/app.css').read()
+app=open(R+'/src/app.js').read(); app=app.replace('/*@SIMS@*/',open(R+'/src/sims.js').read()); acss=open(R+'/src/app.css').read()
 demo=''
 if len(sys.argv)>1: demo='<script>window.DEMO_MODULE='+open(sys.argv[1]).read()+'</script>'
 html=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

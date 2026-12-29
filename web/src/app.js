@@ -105,10 +105,14 @@ function diagHTML(D,opts){opts=opts||{};// image + optional masks over the label
   return `<div class="diag"><img src="${svgURI(D.svg)}" alt="${esc(D.title||'diagram')}">${masks?`<svg class="dov" viewBox="0 0 ${D.w} ${D.h}" preserveAspectRatio="xMidYMid meet">${masks}</svg>`:''}</div>`}
 function imgSrc(id){for(const k in S.modules){const im=S.modules[k].images;if(im&&im[id])return im[id]}return null}
 function md(src,opts){
-  opts=opts||{};const M=[];const W=[];
-  src=String(src||'').replace(/\$\$([\s\S]+?)\$\$/g,(_,m)=>{M.push(tex(m.trim(),true));return '\u0001'+(M.length-1)+'\u0001'})
+  opts=opts||{};const M=[];const W=[];const CODE=[];
+  src=String(src||'').replace(/^:::(\w+)[ \t]*(.*)\n([\s\S]*?)\n:::[ \t]*$/gm,(_,kind,title,inner)=>{const body=md(inner);
+      M.push(kind==='details'?`<details class="mdx"><summary>${mdi(title||'Details')}</summary>${body}</details>`:`<div class="callout ${esc(kind)}">${title?`<div class="ct">${mdi(title)}</div>`:''}${body}</div>`);return '\n\u0001'+(M.length-1)+'\u0001\n'})
+    .replace(/`([^`\n]+)`/g,(_,c)=>{CODE.push(c);return '\u0003'+(CODE.length-1)+'\u0003'})
+    .replace(/\[\[sim:([\w-]+)((?:\s+[\w-]+=[^\s\]]+)*)\]\]/g,(_,id,o)=>{M.push(`<div class="widget" data-w="__sim" data-sim="${esc(id)}" data-opts="${esc((o||'').trim())}"></div>`);return '\n\u0001'+(M.length-1)+'\u0001\n'})
+    .replace(/\$\$([\s\S]+?)\$\$/g,(_,m)=>{M.push(tex(m.trim(),true));return '\u0001'+(M.length-1)+'\u0001'})
     .replace(/\$([^\$\n]+?)\$/g,(_,m)=>{M.push(tex(m,false));return '\u0001'+(M.length-1)+'\u0001'})
-    .replace(/\[\[widget:([a-z0-9_-]+)\]\]/gi,(_,w)=>{W.push(w);return '\u0002'+(W.length-1)+'\u0002'})
+    .replace(/\[\[widget:([a-z0-9_-]+)((?:\s+[\w-]+=[^\s\]]+)*)\]\]/gi,(_,w,o)=>{W.push(w+(o||''));return '\u0002'+(W.length-1)+'\u0002'})
     .replace(/\[\[diagram:([\w-]+)\]\]/g,(_,id)=>{const D=diagOf(id);M.push(D?diagHTML(D):`<span class="dim">[missing diagram ${esc(id)}]</span>`);return '\u0001'+(M.length-1)+'\u0001'})
     .replace(/!\[([^\]]*)\]\(img:([\w-]+)\)/g,(_,alt,id)=>{const src=imgSrc(id);M.push(src?`<img class="fig" alt="${esc(alt)}" src="${src}">`:`<span class="dim">[missing figure ${esc(id)}]</span>`);return '\u0001'+(M.length-1)+'\u0001'});
   const lines=esc(src).split('\n');let out='',i=0;
@@ -128,39 +132,67 @@ function md(src,opts){
     para.push(L);i++;
   }
   flush();
-  out=out.replace(/\u0001(\d+)\u0001/g,(_,k)=>M[+k]).replace(/\u0002(\d+)\u0002/g,(_,k)=>`<div class="widget" data-w="${esc(W[+k])}"></div>`);
+  out=out.replace(/<p>\u0001(\d+)\u0001<\/p>/g,(_,k)=>M[+k]).replace(/\u0001(\d+)\u0001/g,(_,k)=>M[+k]).replace(/\u0002(\d+)\u0002/g,(_,k)=>{const [w,...o]=W[+k].trim().split(/\s+/);return `<div class="widget" data-w="${esc(w)}" data-opts="${esc(o.join(' '))}"></div>`});
+  out=out.replace(/\u0003(\d+)\u0003/g,(_,k)=>`<code>${esc(CODE[+k])}</code>`);
   if(opts.inline)out=out.replace(/^<p>([\s\S]*)<\/p>$/,'$1');
   return out;
 }
 const mdi=s=>md(s,{inline:true});
 
 /* ---------------- modules ---------------- */
+const APP_VERSION=19;
+const Q_TYPES=['mcq','tf','numeric','oral','card','diagram','multi','order','match'];
+const APP_CAPS=['sims-v1','sim-line','sim-param','sim-map','sim-bars','sim-ode','sim-fft','sim-hist','sim-stack','sim-rays','sim-animate','md-callouts','md-details','widget-opts',
+  'q-multi','q-order','q-match','q-numeric-template','q-diagram','diagrams','images',...['comb','aom','mzi','iq','db','alias','rbw','servo','poincare','lorentz','nbudget','avgsim','allan'].map(w=>'widget-'+w)];
+function instQ(q){const env={};
+  for(const [k,v] of Object.entries(q.vars||{})){
+    if(Array.isArray(v)){const [a,b,st]=v;let x=a+(b-a)*Math.random();if(st)x=Math.round((x-a)/st)*st+a;env[k]=+x.toPrecision(12)}
+    else if(v&&Array.isArray(v.choices))env[k]=v.choices[Math.floor(Math.random()*v.choices.length)];
+    else if(v&&typeof v==='object'){const lg=v.log;let x=lg?v.min*Math.pow(v.max/v.min,Math.random()):v.min+(v.max-v.min)*Math.random();if(v.step)x=Math.round(x/v.step)*v.step;if(v.sig)x=+x.toPrecision(v.sig);env[k]=x}
+    else env[k]=evalExpr(v,env)}
+  for(const [k,ex] of Object.entries(q.let||{}))env[k]=evalExpr(ex,env);
+  const ans=evalExpr(q.expr,env);if(!isFinite(ans))throw Error('answer expression gave '+ans);
+  const E2=Object.assign({answer:ans},env);
+  const I=s=>s==null?s:String(s).replace(/\{\{([^}|]+)(?:\|(\d+))?\}\}/g,(m0,ex,sig,off,str)=>{const inMath=((str.slice(0,off).match(/\$/g)||[]).length%2)===1;
+    let v;try{v=evalExpr(ex,E2)}catch(e){return '⚠'+e.message}const t=fmtSig(v,+sig||4);const mm=t.match(/^(-?[\d.]+)×10<sup>(-?\d+)<\/sup>$/);
+    if(!mm)return t;const tex=`${mm[1]}\\times10^{${mm[2]}}`;return inMath?tex:`$${tex}$`});
+  return Object.assign({},q,{prompt:I(q.prompt),hint:I(q.hint),solution:I(q.solution),answer:ans,_env:env})}
 function validate(m){
   if(!m||typeof m!=='object')throw Error('Not a JSON object');
   if(m.format!=='fringe-module')throw Error('Missing "format": "fringe-module"');
   if(!m.id||!m.title)throw Error('Module needs "id" and "title"');
   if(!Array.isArray(m.units)||!m.units.length)throw Error('Module needs a non-empty "units" array');
-  const ids=new Set();
+  const ids=new Set();const skipped=[];
   m.units.forEach((u,ui)=>{
     if(!u.id||!u.title)throw Error(`Unit #${ui+1} needs id and title`);
     u.lessons=u.lessons||[];u.questions=u.questions||[];
     u.questions.forEach((q,qi)=>{
       if(!q.id)q.id=u.id+'-q'+qi;
       if(ids.has(q.id))throw Error('Duplicate question id '+q.id);ids.add(q.id);
-      if(!['mcq','tf','numeric','oral','card','diagram'].includes(q.type))throw Error(`Question ${q.id}: unknown type "${q.type}"`);
+      if(!Q_TYPES.includes(q.type)){skipped.push(q.id);return}
       if(q.type==='diagram'){const D=(m.diagrams||{})[q.diagram];if(!D||!Array.isArray(D.boxes)||!D.boxes[q.ask])throw Error(`Question ${q.id}: diagram "${q.diagram}" or box ${q.ask} missing`)}
       if(q.type==='mcq'&&(!Array.isArray(q.choices)||typeof q.answer!=='number'))throw Error(`Question ${q.id}: mcq needs choices[] and answer index`);
-      if(q.type==='numeric'&&typeof q.answer!=='number')throw Error(`Question ${q.id}: numeric needs numeric answer`);
+      if(q.type==='numeric'&&typeof q.answer!=='number'&&!(q.vars&&q.expr))throw Error(`Question ${q.id}: numeric needs a numeric answer, or vars + expr`);
+      if(q.type==='numeric'&&q.vars&&q.expr){try{instQ(q)}catch(e){throw Error(`Question ${q.id}: ${e.message}`)}}
+      if(q.type==='multi'&&(!Array.isArray(q.choices)||!Array.isArray(q.answers)))throw Error(`Question ${q.id}: multi needs choices[] and answers[]`);
+      if(q.type==='order'&&(!Array.isArray(q.items)||q.items.length<2))throw Error(`Question ${q.id}: order needs items[] (in the correct order)`);
+      if(q.type==='match'&&(!Array.isArray(q.pairs)||q.pairs.length<2))throw Error(`Question ${q.id}: match needs pairs[[left,right],...]`);
       if(q.type==='card'&&typeof q.answer!=='string')throw Error(`Question ${q.id}: card needs answer text`);
       if(q.type==='tf'&&typeof q.answer!=='boolean')throw Error(`Question ${q.id}: tf needs boolean answer`);
     });
+    u.questions=u.questions.filter(q=>Q_TYPES.includes(q.type));
   });
+  m._skipped=skipped.length;m._missing=(m.requires||[]).filter(r=>!APP_CAPS.includes(r));
+  if(m.sims)for(const [id,sp] of Object.entries(m.sims)){if(!sp||typeof sp!=='object')throw Error('Sim '+id+' must be an object');
+    try{Object.values(sp.vars||{}).forEach(cx);(sp.readouts||[]).forEach(r=>cx(r.expr))}catch(e){throw Error('Sim '+id+': '+e.message)}}
   return m;
 }
 function importText(text){
   let m;try{m=validate(JSON.parse(text))}catch(e){toast('Import failed: '+e.message);return false}
   const existed=!!S.modules[m.id];S.modules[m.id]=m;if(!S.order.includes(m.id))S.order.push(m.id);
   award('import');save();toast((existed?'Updated ':'Imported ')+m.title+' ('+m.units.length+' units)');
+  if(m._skipped||(m._missing&&m._missing.length))setTimeout(()=>toast(`⚠ ${m._skipped?m._skipped+' question(s) use a newer question type':''}${m._skipped&&m._missing.length?'; ':''}${m._missing.length?'needs: '+m._missing.join(', '):''}. Update Fringe, then re-import this module.`),2600);
+  if(m.minApp&&m.minApp>APP_VERSION)setTimeout(()=>toast(`This module was built for Fringe build ${m.minApp}+ (you have ${APP_VERSION}). Some parts may not show.`),5200);
   go('home',{},true);return true;
 }
 window.fringeImportText=importText;
@@ -417,13 +449,13 @@ function schedule(mid,q,quality){ // quality: 0 wrong, 1 partial/hinted/guessed,
   fsrsUpdate(st,quality===2?3:quality===1?2:1,now);
   S.prog[k]=st;logReview(sess&&sess.kind,quality===2,old);return {newly,leech};
 }
-function gradeXP(q,quality){const d=q.difficulty||1;const base=q.type==='numeric'?15:q.type==='oral'?20:q.type==='card'?8:10;
+function gradeXP(q,quality){const d=q.difficulty||1;const base=q.type==='numeric'?15:['multi','order','match'].includes(q.type)?12:q.type==='oral'?20:q.type==='card'?8:10;
   return quality===2?base*d:quality===1?Math.round(base*d*.4):0}
 
 SCREENS.quiz=()=>{
   if(!sess)return SCREENS.home();
   if(sess.done)return summaryHTML();
-  const it=sess.items[sess.i],q=it.q;const pct=Math.round(100*sess.i/sess.items.length);
+  const it=sess.items[sess.i];if(it.q.vars&&it.q.expr&&!it.inst){it.inst=true;try{it.q=instQ(it.q)}catch(e){}}const q=it.q;const pct=Math.round(100*sess.i/sess.items.length);
   const head=`<div class="qhead"><button class="qx" data-a="back">✕</button><div class="bar"><i style="width:${pct}%"></i></div>
     ${sess.kind==='boss'?`<span class="hearts">${'❤'.repeat(sess.hearts)}${'♡'.repeat(3-sess.hearts)}</span>`:''}<span class="combo">${sess.combo>=2?'🔥'+sess.combo:''}</span><button class="qx" id="padBtn" title="Scratchpad">✏️</button></div>`;
   const meta=`<div class="qmeta"><span class="pill">${esc(it.u.icon||'')} ${esc(it.u.title)}</span><span class="pill">${'◆'.repeat(q.difficulty||1)}</span>${q.tags?q.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join(''):''}</div>`;
@@ -435,6 +467,12 @@ SCREENS.quiz=()=>{
   else if(q.type==='mcq'){if(!it.order)it.order=q.noShuffle?q.choices.map((_,i)=>i):shuffle(q.choices.map((_,i)=>i));
     const chs=it.order.map(ci=>`<button class="choice" data-c="${ci}">${mdi(q.choices[ci])}</button>`).join('');
     body=S.settings.think&&!it.shown?`<button class="btn" id="showCh">🤔 I have an answer in mind · show choices</button><div class="dim center" style="margin-top:6px">Think of the answer first; recalling beats recognizing.</div><div id="chWrap" hidden>${chs}</div>`:chs}
+  else if(q.type==='multi'){if(!it.order)it.order=q.noShuffle?q.choices.map((_,i)=>i):shuffle(q.choices.map((_,i)=>i));
+    body=`<div class="dim" style="margin:0 2px 6px">Select all that apply${q.answers.length?'':' (possibly none)'}.</div>`+it.order.map(ci=>`<button class="choice mch" data-c="${ci}"><span class="tick">☐</span> ${mdi(q.choices[ci])}</button>`).join('')+`<button class="btn pri" id="sub">Check</button>`}
+  else if(q.type==='order'){if(!it.order){let o;do{o=shuffle(q.items.map((_,i)=>i))}while(q.items.length>2&&o.every((v,i)=>v===i));it.order=o}it.picked=it.picked||[];
+    body=`<div class="dim" style="margin:0 2px 6px">${mdi(q.orderHint||'Tap the items in the correct order.')}</div><div id="ordAns" class="ordans"></div><div id="ordPool"></div><div class="grid2"><button class="btn" id="ordUndo">↶ Undo</button><button class="btn pri" id="sub" disabled>Check</button></div>`}
+  else if(q.type==='match'){if(!it.rights)it.rights=shuffle(q.pairs.map((_,i)=>i));
+    body=`<div class="dim" style="margin:0 2px 6px">Match each item on the left.</div>`+q.pairs.map((pr,i)=>`<div class="mrow"><div class="ml">${mdi(pr[0])}</div><select class="inp msel" data-i="${i}"><option value="">—</option>${it.rights.map(r=>`<option value="${r}">${esc(String(q.pairs[r][1]).replace(/\$/g,''))}</option>`).join('')}</select></div>`).join('')+`<button class="btn pri" id="sub">Check</button>`}
   else if(q.type==='tf')body=`<div class="grid2"><button class="choice" data-c="1" style="text-align:center">True</button><button class="choice" data-c="0" style="text-align:center">False</button></div>`;
   else if(q.type==='numeric')body=`<div class="row"><input class="num" id="ans" inputmode="decimal" autocomplete="off" placeholder="Your answer">${q.unit?`<div style="flex:0 0 auto;font-weight:700" class="muted">${mdi(q.unit)}</div>`:''}</div>
     <div class="keys"><button class="btn sm" data-ins="e">×10ⁿ (e)</button><button class="btn sm" data-ins="-">−</button><button class="btn sm" id="abc">ABC</button><button class="btn sm" id="calc">🧮 Calc</button></div>
@@ -444,7 +482,7 @@ SCREENS.quiz=()=>{
   const hint=q.hint?`<div id="hintArea">${it.hinted?`<div class="hint">${md('💡 '+q.hint)}</div>`:`<button class="btn sm ghost" id="hintBtn" style="margin-top:4px">💡 Show hint <span class="dim">(half XP, counts as Hard)</span></button>`}</div>`:'';
   return `${head}<div class="qcard" id="qc">${meta}<div class="prompt">${md(q.prompt)}</div>${hint}</div><div id="ansArea">${body}</div><div id="fbArea"></div>`;
 };
-function fmtTol(q){const t=q.tol!=null?q.tol:0.02;return q.atol!=null?q.atol+' abs':(t*100).toFixed(t<.01?1:0)+'%'}
+function fmtTol(q){const t=q.tol!=null?q.tol:0.02;return q.atol!=null?q.atol+' abs':(+(t*100).toPrecision(2))+'%'}
 function parseNum(s){s=String(s).trim().replace(/\s/g,'').replace(/,/g,'').replace(/[−–]/g,'-').replace(/[×x\*]10\^?\(?(-?\d+)\)?/i,'e$1').replace(/\^/,'');
   if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s))return NaN;return parseFloat(s)}
 function fmtNum(x){if(x===0)return '0';const a=Math.abs(x);if(a>=1e5||a<1e-3){const e=Math.floor(Math.log10(a));const m=x/Math.pow(10,e);return `${+m.toFixed(3)}\\times10^{${e}}`}return String(+x.toPrecision(4))}
@@ -483,6 +521,26 @@ BIND.quiz=()=>{
     const abc=$('#abc');keep(abc);
     abc.onclick=()=>{const txt=inp.inputMode!=='text';inp.inputMode=txt?'text':'decimal';abc.textContent=txt?'123':'ABC';inp.blur();setTimeout(()=>inp.focus(),80)};
     $('#calc').onclick=()=>{inp.blur();openCalc(v=>{if(!inp.disabled){inp.value=v}})};
+  }else if(q.type==='multi'){
+    document.querySelectorAll('.mch').forEach(b=>b.onclick=()=>{if(sess.answered)return;b.classList.toggle('sel');b.querySelector('.tick').textContent=b.classList.contains('sel')?'☑':'☐';sfx('tick')});
+    $('#sub').onclick=()=>{if(sess.answered)return;const sel=new Set([...document.querySelectorAll('.mch.sel')].map(b=>+b.dataset.c)),ans=new Set(q.answers);
+      let right=0,wrong=0;document.querySelectorAll('.mch').forEach(b=>{const c=+b.dataset.c,should=ans.has(c),did=sel.has(c);if(should===did)right++;else wrong++;
+        b.classList.add(should?'right':did?'wrong':'dimc')});$('#sub').remove();
+      const n=q.choices.length,ok=wrong===0;const quality=ok?2:(wrong===1&&n>=4)?1:0;
+      finish(quality,ok?'':`**Correct set:** ${q.answers.length?q.answers.map(i=>q.choices[i]).join('; '):'none of them'}`)}
+  }else if(q.type==='order'){
+    const draw=()=>{$('#ordAns').innerHTML=it.picked.length?it.picked.map((k,n)=>`<div class="ordi">${n+1}. ${mdi(q.items[k])}</div>`).join(''):'<div class="dim center">Your order appears here</div>';
+      $('#ordPool').innerHTML=it.order.filter(k=>!it.picked.includes(k)).map(k=>`<button class="choice" data-o="${k}">${mdi(q.items[k])}</button>`).join('');
+      document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(sess.answered)return;it.picked.push(+b.dataset.o);sfx('tick');draw()});$('#sub').disabled=it.picked.length!==q.items.length};
+    draw();$('#ordUndo').onclick=()=>{if(sess.answered)return;it.picked.pop();draw()};
+    $('#sub').onclick=()=>{if(sess.answered)return;const pk=it.picked;let pos=0;pk.forEach((k,i)=>{if(k===i)pos++});
+      let inv=0;for(let i=0;i<pk.length;i++)for(let j=i+1;j<pk.length;j++)if(pk[i]>pk[j])inv++;
+      document.querySelectorAll('.ordi').forEach((d,i)=>d.classList.add(pk[i]===i?'right':'wrong'));$('#sub').remove();$('#ordUndo').remove();
+      finish(inv===0?2:inv===1?1:0,inv===0?'':'**Correct order:**\n'+q.items.map((x,i)=>`${i+1}. ${x}`).join('\n'))}
+  }else if(q.type==='match'){
+    $('#sub').onclick=()=>{if(sess.answered)return;const sels=[...document.querySelectorAll('.msel')];if(sels.some(x=>x.value==='')){$('#qc').classList.add('shake');setTimeout(()=>$('#qc').classList.remove('shake'),400);return}
+      let ok=0;sels.forEach(x=>{const i=+x.dataset.i,good=+x.value===i;if(good)ok++;x.disabled=true;x.style.borderColor=good?'var(--ok)':'var(--bad)'});$('#sub').remove();
+      const n=q.pairs.length;finish(ok===n?2:ok>=Math.ceil(n/2)?1:0,ok===n?'':'**Correct matches:**\n'+q.pairs.map(p=>`- ${p[0]} → ${p[1]}`).join('\n'))}
   }else if(q.type==='card'){
     $('#flip').onclick=()=>{
       $('#ansArea').innerHTML=`<div class="sol"><div class="solh">📝 Answer</div><div class="lesson">${md(q.answer)}</div>${q.fix?`<div class="fixn">⚠️ <b>Corrected from the source:</b> ${mdi(q.fix)}</div>`:''}</div>
@@ -728,7 +786,7 @@ SCREENS.settings=()=>{
   <div class="sw" style="border:0"><div><span>Daily review cap</span><div class="dim">Backlogs spread over several days, most at-risk first</div></div><select id="cap" style="width:110px">${[25,50,100,200,0].map(v=>`<option value="${v}" ${v===S.settings.cap?'selected':''}>${v||'No cap'}</option>`).join('')}</select></div></div>
   <h2>Modules</h2><div class="card">${mods||'<div class="dim">None imported.</div>'}</div>
   <h2>Backup</h2><div class="grid2"><button class="btn" id="exp">💾 Export progress</button><button class="btn" id="imp">📂 Restore progress</button></div>
-  <h2>Authoring</h2><button class="btn" id="spec">📐 Module format</button>
+  <h2>Authoring</h2><button class="btn" id="spec">📐 Module format</button><div class="dim center" style="margin-top:8px">Fringe build ${APP_VERSION} · supports ${Q_TYPES.length} question types and ${APP_CAPS.filter(c=>c.startsWith('sim-')).length} sim plot types</div>
   <h2>Known questions</h2><div class="card"><div class="dim">A question is marked known after ${KNOWN_AT} correct answers in a row (without a hint) and is left out of practice, review and boss battles.</div><button class="btn" id="unknownAll" style="margin-top:8px">Reset all known (${S.order.filter(i=>S.modules[i]).reduce((a,id)=>a+knownCount(id,S.modules[id].units),0)})</button></div>
   <h2>Danger</h2><button class="btn" id="reset" style="color:var(--bad)">Reset all progress</button>
   <p class="dim center" style="margin-top:18px">Fringe · learning modules are plain JSON files</p>${nav('settings')}`;
@@ -767,7 +825,11 @@ const SPEC=`A module is one JSON file. Import it from **Home → Import module**
 - Figures: put data-URI images in the module's top-level \`images\` object and reference them in Markdown as \`![caption](img:ID)\`.
 - \`card\`: flashcard with \`answer\` (Markdown + LaTeX) and optional \`fix\` note; self-graded Didn't know / Shaky / Knew it, counts as a concept question.
 - \`diagram\`: \`diagram\` (an id in the module's \`diagrams\`) and \`ask\` (box index). The box is hidden and you pick its label from four.
+- \`multi\`: \`choices[]\` and \`answers[]\` (select all that apply). \`order\`: \`items[]\` in the right order. \`match\`: \`pairs\` of [left, right].
+- **Numeric templates:** \`vars\` (ranges like \`[5,25,0.5]\`), optional \`let\`, and \`expr\` for the answer; write \`{{L|3}}\` in the prompt or solution to insert values. New numbers every attempt.
 - \`oral\`: \`model\` answer, \`keypoints[]\`, \`followups[]\`. These are self-graded in each unit's Oral drill and don't count toward mastery.
+
+**Simulations without app updates:** define \`"sims": {"ID": {...}}\` at module level and embed \`[[sim:ID]]\` (optionally \`[[sim:ID L=13]]\` to set a starting value). A sim has \`params\` (sliders, selects, toggles), \`vars\` (expressions), \`plots\` (\`line\`, \`param\`, \`map\`, \`bars\`, \`ode\`, \`fft\`, \`hist\` Monte Carlo, \`stack\` thin films, \`rays\` paraxial trace), \`readouts\` and a \`note\`, with optional \`animate\`. Expressions support math, \`sum(k,1,N,…)\`, physical constants, optics helpers (Fresnel, Sellmeier, etalon, Gaussian beams, Planck) and random numbers. Markdown also supports \`:::note\`/\`:::tip\`/\`:::warn\` callouts and \`:::details\` collapsibles. The **Sim Gallery** module shows every feature; the full reference is docs/MODULE_FORMAT.md in the GitHub repo.
 
 Reviews are scheduled with **FSRS**: each question has a stability (days until recall drops to your target retention, set in Settings) and a difficulty. A correct answer grows its stability; a correct answer after a hint, or one you mark **I guessed**, counts as Hard; a wrong answer is a lapse and brings it back tomorrow. Questions you miss ${LEECH_AT} times become **problem questions** (see Stats). The daily review cap spreads a backlog over several days, most-forgotten first. Modules you haven't practiced or opened a lesson in for 30 days are left out of Review until you use them again. Mastery counts a question at 70% after the first correct answer, plus 10% for each later correct review, reaching 100% after three. After ${KNOWN_AT} correct answers in a row (no hint), a question is marked known: it counts as 100% and is skipped by practice, review, oral drills and boss battles. You can reset known questions per unit or in Settings.`;
 
@@ -1021,7 +1083,9 @@ const WIDGETS={
     out.innerHTML=`An ideal I/Q pair traces the dashed circle. Imbalance makes it an ellipse, so φ = atan2(Q, I) carries a periodic error of up to <b>${(maxe*1e3).toFixed(1)} mrad</b>. That is ${(maxe/(2*Math.PI)*1550).toFixed(2)} nm of optical path at 1550 nm. A DC offset gives an error once per fringe; gain and quadrature errors give it twice per fringe. A Heydemann ellipse fit removes both.`}
   draw();}
 };
-function mountWidget(el){const f=WIDGETS[el.dataset.w];if(f){try{f(el)}catch(e){el.textContent='Widget error: '+e.message}}else el.innerHTML='<div class="dim">Unknown widget "'+esc(el.dataset.w)+'" (update Fringe?)</div>'}
+/*@SIMS@*/
+function widgetOpts(el){const o={};(el.dataset.opts||'').split(/\s+/).filter(Boolean).forEach(kv=>{const [k,v]=kv.split('=');o[k]=isNaN(+v)?v:+v});return o}
+function mountWidget(el){if(el.dataset.mounted)return;el.dataset.mounted='1';if(el.dataset.w==='__sim'){try{mountSim(el,simOf(el.dataset.sim),widgetOpts(el))}catch(e){el.textContent='Sim error: '+e.message}return}const f=WIDGETS[el.dataset.w];if(f){try{f(el)}catch(e){el.textContent='Widget error: '+e.message}}else el.innerHTML='<div class="card dim">🧩 This lesson uses the "'+esc(el.dataset.w)+'" simulator, which needs a newer version of Fringe.</div>'}
 
 /* ---------------- boot ---------------- */
 window.addEventListener('popstate',()=>{});
