@@ -1,0 +1,2418 @@
+{
+ "format": "fringe-module",
+ "formatVersion": 1,
+ "author": "Built for Dave · CREOL",
+ "id": "methods-terms",
+ "title": "Methods & Terminology: Statistics and Numerics",
+ "icon": "🧭",
+ "color": "#e0a72b",
+ "moduleVersion": "1.0.0",
+ "description": "The vocabulary and methods of data analysis: descriptive statistics, distributions, inference and hypothesis tests, correlation and regression, Bayesian ideas, Monte Carlo and resampling, interpolation and smoothing, numerical methods, signal-processing terms, experiment design and good data practice. Uses build-19 simulators and question types.",
+ "units": [
+  {
+   "id": "desc",
+   "title": "Describing data",
+   "icon": "📋",
+   "summary": "Mean, median, mode, variance, standard deviation (N vs N−1), SEM, percentiles, IQR, skewness, kurtosis, robust statistics and outliers.",
+   "lessons": [
+    {
+     "id": "desc-1",
+     "title": "Center, spread and shape",
+     "minutes": 8,
+     "body": "# Center\n- **Mean** $\\bar x=\\frac1N\\sum x_i$: efficient for symmetric, well-behaved data; dragged by outliers.\n- **Median**: the middle value; **robust** (half the data can be wild before it moves much).\n- **Mode**: most frequent value (or peak of a histogram).\n- **Weighted mean** $\\bar x_w=\\sum w_ix_i/\\sum w_i$ with $w_i=1/\\sigma_i^2$ for measurements of unequal quality; its uncertainty is $1/\\sqrt{\\sum w_i}$.\n\n# Spread\n- **Variance** and **standard deviation (SD)**:\n$$\\sigma=\\sqrt{\\tfrac1N\\sum(x_i-\\mu)^2}\\ \\ (\\text{population}),\\qquad s=\\sqrt{\\tfrac{1}{N-1}\\sum(x_i-\\bar x)^2}\\ \\ (\\text{sample}).$$\nUse $N-1$ (Bessel's correction) when the mean is estimated from the same data: one degree of freedom is used up.\n- **Standard error of the mean (SEM)** $s/\\sqrt N$: how well you know the **mean**, not how spread the data are.\n- **Range**, **interquartile range (IQR)** = Q3 − Q1, **percentiles**.\n- **Median absolute deviation (MAD)**: median of $|x_i-\\text{median}|$; for normal data $\\sigma\\approx1.4826\\,\\text{MAD}$. Robust spread.\n- **Relative SD / coefficient of variation**: $s/\\bar x$.\n- **RMS**: $\\sqrt{\\langle x^2\\rangle}$. For zero-mean noise RMS = SD; with an offset, $\\text{RMS}^2=\\text{SD}^2+\\text{mean}^2$.\n\n# Shape\n- **Skewness**: asymmetry (long right tail → positive).\n- **Kurtosis**: tail weight; normal = 3 (excess kurtosis 0). Heavy tails mean more outliers than a Gaussian predicts.\n\n:::warn Error bars\nAlways say what an error bar is: ±1 SD (spread of data), ±1 SEM (uncertainty of a mean), or a 95% CI. They differ by factors of $\\sqrt N$ and ~2.\n:::\n\n# Outliers\nInvestigate before removing; use a stated criterion (Grubbs, Chauvenet, or a robust method) and report removals. Robust statistics (median, MAD, trimmed mean) reduce sensitivity without deleting data."
+    }
+   ],
+   "questions": [
+    {
+     "id": "ds-1",
+     "type": "numeric",
+     "prompt": "Data: 2, 4, 4, 5, 7, 8. What is the sample standard deviation $s$?",
+     "answer": 2.1908902300206643,
+     "unit": "",
+     "tol": 0.02,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "Mean 5. Deviations −3, −1, −1, 0, 2, 3; squares sum 24. $s=\\sqrt{24/5}=2.19$. (Population σ would be $\\sqrt{24/6}=2.00$.)\n\n🧮 **On the calculator** (DEG mode): `√(24÷5)`",
+     "hint": "Use N − 1."
+    },
+    {
+     "id": "ds-2",
+     "type": "mcq",
+     "prompt": "Which statistic is least affected by a single wild outlier?",
+     "choices": [
+      "The median",
+      "The arithmetic mean",
+      "The sample standard deviation",
+      "The root-mean-square value"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The median depends only on rank order; one extreme value barely moves it. Mean, SD and RMS all use the values directly.",
+     "hint": "Rank-based."
+    },
+    {
+     "id": "ds-3",
+     "type": "numeric",
+     "kind": "math",
+     "prompt": "A set of {{N|3}} readings has $s={{s|3}}$ µrad. What is the standard error of the mean, in µrad?",
+     "vars": {
+      "N": [
+       4,
+       400,
+       1
+      ],
+      "s": {
+       "min": 0.5,
+       "max": 50,
+       "sig": 2
+      }
+     },
+     "expr": "s/sqrt(N)",
+     "unit": "µrad",
+     "tol": 0.01,
+     "difficulty": 2,
+     "solution": "$\\text{SEM}=s/\\sqrt N={{s|3}}/\\sqrt{ {{N|3}} }={{answer|3}}$ µrad.",
+     "hint": "s/√N."
+    },
+    {
+     "id": "ds-4",
+     "type": "mcq",
+     "prompt": "A plot shows 100 readings' mean with error bars of ±1 SEM. A reader thinks they show the spread of individual readings. How far off is that reading of the plot?",
+     "choices": [
+      "The individual spread is 10 times larger than the bars",
+      "The individual spread is 10 times smaller than the bars",
+      "The individual spread is about 2 times larger than the bars",
+      "The bars show the spread exactly, since SEM and SD coincide"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "SD = SEM·√N = 10·SEM for N = 100. This is why every figure must say what the bars mean.",
+     "hint": "SEM = SD/√N."
+    },
+    {
+     "id": "ds-5",
+     "type": "numeric",
+     "prompt": "Noise readings have SD = 3 mV and a DC offset of 4 mV. What is their RMS value, in mV?",
+     "answer": 5.0,
+     "unit": "mV",
+     "tol": 0.001,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$\\text{RMS}=\\sqrt{\\text{SD}^2+\\text{mean}^2}=\\sqrt{9+16}=5$ mV.\n\n🧮 **On the calculator** (DEG mode): `5`",
+     "hint": "RMS² = SD² + mean²."
+    },
+    {
+     "id": "ds-6",
+     "type": "numeric",
+     "prompt": "For normally distributed data with MAD = 2.0, what SD does the robust estimate $1.4826\\,\\text{MAD}$ give?",
+     "answer": 2.9652,
+     "unit": "",
+     "tol": 0.005,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$1.4826\\times2.0=2.97$.\n\n🧮 **On the calculator** (DEG mode): `1.4826×2`",
+     "hint": "Multiply."
+    },
+    {
+     "id": "ds-7",
+     "type": "numeric",
+     "prompt": "Two measurements: $1.4440240\\pm0.0000010$ and $1.4440270\\pm0.0000020$ (standard uncertainties). Inverse-variance weighted mean? (Give it to 7 decimals.)",
+     "answer": 1.4440246,
+     "unit": "",
+     "tol": 1e-07,
+     "difficulty": 3,
+     "kind": "math",
+     "solution": "Weights 1 and 1/4 (relative): $\\bar x=(1.4440240\\cdot1+1.4440270\\cdot0.25)/1.25=1.4440246$. Its uncertainty is $1/\\sqrt{1/1^2+1/2^2}\\times10^{-6}=0.89\\times10^{-6}$.\n\n🧮 **On the calculator** (DEG mode): `(1.444024÷1E−12+1.444027÷4E−12)÷(1÷1E−12+1÷4E−12)`",
+     "hint": "w = 1/σ²."
+    },
+    {
+     "id": "ds-8",
+     "type": "match",
+     "prompt": "Match each term to its meaning.",
+     "pairs": [
+      [
+       "Skewness",
+       "Asymmetry of the distribution"
+      ],
+      [
+       "Kurtosis",
+       "Weight of the tails"
+      ],
+      [
+       "IQR",
+       "Spread of the middle 50%"
+      ],
+      [
+       "Mode",
+       "Most frequent value"
+      ]
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Skewness: asymmetry. Kurtosis: tail weight (normal = 3). IQR: Q3 − Q1. Mode: the peak."
+    },
+    {
+     "id": "ds-9",
+     "type": "multi",
+     "prompt": "Which are **robust** statistics (resistant to outliers)? Select all.",
+     "choices": [
+      "Median",
+      "Median absolute deviation (MAD)",
+      "Arithmetic mean",
+      "Sample standard deviation",
+      "Interquartile range"
+     ],
+     "answers": [
+      0,
+      1,
+      4
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Median, MAD and IQR depend on ranks/quantiles. Mean and SD use every value directly, so one outlier can dominate them."
+    },
+    {
+     "id": "ds-10",
+     "type": "tf",
+     "prompt": "Dividing by $N-1$ instead of $N$ matters most for small samples.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "For N = 5 the factor $\\sqrt{N/(N-1)}$ is 1.12; for N = 1000 it's 1.0005.",
+     "hint": "Compare N/(N−1) for small and large N."
+    }
+   ]
+  },
+  {
+   "id": "dist",
+   "title": "Probability distributions",
+   "icon": "🔔",
+   "summary": "Normal, uniform, binomial, Poisson, exponential, Cauchy/Lorentzian, χ², Student t; pdf vs cdf; the central limit theorem.",
+   "lessons": [
+    {
+     "id": "dist-1",
+     "title": "The shapes you meet",
+     "minutes": 9,
+     "body": "# Continuous and discrete\nA **pdf** $p(x)$ gives probability per unit $x$; the **cdf** $F(x)=P(X\\le x)$ runs from 0 to 1. Discrete distributions have a **pmf**.\n\n| Distribution | Where it appears | Mean, variance |\n|---|---|---|\n| **Normal** $N(\\mu,\\sigma^2)$ | sums of many small effects, white noise | $\\mu$, $\\sigma^2$ |\n| **Uniform** on $[a,b]$ | rounding, quantization, bounds only | $(a+b)/2$, $(b-a)^2/12$ |\n| **Binomial** $(n,p)$ | k successes in n trials | $np$, $np(1-p)$ |\n| **Poisson** $(\\lambda)$ | counts: photons, events | $\\lambda$, $\\lambda$ (shot noise!) |\n| **Exponential** | waiting times, lifetimes | $1/\\lambda$, $1/\\lambda^2$ |\n| **Lorentzian (Cauchy)** | resonance and laser line shapes | undefined (heavy tails) |\n| **Log-normal** | products of positive factors | |\n| **χ²** with ν dof | sums of squared standard normals; fit quality | $\\nu$, $2\\nu$ |\n| **Student t** | mean with estimated σ, small samples | heavier tails than normal |\n| **Arcsine (U-shaped)** | a sinusoid sampled at random phase (cyclic errors) | 0, $a^2/2$ |\n\nNormal coverage: ±1σ 68.3%, ±2σ 95.4%, ±3σ 99.73%, ±1.96σ 95%. FWHM = $2\\sqrt{2\\ln2}\\,\\sigma=2.355\\sigma$.\n\n[[sim:mt-dist]]\n\n## Central limit theorem (CLT)\nThe sum or mean of many independent variables with finite variance tends to a normal distribution. That's why Gaussian noise models usually work, and why a single dominant non-Gaussian term (a big cyclic error) breaks them.\n\n[[sim:mt-clt]]\n\n## Law of large numbers\nThe sample mean converges to the true mean as N grows (if the mean exists; not for Cauchy)."
+    }
+   ],
+   "questions": [
+    {
+     "id": "di-1",
+     "type": "numeric",
+     "prompt": "A Gaussian has σ = 0.85 MHz. What is its FWHM, in MHz?",
+     "answer": 2.00158,
+     "unit": "MHz",
+     "tol": 0.005,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$2\\sqrt{2\\ln2}\\,\\sigma=2.355\\times0.85=2.00$ MHz.\n\n🧮 **On the calculator** (DEG mode): `2.3548×0.85`",
+     "hint": "FWHM = 2.355σ."
+    },
+    {
+     "id": "di-2",
+     "type": "numeric",
+     "kind": "math",
+     "prompt": "A photodetector counts an average of {{lam|3}} photons per gate (Poisson). What is the shot-noise SNR (mean/SD)?",
+     "vars": {
+      "lam": {
+       "min": 10,
+       "max": 1000000.0,
+       "log": true,
+       "sig": 2
+      }
+     },
+     "expr": "sqrt(lam)",
+     "unit": "",
+     "tol": 0.01,
+     "difficulty": 2,
+     "solution": "Poisson: variance = mean, so SD = $\\sqrt\\lambda$ and SNR = $\\lambda/\\sqrt\\lambda=\\sqrt\\lambda={{answer|3}}$.",
+     "hint": "Variance = mean for Poisson."
+    },
+    {
+     "id": "di-3",
+     "type": "numeric",
+     "prompt": "Variance of a uniform distribution of full width 1 LSB, i.e. its SD in LSB?",
+     "answer": 0.2886751345948129,
+     "unit": "LSB",
+     "tol": 0.005,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$\\sigma=w/\\sqrt{12}=0.289$ LSB.\n\n🧮 **On the calculator** (DEG mode): `1÷√(12)`",
+     "hint": "w/√12."
+    },
+    {
+     "id": "di-4",
+     "type": "mcq",
+     "prompt": "Why does averaging many samples from a Lorentzian (Cauchy) distribution fail to converge?",
+     "choices": [
+      "Its tails are so heavy that the mean and variance are undefined",
+      "Its samples are always correlated, so they never average out",
+      "Its variance is finite but its median is undefined, so the mean drifts",
+      "Its pdf is discrete, so the average can only take integer values"
+     ],
+     "answer": 0,
+     "difficulty": 3,
+     "kind": "concept",
+     "solution": "The Cauchy pdf falls only as $1/x^2$, so $\\int x\\,p(x)\\,dx$ diverges. The mean of N Cauchy samples is itself Cauchy with the same width: no improvement with N. Use the median.",
+     "hint": "∫x p(x) dx."
+    },
+    {
+     "id": "di-5",
+     "type": "numeric",
+     "prompt": "What fraction (percent) of a normal distribution lies within ±2σ?",
+     "answer": 95.44997361036415,
+     "unit": "%",
+     "tol": 0.001,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$\\text{erf}(2/\\sqrt2)=0.9545$: 95.4%.",
+     "hint": "erf(k/√2)."
+    },
+    {
+     "id": "di-6",
+     "type": "match",
+     "prompt": "Match each situation to its distribution.",
+     "pairs": [
+      [
+       "Photon counts per time bin",
+       "Poisson"
+      ],
+      [
+       "ADC rounding error",
+       "Uniform"
+      ],
+      [
+       "Laser line shape (homogeneous)",
+       "Lorentzian"
+      ],
+      [
+       "Sum of many small independent errors",
+       "Normal"
+      ]
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Counts → Poisson; quantization → uniform; homogeneous broadening → Lorentzian; CLT → normal."
+    },
+    {
+     "id": "di-7",
+     "type": "mcq",
+     "prompt": "Why is Student's t used instead of the normal distribution for a confidence interval from 5 readings?",
+     "choices": [
+      "The SD is estimated from the same few readings, adding uncertainty and fattening the tails",
+      "With 5 readings the data can't be normal, so a different shape is required by definition",
+      "The t-distribution is narrower, which rewards careful work with smaller intervals",
+      "The normal distribution only applies when the true mean is exactly zero"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Replacing σ by the sample $s$ makes $(\\bar x-\\mu)/(s/\\sqrt N)$ follow t with N−1 dof: heavier tails, larger multipliers (2.78 for ν = 4 vs 1.96).",
+     "hint": "σ known vs estimated."
+    },
+    {
+     "id": "di-8",
+     "type": "tf",
+     "prompt": "A sinusoidal error at random phase has more probability near its extremes than near zero.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "That's the arcsine (U-shaped) distribution, SD = $a/\\sqrt2$.",
+     "hint": "Where does a sine spend its time?"
+    }
+   ]
+  },
+  {
+   "id": "infer",
+   "title": "Inference: confidence intervals & hypothesis tests",
+   "icon": "⚖️",
+   "summary": "Confidence intervals, null and alternative hypotheses, p-values, significance, Type I/II errors, power, effect size, t and χ² tests, multiple comparisons.",
+   "lessons": [
+    {
+     "id": "infer-1",
+     "title": "Testing ideas against data",
+     "minutes": 9,
+     "body": "# Confidence interval (CI)\nA 95% CI is produced by a procedure that captures the true value in 95% of repeated experiments. It is **not** \"95% probability the true value is in this particular interval\" (that's a Bayesian credible interval).\n\n# Hypothesis testing vocabulary\n- **Null hypothesis H₀**: no effect / no difference (e.g., index unchanged after thermal cycling).\n- **Alternative H₁**: there is an effect.\n- **Test statistic**: e.g. $t=(\\bar x-\\mu_0)/(s/\\sqrt N)$; $\\chi^2$; $F$.\n- **p-value**: probability, **if H₀ were true**, of a statistic at least as extreme as observed. Not the probability that H₀ is true.\n- **Significance level α** (often 0.05): reject H₀ if p < α.\n- **Type I error** (false positive): rejecting a true H₀; rate α.\n- **Type II error** (false negative): missing a real effect; rate β. **Power** = 1 − β.\n- **Effect size**: how big the effect is (e.g., Cohen's d = difference/SD). Significance ≠ importance: with huge N a trivial effect is \"significant\".\n- **One- vs two-sided** tests.\n\n[[sim:mt-power]]\n\n# Common tests\n- **t-test** (one-sample, two-sample, paired): compare means.\n- **χ² goodness of fit**: data vs model with known uncertainties ($\\chi^2_\\nu\\approx1$).\n- **F-test**: compare variances or nested models.\n- **Kolmogorov–Smirnov**: compare distributions.\n- **Non-parametric** (Wilcoxon, Mann–Whitney): ranks, robust to non-normal data.\n\n# Pitfalls\n- **Multiple comparisons**: test 20 things at α = 0.05 and you expect one false positive. Correct (Bonferroni: α/m) or pre-register.\n- **p-hacking / garden of forking paths**: trying analyses until p < 0.05.\n- Absence of evidence ≠ evidence of absence: a non-significant result with low power says little."
+    }
+   ],
+   "questions": [
+    {
+     "id": "in-1",
+     "type": "numeric",
+     "kind": "math",
+     "prompt": "A one-sample t statistic: $\\bar x-\\mu_0={{dx|3}}\\times10^{-6}$, $s={{s|3}}\\times10^{-6}$, $N={{N|2}}$. Compute $t=(\\bar x-\\mu_0)/(s/\\sqrt N)$.",
+     "vars": {
+      "dx": {
+       "min": 0.5,
+       "max": 5,
+       "sig": 2
+      },
+      "s": {
+       "min": 1,
+       "max": 8,
+       "sig": 2
+      },
+      "N": [
+       4,
+       40,
+       1
+      ]
+     },
+     "expr": "dx/(s/sqrt(N))",
+     "unit": "",
+     "tol": 0.01,
+     "difficulty": 2,
+     "solution": "$t={{dx|3}}/({{s|3}}/\\sqrt{ {{N|2}} })={{answer|3}}$ with ν = N − 1 degrees of freedom.",
+     "hint": "Divide by the SEM."
+    },
+    {
+     "id": "in-2",
+     "type": "mcq",
+     "prompt": "You get p = 0.03 for 'index changed after thermal cycling'. Which statement is correct?",
+     "choices": [
+      "If there were no change, a difference this large or larger would appear about 3% of the time",
+      "There is a 3% probability that the index really did not change after cycling",
+      "There is a 97% probability that the index really changed by the measured amount after thermal cycling",
+      "The measured change is 3% of the index, which is large enough to matter"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "A p-value is computed assuming H₀; it is not the probability of H₀ or H₁, and says nothing about how big or important the change is.",
+     "hint": "p is computed assuming H₀."
+    },
+    {
+     "id": "in-3",
+     "type": "numeric",
+     "prompt": "You test 20 independent hypotheses, all actually null, at α = 0.05. What is the probability (%) of at least one false positive?",
+     "answer": 64.15140775914581,
+     "unit": "%",
+     "tol": 0.005,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$1-0.95^{20}=0.64$: 64%. Bonferroni would use α = 0.05/20 = 0.0025 per test.\n\n🧮 **On the calculator** (DEG mode): `100×(1−0.95^20)`",
+     "hint": "1 − (1 − α)^m."
+    },
+    {
+     "id": "in-4",
+     "type": "match",
+     "prompt": "Match each term to its definition.",
+     "pairs": [
+      [
+       "Type I error",
+       "Rejecting a true null hypothesis"
+      ],
+      [
+       "Type II error",
+       "Failing to detect a real effect"
+      ],
+      [
+       "Power",
+       "Probability of detecting a real effect"
+      ],
+      [
+       "α",
+       "Chosen false-positive rate"
+      ]
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Type I = false positive (rate α); Type II = false negative (rate β); power = 1 − β."
+    },
+    {
+     "id": "in-5",
+     "type": "mcq",
+     "prompt": "With 10⁶ readings you find a statistically significant index change of $2\\times10^{-9}$. What's the right takeaway?",
+     "choices": [
+      "It's real but probably irrelevant for your $10^{-6}$ goal: significance is not importance",
+      "It must be important, since anything that's statistically significant also matters scientifically",
+      "It must be a mistake, since effects below $10^{-6}$ can never be significant",
+      "It proves the null hypothesis false for every possible sample and temperature"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Huge N makes tiny effects significant. Judge the effect size against what matters (your uncertainty budget), and check systematics: at that level a systematic is more likely than a real change.",
+     "hint": "Effect size vs significance."
+    },
+    {
+     "id": "in-6",
+     "type": "multi",
+     "prompt": "Which practices inflate the false-positive rate? Select all.",
+     "choices": [
+      "Testing many analysis variants and reporting the best p",
+      "Stopping data collection as soon as p < 0.05",
+      "Pre-registering the analysis plan",
+      "Applying a Bonferroni correction for many tests",
+      "Removing outliers only when they spoil significance"
+     ],
+     "answers": [
+      0,
+      1,
+      4
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Forking paths, optional stopping and selective outlier removal all bias toward 'significant'. Pre-registration and multiple-comparison corrections protect against it."
+    },
+    {
+     "id": "in-7",
+     "type": "tf",
+     "prompt": "A 95% confidence interval means there's a 95% probability that the true value lies in the interval you just computed.",
+     "answer": false,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Frequentist CI: 95% of intervals from repeated experiments would contain the true value. For a probability statement about this interval, you need a Bayesian credible interval (with a prior).",
+     "hint": "Procedure vs this interval."
+    },
+    {
+     "id": "in-8",
+     "type": "numeric",
+     "prompt": "Power for a one-sided z test: effect $d=0.5\\sigma$, $n=20$, critical $z=1.645$. Power $=\\Phi(d\\sqrt n-z)$. In percent?",
+     "answer": 72.27625625677312,
+     "unit": "%",
+     "tol": 0.01,
+     "difficulty": 3,
+     "kind": "math",
+     "solution": "$d\\sqrt n=2.236$; $2.236-1.645=0.591$; $\\Phi(0.591)=0.72$: 72% power.",
+     "hint": "Φ(x) = ½[1 + erf(x/√2)]."
+    }
+   ]
+  },
+  {
+   "id": "corr",
+   "title": "Correlation, regression & likelihood",
+   "icon": "📈",
+   "summary": "Covariance, Pearson r, R², causation, residuals, leverage, weighted and errors-in-variables fits, maximum likelihood, χ² and nonlinear least squares.",
+   "lessons": [
+    {
+     "id": "corr-1",
+     "title": "Relationships between variables",
+     "minutes": 9,
+     "body": "# Covariance and correlation\n$$\\text{cov}(x,y)=\\frac{1}{N-1}\\sum(x_i-\\bar x)(y_i-\\bar y),\\qquad r=\\frac{\\text{cov}(x,y)}{s_xs_y}\\in[-1,1].$$\n- **Pearson r** measures **linear** association; a perfect parabola can have r = 0. **Spearman ρ** uses ranks (monotonic relations).\n- **R²** (coefficient of determination) = fraction of variance explained by the model; for simple linear regression $R^2=r^2$. A high R² doesn't mean the model is right: look at residuals.\n- **Correlation ≠ causation**: confounders (lab temperature), reverse causation, coincidence.\n- **Anscombe's quartet**: four data sets with identical means, variances, r and fit line, but completely different shapes. **Plot your data.**\n\n[[sim:mt-corr]]\n\n# Regression vocabulary\n- **Residual**: data − model. Plot vs x, vs time, vs anything that might matter.\n- **Leverage**: points far out in x have outsized influence on the fit.\n- **Heteroscedasticity**: uncertainty that changes across the data → use **weighted least squares**.\n- **Errors in x** too: ordinary least squares is biased; use **orthogonal distance regression (ODR)**, Deming regression or York's method.\n- **Nonlinear least squares** (Levenberg–Marquardt): iterative; needs starting guesses; can find local minima; returns a covariance matrix of parameters.\n\n# Likelihood\n- **Likelihood** $\\mathcal L(\\theta)=p(\\text{data}\\mid\\theta)$, viewed as a function of the parameters.\n- **Maximum likelihood estimation (MLE)**: choose θ maximizing $\\mathcal L$. For Gaussian errors, MLE = least squares (minimize $\\chi^2$). For Poisson counts, use Poisson likelihood, not least squares, at low counts.\n- Curvature of $-\\ln\\mathcal L$ at the minimum gives parameter uncertainties (Fisher information); $\\Delta\\chi^2=1$ marks a 1σ interval for one parameter."
+    }
+   ],
+   "questions": [
+    {
+     "id": "co-1",
+     "type": "numeric",
+     "prompt": "cov(x, y) = 1.2, $s_x=2.0$, $s_y=1.0$. Pearson r?",
+     "answer": 0.6,
+     "unit": "",
+     "tol": 0.001,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$r=1.2/(2.0\\times1.0)=0.60$; $R^2=0.36$.\n\n🧮 **On the calculator** (DEG mode): `0.6`",
+     "hint": "cov/(s_x s_y)."
+    },
+    {
+     "id": "co-2",
+     "type": "mcq",
+     "prompt": "Data follow $y=x^2$ exactly for x from −1 to 1. What is Pearson's r?",
+     "choices": [
+      "About 0, because the relation is not linear and the two halves cancel",
+      "Exactly 1, because y is a perfect function of x",
+      "Exactly −1, because y decreases for negative x",
+      "About 0.5, because half of the data points rise while the other half of them fall"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "r measures linear association. A symmetric parabola has zero linear trend. Always plot the data (Anscombe).",
+     "hint": "Linear association only."
+    },
+    {
+     "id": "co-3",
+     "type": "mcq",
+     "prompt": "You fit index vs temperature where the temperature readings also have significant uncertainty. What's the issue with ordinary least squares?",
+     "choices": [
+      "OLS assumes x is exact; errors in x bias the slope toward zero (attenuation), so use ODR or York regression",
+      "OLS cannot fit straight lines when both variables are measured in physical units, so rescale both to dimensionless form",
+      "OLS doubles the slope when x has errors, so divide the fitted slope by two",
+      "Nothing: OLS automatically accounts for uncertainty in both variables"
+     ],
+     "answer": 0,
+     "difficulty": 3,
+     "kind": "concept",
+     "solution": "Noise in x smears the points horizontally and flattens the fitted slope (regression dilution). Errors-in-variables methods weight both directions.",
+     "hint": "Which variable does OLS assume is exact?"
+    },
+    {
+     "id": "co-4",
+     "type": "mcq",
+     "prompt": "For independent Gaussian measurement errors, maximizing the likelihood is equivalent to…",
+     "choices": [
+      "minimizing χ², the weighted sum of squared residuals",
+      "maximizing the correlation coefficient between data and model",
+      "minimizing the sum of absolute residuals, which is robust to outliers",
+      "choosing the model with the most free parameters available"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "$\\ln\\mathcal L=-\\tfrac12\\sum(r_i/\\sigma_i)^2+\\text{const}$, so maximizing $\\mathcal L$ minimizes χ². Absolute residuals correspond to Laplace errors.",
+     "hint": "Write ln L for Gaussians."
+    },
+    {
+     "id": "co-5",
+     "type": "multi",
+     "prompt": "A fit has R² = 0.995. Which could still be true? Select all.",
+     "choices": [
+      "The model is the wrong functional form",
+      "The residuals show clear systematic structure",
+      "A single high-leverage point drives the fit",
+      "The uncertainties are badly misestimated"
+     ],
+     "answers": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "R² only measures variance explained. All four problems can coexist with high R²; check residuals, leverage and χ²_ν."
+    },
+    {
+     "id": "co-6",
+     "type": "tf",
+     "prompt": "For a single fitted parameter with Gaussian errors, the 1σ interval is where χ² rises by 1 above its minimum.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "$\\Delta\\chi^2=1$ ↔ 68.3% for one parameter (Δχ² = 2.30 for a joint 2-parameter region).",
+     "hint": "Δχ² rule."
+    },
+    {
+     "id": "co-7",
+     "type": "match",
+     "prompt": "Match the method to the problem.",
+     "pairs": [
+      [
+       "Weighted least squares",
+       "Uncertainties vary from point to point"
+      ],
+      [
+       "Orthogonal distance regression",
+       "Both x and y have errors"
+      ],
+      [
+       "Poisson likelihood",
+       "Low photon counts"
+      ],
+      [
+       "Levenberg–Marquardt",
+       "Model nonlinear in its parameters"
+      ]
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "WLS: heteroscedastic errors. ODR: errors in x and y. Poisson likelihood: counts. LM: iterative nonlinear least squares."
+    }
+   ]
+  },
+  {
+   "id": "bayes",
+   "title": "Bayesian thinking",
+   "icon": "🎯",
+   "summary": "Bayes' theorem, prior, likelihood, posterior, credible intervals, base rates, MCMC, and how it differs from frequentist inference.",
+   "lessons": [
+    {
+     "id": "bayes-1",
+     "title": "Updating beliefs with data",
+     "minutes": 7,
+     "body": "# Bayes' theorem\n$$p(\\theta\\mid D)=\\frac{p(D\\mid\\theta)\\,p(\\theta)}{p(D)}\\qquad\\text{posterior}\\propto\\text{likelihood}\\times\\text{prior}.$$\n- **Prior** $p(\\theta)$: what you knew before (e.g., literature index ± 2×10⁻⁵).\n- **Likelihood** $p(D\\mid\\theta)$: how probable your data are for each θ.\n- **Posterior**: updated knowledge. **Credible interval**: the interval containing the parameter with stated probability (given model and prior).\n- For Gaussian prior and likelihood, the posterior is the **inverse-variance weighted mean** of prior and measurement. A strong measurement swamps a weak prior.\n- **Base-rate fallacy**: ignoring the prior. A test that's 99% accurate for a rare condition (1 in 1000) still gives mostly false positives.\n- **MCMC** (Markov chain Monte Carlo, e.g. Metropolis–Hastings, emcee): draws samples from a posterior you can't integrate analytically; histograms of the samples give parameter distributions and correlations.\n- **Frequentist vs Bayesian**: frequentists treat parameters as fixed and data as random (CIs, p-values); Bayesians treat parameters as uncertain and condition on the data (posteriors). With lots of data and weak priors they agree numerically.\n- The GUM's Type B evaluations (assigning a distribution from knowledge) are Bayesian in spirit; GUM Supplement 1 (Monte Carlo) propagates those distributions."
+    }
+   ],
+   "questions": [
+    {
+     "id": "ba-1",
+     "type": "numeric",
+     "kind": "math",
+     "prompt": "A detector flags a fault with 99% sensitivity and a {{fp|2}}% false-positive rate. Faults occur in {{prev|2}}% of runs. If it flags a run, what is the probability (%) of a real fault?",
+     "vars": {
+      "fp": {
+       "choices": [
+        1,
+        2,
+        5
+       ]
+      },
+      "prev": {
+       "choices": [
+        0.1,
+        0.5,
+        1,
+        2
+       ]
+      }
+     },
+     "expr": "100*0.99*prev/(0.99*prev + fp*(100-prev)/100)",
+     "unit": "%",
+     "tol": 0.01,
+     "difficulty": 2,
+     "solution": "Bayes: $P=\\frac{0.99\\cdot{{prev|2}}\\%}{0.99\\cdot{{prev|2}}\\%+{{fp|2}}\\%\\cdot(1-{{prev|2}}\\%)}={{answer|3}}\\%$. Rare events make most alarms false.",
+     "hint": "P(fault|flag) = P(flag|fault)P(fault)/P(flag)."
+    },
+    {
+     "id": "ba-2",
+     "type": "numeric",
+     "prompt": "Prior: $n=1.444030\\pm0.000020$. Measurement: $1.444024\\pm0.000005$ (both 1σ, Gaussian). Posterior mean (7 decimals)?",
+     "answer": 1.4440243529411763,
+     "unit": "",
+     "tol": 1e-07,
+     "difficulty": 3,
+     "kind": "math",
+     "solution": "Weights $1/20^2$ and $1/5^2$ (in ppm²): 0.0025 and 0.04. Mean = (1.444030·0.0025 + 1.444024·0.04)/0.0425 = 1.4440244. Posterior σ = $1/\\sqrt{0.0425}=4.85$ ppm.\n\n🧮 **On the calculator** (DEG mode): `(1.44403÷20^2+1.444024÷5^2)÷(1÷20^2+1÷5^2)`",
+     "hint": "Inverse-variance weighting."
+    },
+    {
+     "id": "ba-3",
+     "type": "mcq",
+     "prompt": "What does an MCMC sampler produce?",
+     "choices": [
+      "Samples drawn from the posterior distribution, whose histograms give parameter estimates and correlations",
+      "A single best-fit value with no uncertainty, found much faster than an ordinary least-squares fit would be",
+      "Random data sets that replace the need for real measurements",
+      "A proof that the model is correct, with probability one"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "MCMC builds a Markov chain whose equilibrium distribution is the posterior. After burn-in, the samples represent it: means, intervals, corner plots of correlations.",
+     "hint": "What distribution do the samples follow?"
+    },
+    {
+     "id": "ba-4",
+     "type": "match",
+     "prompt": "Match each Bayesian term.",
+     "pairs": [
+      [
+       "Prior",
+       "Knowledge before the data"
+      ],
+      [
+       "Likelihood",
+       "Probability of the data given parameters"
+      ],
+      [
+       "Posterior",
+       "Knowledge after the data"
+      ],
+      [
+       "Credible interval",
+       "Range holding the parameter with stated probability"
+      ]
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Posterior ∝ likelihood × prior; credible intervals are probability statements about the parameter."
+    },
+    {
+     "id": "ba-5",
+     "type": "tf",
+     "prompt": "With abundant data and a broad prior, Bayesian and frequentist estimates are usually numerically very close.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The likelihood dominates the posterior, which then peaks at the maximum-likelihood value with nearly the same width.",
+     "hint": "What dominates the posterior?"
+    }
+   ]
+  },
+  {
+   "id": "mc",
+   "title": "Monte Carlo, random numbers & resampling",
+   "icon": "🎲",
+   "summary": "Monte Carlo integration and propagation, 1/√N convergence, PRNGs and seeds, importance and Latin-hypercube sampling, bootstrap, jackknife, permutation tests.",
+   "lessons": [
+    {
+     "id": "mc-1",
+     "title": "Random sampling as a calculator",
+     "minutes": 9,
+     "body": "# Monte Carlo\nUse random samples to compute something deterministic:\n- **Integration**: $\\int f\\,dx\\approx V\\langle f\\rangle$ over random points; error $\\propto\\sigma_f/\\sqrt N$ **in any dimension** (grid methods get worse with dimension).\n- **Uncertainty propagation** (GUM Supplement 1): sample every input from its distribution, compute the output each time, read the output distribution. Handles nonlinearity, non-Gaussian inputs and correlations.\n- **Simulation** of processes (photon transport, noise, detector response).\n\n[[sim:mt-pi]]\n\n# Random numbers\n- **PRNG** (pseudo-random number generator): deterministic algorithm (Mersenne Twister, PCG, xorshift) that looks random; set a **seed** to make runs reproducible.\n- Quality matters: correlations or short periods bias results. Don't roll your own for serious work.\n- Turning uniform numbers into other distributions: inverse-cdf (exponential: $-\\ln u$), Box–Muller (normal), rejection sampling.\n\n# Smarter sampling\n- **Stratified / Latin hypercube sampling**: cover the input space evenly, fewer samples for the same accuracy.\n- **Importance sampling**: sample more where the integrand matters, then reweight. Essential for rare events.\n- **Quasi-Monte Carlo** (Sobol, Halton sequences): low-discrepancy points, error closer to $1/N$.\n\n# Resampling (data-driven uncertainty)\n- **Bootstrap**: resample your N data points **with replacement** many times; recompute the statistic each time; its spread estimates the standard error. Works for medians, fit parameters, anything.\n- **Jackknife**: leave one point out at a time; similar purpose, deterministic.\n- **Permutation test**: shuffle labels (e.g., before/after) to build the null distribution of a difference.\n- **Block bootstrap** for correlated (time-series) data: resample blocks longer than the correlation time."
+    }
+   ],
+   "questions": [
+    {
+     "id": "mc-1q",
+     "type": "numeric",
+     "kind": "math",
+     "prompt": "A Monte Carlo estimate has standard error {{e1|2}}% with {{N1|3}} samples. How many samples give {{e2|2}}%?",
+     "vars": {
+      "e1": {
+       "choices": [
+        1,
+        2,
+        4
+       ]
+      },
+      "N1": {
+       "choices": [
+        1000,
+        5000,
+        10000
+       ]
+      },
+      "e2": {
+       "choices": [
+        0.1,
+        0.25,
+        0.5
+       ]
+      }
+     },
+     "expr": "N1*(e1/e2)^2",
+     "unit": "samples",
+     "tol": 0.001,
+     "difficulty": 2,
+     "solution": "Error ∝ $1/\\sqrt N$, so $N_2=N_1(e_1/e_2)^2={{answer|4}}$.",
+     "hint": "Square the ratio."
+    },
+    {
+     "id": "mc-2",
+     "type": "mcq",
+     "prompt": "Why is Monte Carlo integration preferred over a grid for a 10-dimensional integral?",
+     "choices": [
+      "Its error falls as $1/\\sqrt N$ regardless of dimension, while grid points grow as $n^{10}$",
+      "It gives the exact answer for any finite number of samples in 10 dimensions, unlike a grid of the same size",
+      "Grid methods cannot be used at all for more than three dimensions",
+      "Random points always converge faster than $1/N^2$ in high dimensions"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "A grid with 10 points per axis needs 10¹⁰ evaluations in 10-D. MC error depends on the variance of f and N, not on dimension.",
+     "hint": "Curse of dimensionality."
+    },
+    {
+     "id": "mc-3",
+     "type": "mcq",
+     "prompt": "You bootstrap the median of 25 readings. What exactly do you do?",
+     "choices": [
+      "Draw 25 values with replacement from your data many times, compute each median, and take the SD of those medians",
+      "Draw 24 values without replacement 25 times, compute each mean, and average the results to get the median's uncertainty",
+      "Add Gaussian noise of the measured SD to each value and recompute the median once",
+      "Sort the readings and report the middle five values as the uncertainty interval"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Resampling with replacement mimics drawing new data sets from the empirical distribution; the spread of the recomputed statistic estimates its standard error. (Leaving one out is the jackknife.)",
+     "hint": "With replacement, same size."
+    },
+    {
+     "id": "mc-4",
+     "type": "multi",
+     "prompt": "Which make a stochastic simulation reproducible? Select all.",
+     "choices": [
+      "Fixing and recording the random seed",
+      "Recording the software and library versions",
+      "Using the current clock time as the seed each run",
+      "Saving the input parameters with the results"
+     ],
+     "answers": [
+      0,
+      1,
+      3
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Seed + versions + inputs reproduce a PRNG run exactly. A clock seed changes every run."
+    },
+    {
+     "id": "mc-5",
+     "type": "numeric",
+     "prompt": "Monte Carlo π with M = 400 darts: theoretical SD of the estimate $\\sqrt{\\pi(4-\\pi)/M}$?",
+     "answer": 0.0821091683868162,
+     "unit": "",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$\\sqrt{2.697/400}=0.082$.\n\n🧮 **On the calculator** (DEG mode): `√(π×(4−π)÷400)`",
+     "hint": "Plug in M."
+    },
+    {
+     "id": "mc-6",
+     "type": "match",
+     "prompt": "Match the method to its idea.",
+     "pairs": [
+      [
+       "Bootstrap",
+       "Resample the data with replacement"
+      ],
+      [
+       "Jackknife",
+       "Leave one point out at a time"
+      ],
+      [
+       "Importance sampling",
+       "Sample more where it matters, then reweight"
+      ],
+      [
+       "Latin hypercube",
+       "Stratify every input dimension evenly"
+      ]
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Bootstrap/jackknife estimate uncertainty from data; importance and Latin-hypercube sampling make Monte Carlo more efficient."
+    },
+    {
+     "id": "mc-7",
+     "type": "tf",
+     "prompt": "For time-series data with strong autocorrelation, an ordinary bootstrap underestimates the uncertainty.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "It treats correlated points as independent. Use a block bootstrap with blocks longer than the correlation time.",
+     "hint": "Independence assumption."
+    },
+    {
+     "id": "mc-8",
+     "type": "order",
+     "prompt": "Order the steps of a Monte Carlo uncertainty evaluation (GUM-S1).",
+     "items": [
+      "Write the measurement model",
+      "Assign a distribution to each input",
+      "Draw many sets of inputs and compute the output each time",
+      "Summarize the output distribution: mean, SD, coverage interval",
+      "Check convergence by repeating with more samples"
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Model → input distributions → propagate samples → summarize → check convergence."
+    }
+   ]
+  },
+  {
+   "id": "interp",
+   "title": "Interpolation, extrapolation & smoothing",
+   "icon": "〰️",
+   "summary": "Linear, polynomial and spline interpolation, Runge's phenomenon, Chebyshev nodes, monotone interpolants, extrapolation risks, moving average, Savitzky–Golay, LOWESS.",
+   "lessons": [
+    {
+     "id": "interp-1",
+     "title": "Filling gaps honestly",
+     "minutes": 8,
+     "body": "# Interpolation passes **through** the data; smoothing doesn't\n- **Nearest neighbor**: steps. **Linear**: error ≈ $h^2|f''|/8$ (h = spacing).\n- **Polynomial** (Lagrange/Newton) through N+1 points: exact at nodes, but high degree with equally spaced nodes oscillates (**Runge's phenomenon**). Chebyshev nodes help.\n- **Cubic spline**: piecewise cubics with continuous first and second derivatives; the default workhorse. End conditions: natural (zero curvature), clamped (given slope), not-a-knot.\n- **Monotone interpolants** (PCHIP, Akima): no overshoot between points; use for data that must stay monotone or positive (calibration curves).\n- **Band-limited (sinc) interpolation**: exact for properly sampled signals (Nyquist); zero padding an FFT does this.\n\n[[sim:mt-runge]]\n\n[[sim:mt-linint]]\n\n# Extrapolation\nGoing beyond the data range relies entirely on the model being right there. Polynomials and splines extrapolate badly. Physical models (e.g. a Sellmeier fit with poles at real resonances) extrapolate better than arbitrary polynomials, but still state the range of validity.\n\n# Smoothing (noise reduction, not exact fit)\n- **Moving average** (boxcar): simple low-pass; broadens features; length sets the cutoff.\n- **Savitzky–Golay**: local polynomial fit in a sliding window; preserves peak heights and widths better than a moving average; can return derivatives.\n- **LOWESS/LOESS**: locally weighted regression; robust versions resist outliers.\n- **Kernel smoothing** (Gaussian kernel), splines with a smoothing parameter.\n- Smoothing introduces correlation between neighboring points: don't then treat them as independent in a fit.\n\n# Resampling a signal\n**Decimation** must be preceded by low-pass (anti-alias) filtering. **Upsampling** by interpolation adds no information."
+    }
+   ],
+   "questions": [
+    {
+     "id": "ip-1",
+     "type": "mcq",
+     "prompt": "You interpolate a smooth calibration curve with a single 15th-degree polynomial through 16 equally spaced points. What's the main risk?",
+     "choices": [
+      "Large oscillations between points near the ends (Runge's phenomenon)",
+      "The curve misses the data points, since high degrees can't pass through them",
+      "The polynomial becomes linear, losing the curvature of the data",
+      "The computation is too slow to evaluate on a modern computer"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "A high-degree polynomial through equally spaced nodes swings wildly near the ends. Use a cubic spline (or PCHIP for monotone data) or Chebyshev nodes.",
+     "hint": "Runge."
+    },
+    {
+     "id": "ip-2",
+     "type": "numeric",
+     "kind": "math",
+     "prompt": "Linear interpolation of a smooth function with $|f''|_\\text{max}={{f2|3}}$ (units/mm²) at spacing $h={{h|3}}$ mm. Max error $h^2|f''|/8$?",
+     "vars": {
+      "f2": {
+       "min": 0.01,
+       "max": 5,
+       "sig": 2
+      },
+      "h": {
+       "min": 0.1,
+       "max": 5,
+       "sig": 2
+      }
+     },
+     "expr": "h^2*f2/8",
+     "unit": "units",
+     "tol": 0.01,
+     "difficulty": 2,
+     "solution": "$({{h|3}})^2\\times{{f2|3}}/8={{answer|3}}$.",
+     "hint": "h²|f''|/8."
+    },
+    {
+     "id": "ip-3",
+     "type": "mcq",
+     "prompt": "Why use PCHIP instead of a cubic spline for a measured transmission-vs-wavelength curve that must stay between 0 and 1?",
+     "choices": [
+      "PCHIP preserves monotonicity and doesn't overshoot between points, so it can't leave the 0–1 range locally",
+      "PCHIP has continuous second derivatives, unlike a cubic spline, so it's smoother everywhere",
+      "PCHIP extrapolates exactly beyond the measured range, unlike splines",
+      "PCHIP is a smoothing method, so it removes noise from the measured data"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Cubic splines can overshoot near steep changes (e.g., values > 1). PCHIP limits slopes to avoid new extrema. (It's only C¹, not C².)",
+     "hint": "Overshoot."
+    },
+    {
+     "id": "ip-4",
+     "type": "mcq",
+     "prompt": "What does a Savitzky–Golay filter do better than a moving average of the same length?",
+     "choices": [
+      "Preserves peak heights and widths, because it fits a local polynomial instead of a flat average",
+      "Removes all of the noise without distorting the signal at all, whatever window length you choose",
+      "Interpolates exactly through every data point while still smoothing",
+      "Increases the sampling rate, adding information between samples"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "A boxcar flattens and broadens peaks. A local quadratic/quartic fit follows curvature, so features keep their shape for the same noise reduction.",
+     "hint": "Local polynomial fit."
+    },
+    {
+     "id": "ip-5",
+     "type": "multi",
+     "prompt": "Which statements about extrapolation are true? Select all.",
+     "choices": [
+      "Splines and polynomials usually extrapolate poorly",
+      "A physics-based model extrapolates better than an arbitrary polynomial",
+      "Extrapolation uncertainty is the same as inside the data range",
+      "You should state the range over which a fit is valid"
+     ],
+     "answers": [
+      0,
+      1,
+      3
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Outside the data, only the model constrains the result; uncertainty grows quickly. State validity ranges."
+    },
+    {
+     "id": "ip-6",
+     "type": "tf",
+     "prompt": "Zero padding a time series before an FFT adds frequency resolution.",
+     "answer": false,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "It interpolates the spectrum (finer bin spacing) but resolution is set by the record length $1/T$.",
+     "hint": "Spacing vs resolution."
+    },
+    {
+     "id": "ip-7",
+     "type": "match",
+     "prompt": "Match the method to its property.",
+     "pairs": [
+      [
+       "Cubic spline",
+       "Continuous second derivative"
+      ],
+      [
+       "PCHIP",
+       "No overshoot (monotone)"
+      ],
+      [
+       "Nearest neighbor",
+       "Piecewise constant"
+      ],
+      [
+       "Savitzky–Golay",
+       "Smoothing by local polynomial fits"
+      ]
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Spline: C²; PCHIP: shape-preserving C¹; nearest: steps; S–G: smoothing, not interpolation."
+    }
+   ]
+  },
+  {
+   "id": "numer",
+   "title": "Numerical methods & floating point",
+   "icon": "🧮",
+   "summary": "Floating point and round-off, cancellation, numerical derivatives and integrals, root finding, ODE solvers, optimization, conditioning.",
+   "lessons": [
+    {
+     "id": "numer-1",
+     "title": "Computing without fooling yourself",
+     "minutes": 10,
+     "body": "# Floating point\n- IEEE double: ~16 significant digits; **machine epsilon** $\\varepsilon\\approx2.2\\times10^{-16}$ (relative spacing near 1).\n- **Round-off** accumulates; summing many numbers of different size loses small ones (use pairwise or Kahan summation).\n- **Catastrophic cancellation**: subtracting nearly equal numbers loses digits. $n=1.444024$ stored with 7 digits minus 1.444020 leaves 1 significant digit. Reformulate (e.g., compute $n-1$ or differences directly; use $\\log1p$, $\\text{expm1}$).\n- Single precision (~7 digits) is **not enough** for $10^{-7}$ index work.\n\n# Derivatives and integrals\n- **Finite differences**: forward $O(h)$, central $O(h^2)$. Optimal step balances truncation against noise; derivatives **amplify noise**. Smooth or fit first.\n- **Quadrature**: trapezoid $O(h^2)$, Simpson $O(h^4)$, Gaussian quadrature (exact for polynomials of degree 2n−1), adaptive methods.\n\n[[sim:mt-deriv]]\n\n[[sim:mt-quad]]\n\n# Roots and optimization\n- **Bisection**: guaranteed, linear convergence (one bit per step). **Newton**: quadratic convergence (digits double) near the root, but needs a derivative and a good start; can diverge. **Secant/Brent**: robust compromises.\n- **Optimization**: gradient descent (slow, simple), Newton/quasi-Newton (BFGS), **Levenberg–Marquardt** for least squares, Nelder–Mead (no derivatives). Non-convex problems have **local minima**: try several starts.\n\n# ODEs\nEuler (first order, unstable for stiff problems), **RK4** (fourth order), adaptive step (RK45). **Stiff** systems (very different time scales, e.g. laser rate equations, thermal + fast electronics) need implicit solvers.\n\n# Conditioning and stability\n- **Condition number**: how much input errors are amplified by the problem itself. Ill-conditioned least squares (nearly collinear parameters, e.g. n and L fitted together) give huge parameter uncertainties and correlations.\n- Solve least squares with **QR or SVD**, not the normal equations $(A^TA)^{-1}$, which square the condition number.\n- A **stable algorithm** doesn't amplify errors beyond the problem's conditioning."
+    }
+   ],
+   "questions": [
+    {
+     "id": "nu-1",
+     "type": "numeric",
+     "prompt": "Machine epsilon for IEEE double precision is about $2.2\\times10^{-16}$. Roughly how many significant decimal digits is that?",
+     "answer": 15.657577319177793,
+     "unit": "digits",
+     "tol": 0.02,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$-\\log_{10}(2.2\\times10^{-16})\\approx15.7$: about 15–16 digits.\n\n🧮 **On the calculator** (DEG mode): `−log(2.2E−16)`",
+     "hint": "−log10 ε."
+    },
+    {
+     "id": "nu-2",
+     "type": "mcq",
+     "prompt": "You store indices as 32-bit floats (≈7 digits) and subtract two values near 1.444 that differ by $3\\times10^{-6}$. What happens?",
+     "choices": [
+      "Most significant digits cancel, leaving about one meaningful digit in the difference",
+      "The difference is exact because subtraction never loses precision",
+      "The result overflows, since 32-bit floats can't hold small differences",
+      "The difference gains extra digits, since small numbers are stored with more relative precision"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "7 digits of 1.444xxx resolve ~10⁻⁶; a difference of 3×10⁻⁶ keeps only one digit. Use doubles and compute differences directly where possible.",
+     "hint": "Catastrophic cancellation."
+    },
+    {
+     "id": "nu-3",
+     "type": "numeric",
+     "prompt": "Central-difference derivative: truncation $h^2|f'''|/6$ with $|f'''|=1$, noise $\\varepsilon/h$ with $\\varepsilon=10^{-12}$. Optimal $h=(3\\varepsilon/|f'''|)^{1/3}$?",
+     "answer": 0.0001442249570307409,
+     "unit": "",
+     "tol": 0.01,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$(3\\times10^{-12})^{1/3}=1.44\\times10^{-4}$.\n\n🧮 **On the calculator** (DEG mode): `(3E−12)^(1÷3)`",
+     "hint": "Cube root."
+    },
+    {
+     "id": "nu-4",
+     "type": "numeric",
+     "prompt": "Bisection halves the bracket each step. How many steps shrink a bracket of 1 to below $10^{-6}$?",
+     "answer": 20.0,
+     "unit": "steps",
+     "tol": 0.001,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$2^{-n}<10^{-6}$ → $n>19.9$, so 20 steps.\n\n🧮 **On the calculator** (DEG mode): `20`",
+     "hint": "log2(10⁶)."
+    },
+    {
+     "id": "nu-5",
+     "type": "mcq",
+     "prompt": "Why solve a least-squares problem with QR or SVD rather than inverting $A^TA$?",
+     "choices": [
+      "Forming $A^TA$ squares the condition number, losing digits in ill-conditioned fits",
+      "QR and SVD give a different, more physical best-fit answer than the normal equations",
+      "Inverting matrices is impossible for more than three fit parameters",
+      "QR and SVD don't require the data to have uncertainties assigned"
+     ],
+     "answer": 0,
+     "difficulty": 3,
+     "kind": "concept",
+     "solution": "Mathematically same answer, numerically not: κ(AᵀA) = κ(A)². SVD also reveals near-degenerate parameter combinations (tiny singular values).",
+     "hint": "Condition number."
+    },
+    {
+     "id": "nu-6",
+     "type": "order",
+     "prompt": "Order these methods by convergence rate near a simple root (slowest first).",
+     "items": [
+      "Bisection (linear, one bit per step)",
+      "Secant method (order ≈ 1.618)",
+      "Newton's method (quadratic)"
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Bisection < secant (golden-ratio order) < Newton (quadratic). Robustness runs the other way."
+    },
+    {
+     "id": "nu-7",
+     "type": "multi",
+     "prompt": "Which situations call for care with an explicit ODE solver like Euler or RK4? Select all.",
+     "choices": [
+      "Stiff systems with very different time scales",
+      "Step sizes larger than the fastest time constant",
+      "Laser rate equations with photon lifetime ≪ carrier lifetime",
+      "Smooth problems with a single slow time scale"
+     ],
+     "answers": [
+      0,
+      1,
+      2
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Stiffness forces tiny steps for stability in explicit methods; use implicit solvers. A single slow scale is easy."
+    },
+    {
+     "id": "nu-8",
+     "type": "match",
+     "prompt": "Match the method to its error order.",
+     "pairs": [
+      [
+       "Forward difference",
+       "O(h)"
+      ],
+      [
+       "Central difference",
+       "O(h²)"
+      ],
+      [
+       "Trapezoid rule",
+       "O(h²)"
+      ],
+      [
+       "Simpson rule",
+       "O(h⁴)"
+      ]
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Forward O(h); central O(h²); trapezoid O(h²); Simpson O(h⁴)."
+    },
+    {
+     "id": "nu-9",
+     "type": "tf",
+     "prompt": "Fitting n and L simultaneously from data that mainly constrain their product gives an ill-conditioned problem with strongly correlated parameters.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "The data constrain (n−1)L tightly but not the split; the fit matrix is nearly singular, uncertainties blow up and the parameters are anti-correlated.",
+     "hint": "What do the data constrain?"
+    }
+   ]
+  },
+  {
+   "id": "sig",
+   "title": "Signal-processing terms",
+   "icon": "📡",
+   "summary": "Sampling, Nyquist, aliasing, DFT/FFT, bins, leakage, windows, zero padding, PSD, Welch, ENBW, convolution, correlation, filters, Hilbert transform, lock-in.",
+   "lessons": [
+    {
+     "id": "sig-1",
+     "title": "The words around spectra",
+     "minutes": 9,
+     "body": "# Sampling\n- **Sample rate** $f_s$; **Nyquist frequency** $f_s/2$. Content above it **aliases** to $|f-kf_s|$. Anti-alias filter before sampling.\n- **Record length** $T=N/f_s$ sets **frequency resolution** ≈ $1/T$; **bin spacing** $\\Delta f=f_s/N$.\n- **Zero padding** gives finer bin spacing (interpolated spectrum), not better resolution.\n- **Quantization** (ADC bits): noise $q/\\sqrt{12}$; ideal SNR ≈ $6.02n+1.76$ dB for a full-scale sine.\n\n# DFT/FFT\n- The **DFT** assumes the record repeats periodically; the **FFT** is a fast algorithm for it ($N\\log N$).\n- **Leakage**: a tone between bins spreads into others (the record's ends don't join smoothly).\n- **Windows** taper the ends: Hann (good general use), Blackman–Harris (low sidelobes), flat-top (accurate amplitude), rectangular (best resolution, worst leakage). Each window has an **equivalent noise bandwidth (ENBW)** (Hann: 1.5 bins) and a **coherent gain** to correct for.\n\n[[sim:mt-leak]]\n\n# Spectra\n- **Amplitude/power spectrum** (for tones) vs **power spectral density (PSD)** in units²/Hz (for noise). Convert noise by dividing power per bin by ENBW·Δf.\n- **Welch's method**: average PSDs of overlapping windowed segments to reduce variance (trading resolution).\n- Phase noise $\\mathcal L(f)$ (dBc/Hz), $S_\\varphi(f)$ (rad²/Hz), $S_\\nu(f)$ (Hz²/Hz): related by $S_\\nu=f^2S_\\varphi$, $\\mathcal L\\approx S_\\varphi/2$.\n- **Parseval**: total power equals the integral of the PSD; integrate the PSD to get RMS noise in a band.\n\n# Operations\n- **Convolution** ↔ multiplication in frequency: filtering, instrument response, broadening.\n- **Cross-correlation**: time delay between signals; **autocorrelation** ↔ PSD (Wiener–Khinchin).\n- **FIR** (finite impulse response, linear phase possible) vs **IIR** (recursive, efficient, nonlinear phase) filters; **zero-phase** filtering by forward-backward application.\n- **Hilbert transform** → analytic signal → instantaneous amplitude and phase (your phase pipeline).\n- **Lock-in / I/Q demodulation**: multiply by reference cos and sin, low-pass, get amplitude and phase in a narrow bandwidth.\n- **Decimation** = low-pass + downsample."
+    }
+   ],
+   "questions": [
+    {
+     "id": "sg-1",
+     "type": "numeric",
+     "kind": "math",
+     "prompt": "A record of {{N|5}} samples at {{fs|4}} MS/s. What is the FFT bin spacing, in kHz?",
+     "vars": {
+      "N": {
+       "choices": [
+        1024,
+        4096,
+        16384,
+        65536
+       ]
+      },
+      "fs": {
+       "choices": [
+        10,
+        50,
+        125,
+        250
+       ]
+      }
+     },
+     "expr": "fs*1e6/N/1e3",
+     "unit": "kHz",
+     "tol": 0.005,
+     "difficulty": 2,
+     "solution": "$\\Delta f=f_s/N={{fs|4}}\\times10^6/{{N|5}}={{answer|4}}$ kHz.",
+     "hint": "fs/N."
+    },
+    {
+     "id": "sg-2",
+     "type": "numeric",
+     "prompt": "Ideal SNR of a 14-bit ADC for a full-scale sine, $6.02n+1.76$ dB?",
+     "answer": 86.04,
+     "unit": "dB",
+     "tol": 0.002,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$6.02\\times14+1.76=86.0$ dB.\n\n🧮 **On the calculator** (DEG mode): `6.02×14+1.76`",
+     "hint": "Plug in n = 14."
+    },
+    {
+     "id": "sg-3",
+     "type": "numeric",
+     "prompt": "A 120 MHz tone is sampled at 125 MS/s. At what frequency (MHz) does it appear?",
+     "answer": 5.0,
+     "unit": "MHz",
+     "tol": 0.001,
+     "difficulty": 1,
+     "kind": "math",
+     "solution": "$|120-125|=5$ MHz.\n\n🧮 **On the calculator** (DEG mode): `5`",
+     "hint": "|f − k fs|."
+    },
+    {
+     "id": "sg-4",
+     "type": "mcq",
+     "prompt": "Why does a Hann window reveal a weak tone near a strong one when a rectangular window hides it?",
+     "choices": [
+      "Its sidelobes fall off much faster, so the strong tone's leakage doesn't swamp nearby bins",
+      "It increases the record length, which improves the frequency resolution directly",
+      "It amplifies weak tones and attenuates strong ones by an amount set by the window shape and record length",
+      "It removes the DC component, which is what hides weak tones in practice"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Rectangular sidelobes decay as 1/f (−13 dB first); Hann's decay as 1/f³ (−31 dB first). The cost is a wider main lobe (ENBW 1.5 bins).",
+     "hint": "Sidelobes."
+    },
+    {
+     "id": "sg-5",
+     "type": "multi",
+     "prompt": "Which are true about zero padding? Select all.",
+     "choices": [
+      "It makes the bin spacing finer",
+      "It interpolates the spectrum between original bins",
+      "It improves the ability to separate two close tones",
+      "It costs no extra measurement time"
+     ],
+     "answers": [
+      0,
+      1,
+      3
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Zero padding interpolates; resolving close tones needs a longer real record ($1/T$)."
+    },
+    {
+     "id": "sg-6",
+     "type": "match",
+     "prompt": "Match the term to its meaning.",
+     "pairs": [
+      [
+       "Nyquist frequency",
+       "Half the sample rate"
+      ],
+      [
+       "ENBW",
+       "Noise bandwidth of a window or filter"
+      ],
+      [
+       "PSD",
+       "Noise power per unit bandwidth"
+      ],
+      [
+       "Leakage",
+       "Energy spread into other bins"
+      ]
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Nyquist = fs/2; ENBW sets how much noise a bin collects; PSD in units²/Hz; leakage from non-periodic records."
+    },
+    {
+     "id": "sg-7",
+     "type": "numeric",
+     "prompt": "A noise PSD is flat at $4\\times10^{-12}$ V²/Hz. What RMS voltage (µV) does a 1 MHz bandwidth contain?",
+     "answer": 2000.0,
+     "unit": "µV",
+     "tol": 0.005,
+     "difficulty": 2,
+     "kind": "math",
+     "solution": "$\\sqrt{4\\times10^{-12}\\times10^6}=2\\times10^{-3}$ V = 2000 µV.\n\n🧮 **On the calculator** (DEG mode): `√(4E−12×1E6)×1E6`",
+     "hint": "√(PSD × B)."
+    },
+    {
+     "id": "sg-8",
+     "type": "tf",
+     "prompt": "Convolution in time corresponds to multiplication in frequency.",
+     "answer": true,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Convolution theorem; it's why filters are designed in frequency and applied as convolutions (or multiplications of FFTs).",
+     "hint": "Fourier pair."
+    }
+   ]
+  },
+  {
+   "id": "doe",
+   "title": "Experiment design & data practice",
+   "icon": "🧪",
+   "summary": "Controls, randomization, blocking, replication, factorial designs, confounding, blinding, sample size, reproducibility, significant figures and plotting.",
+   "lessons": [
+    {
+     "id": "doe-1",
+     "title": "Designing measurements that answer the question",
+     "minutes": 9,
+     "body": "# Design vocabulary\n- **Control**: a condition where the effect should be absent (sample out, reference sample, null measurement).\n- **Replication**: independent repeats (realign, remount, new day), not just repeated readings.\n- **Randomization**: random run order so drifts and unknown factors don't line up with what you vary.\n- **Blocking**: group runs by a nuisance factor (day, cooldown) and compare within blocks.\n- **Interleaving**: A-B-A-B (sample in/out) cancels linear drift.\n- **Confounding**: two factors changed together can't be separated (temperature ramp and time since alignment).\n- **Factorial design**: vary several factors together in a planned grid ($2^k$ runs for k two-level factors); reveals **interactions** that one-factor-at-a-time (OFAT) misses, with fewer runs per effect.\n- **Response surface** methods for optimizing settings.\n- **Blinding / blind analysis**; **pre-registration** of the analysis plan.\n- **Sample size / power analysis**: decide N from the effect you need to detect.\n\n# Data practice\n- Keep **raw data** immutable; process with scripts, never by hand-editing.\n- Record **metadata**: date, setup, settings, temperatures, laser lock state, software version, who/what changed.\n- **Version control** code (git) and tag the version used for each result.\n- **Units** in every column name; SI; vacuum vs air wavelength stated.\n- **Significant figures**: uncertainty to 1–2 digits; value to match.\n- **Plots**: label axes with units, say what error bars mean, show residuals, choose log scales for quantities spanning decades, avoid hiding data with smoothing.\n- **Reproducibility**: someone (including future you) can regenerate every figure from raw data and code."
+    }
+   ],
+   "questions": [
+    {
+     "id": "do-1",
+     "type": "mcq",
+     "prompt": "You measure the index at 300, 250, 200, 150 and 77 K in that order over one long cooldown, while the laser drifts slowly. What's the design flaw?",
+     "choices": [
+      "Temperature is confounded with time, so drift can masquerade as temperature dependence",
+      "Five temperatures are too few to measure any temperature dependence at all",
+      "Cooling is always worse than warming in cryostats, so the order should simply be reversed to start at 77 K",
+      "Measuring at 77 K is pointless since no material changes below 150 K"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "Monotonic order lines temperature up with time. Interleave in/out at each point, repeat on warming, randomize or block where possible, and log the drift.",
+     "hint": "What else changes along with T?"
+    },
+    {
+     "id": "do-2",
+     "type": "mcq",
+     "prompt": "Why can a factorial design beat one-factor-at-a-time (OFAT) experiments?",
+     "choices": [
+      "It estimates interactions between factors and uses every run for every main effect",
+      "It needs only one run per factor regardless of the number of levels, so it is always cheaper in total",
+      "It removes the need for replication and randomization entirely",
+      "It guarantees the optimum setting is one of the tested combinations"
+     ],
+     "answer": 0,
+     "difficulty": 2,
+     "kind": "concept",
+     "solution": "In a $2^k$ design each run contributes to every effect estimate, and interactions (e.g., alignment × temperature) become visible. OFAT can't see them.",
+     "hint": "Interactions."
+    },
+    {
+     "id": "do-3",
+     "type": "multi",
+     "prompt": "Which belong in the metadata of every index measurement run? Select all.",
+     "choices": [
+      "Sample ID and orientation",
+      "Laser frequency and lock status",
+      "Sample and environment temperatures",
+      "Software and analysis code version",
+      "Your mood that day"
+     ],
+     "answers": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Everything needed to reproduce or diagnose the result: sample, optical frequency, temperatures, settings, code version."
+    },
+    {
+     "id": "do-4",
+     "type": "order",
+     "prompt": "Order a sensible workflow for a new measurement campaign.",
+     "items": [
+      "Define the measurand and target uncertainty",
+      "Build the uncertainty budget and design the runs",
+      "Run pilots and check against a known reference",
+      "Collect data with randomization and logged metadata",
+      "Analyze with version-controlled code and report with uncertainties"
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Plan → budget/design → validate → collect → analyze/report."
+    },
+    {
+     "id": "do-5",
+     "type": "mcq",
+     "prompt": "What's the difference between replication and repetition?",
+     "choices": [
+      "Replication repeats the whole procedure independently (realign, remount); repetition re-reads under identical setup",
+      "Replication means making backup copies of the data files; repetition means remeasuring the same sample later",
+      "They're the same thing; both reduce systematic errors by averaging",
+      "Repetition is done by another lab, while replication is done in your own lab"
+     ],
+     "answer": 0,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Repetition captures short-term noise (repeatability). Replication exposes setup-dependent systematics (reproducibility).",
+     "hint": "What changes between attempts?"
+    },
+    {
+     "id": "do-6",
+     "type": "tf",
+     "prompt": "Hand-editing values in a raw data file to remove 'bad' points is acceptable if you write a note about it.",
+     "answer": false,
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Raw data stay immutable. Exclusions belong in documented, version-controlled analysis code so they can be reviewed and reversed.",
+     "hint": "Raw vs processed."
+    },
+    {
+     "id": "do-7",
+     "type": "match",
+     "prompt": "Match the design tool to the problem it solves.",
+     "pairs": [
+      [
+       "Randomization",
+       "Unknown drifts aligning with the factor"
+      ],
+      [
+       "Blocking",
+       "Known nuisance factor like cooldown or day"
+      ],
+      [
+       "Interleaving A-B-A-B",
+       "Linear drift between conditions"
+      ],
+      [
+       "Blind analysis",
+       "Tuning toward the expected answer"
+      ]
+     ],
+     "difficulty": 1,
+     "kind": "concept",
+     "solution": "Each tool targets a specific way an experiment can mislead you."
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "title": "Terminology flashcards",
+   "icon": "🗂️",
+   "summary": "Quick definitions to drill: flip, then grade yourself.",
+   "lessons": [],
+   "questions": [
+    {
+     "id": "cd-1",
+     "type": "card",
+     "prompt": "**Accuracy vs precision**",
+     "answer": "Accuracy: closeness to the true value. Precision: closeness of repeated results to each other. Trueness: closeness of the mean to the true value.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-2",
+     "type": "card",
+     "prompt": "**Standard deviation (sample)**",
+     "answer": "$s=\\sqrt{\\frac{1}{N-1}\\sum(x_i-\\bar x)^2}$: spread of individual values. N−1 because the mean was estimated from the data.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-3",
+     "type": "card",
+     "prompt": "**Standard error of the mean**",
+     "answer": "$s/\\sqrt N$: uncertainty of the mean of N independent values.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-4",
+     "type": "card",
+     "prompt": "**Variance**",
+     "answer": "The square of the standard deviation; variances of independent quantities add.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-5",
+     "type": "card",
+     "prompt": "**Degrees of freedom**",
+     "answer": "Number of independent pieces of information left after estimating parameters: N − p.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-6",
+     "type": "card",
+     "prompt": "**Covariance**",
+     "answer": "Average product of deviations of two variables; positive if they rise together. Correlation = covariance/(s_x s_y).",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-7",
+     "type": "card",
+     "prompt": "**Confidence interval**",
+     "answer": "An interval from a procedure that captures the true value in the stated fraction of repeated experiments.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-8",
+     "type": "card",
+     "prompt": "**Credible interval**",
+     "answer": "Bayesian: interval containing the parameter with the stated posterior probability.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-9",
+     "type": "card",
+     "prompt": "**p-value**",
+     "answer": "Probability, assuming the null hypothesis, of a result at least as extreme as observed.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-10",
+     "type": "card",
+     "prompt": "**Statistical power**",
+     "answer": "Probability that a test detects a real effect of a given size (1 − β).",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-11",
+     "type": "card",
+     "prompt": "**Type I / Type II error**",
+     "answer": "Type I: false positive (rejecting a true null). Type II: false negative (missing a real effect).",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-12",
+     "type": "card",
+     "prompt": "**Central limit theorem**",
+     "answer": "Means/sums of many independent finite-variance variables tend to a normal distribution.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-13",
+     "type": "card",
+     "prompt": "**Monte Carlo method**",
+     "answer": "Using random sampling to compute quantities (integrals, uncertainty distributions); error ∝ 1/√N.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-14",
+     "type": "card",
+     "prompt": "**Bootstrap**",
+     "answer": "Resampling the data with replacement to estimate the uncertainty of any statistic.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-15",
+     "type": "card",
+     "prompt": "**Maximum likelihood**",
+     "answer": "Choosing parameters that make the observed data most probable; equals least squares for Gaussian errors.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-16",
+     "type": "card",
+     "prompt": "**χ² and reduced χ²**",
+     "answer": "Weighted sum of squared residuals; χ²/(N − p) ≈ 1 when model and uncertainties are consistent.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-17",
+     "type": "card",
+     "prompt": "**Residual**",
+     "answer": "Data minus model value at each point. Look for structure.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-18",
+     "type": "card",
+     "prompt": "**Overfitting**",
+     "answer": "Using more parameters than the data support: fits noise, poor prediction, inflated uncertainty.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-19",
+     "type": "card",
+     "prompt": "**Interpolation vs extrapolation**",
+     "answer": "Estimating inside the data range vs outside it (far riskier).",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-20",
+     "type": "card",
+     "prompt": "**Runge's phenomenon**",
+     "answer": "Oscillation of high-degree polynomial interpolants near the ends with equally spaced nodes.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-21",
+     "type": "card",
+     "prompt": "**Cubic spline**",
+     "answer": "Piecewise cubic interpolant with continuous first and second derivatives.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-22",
+     "type": "card",
+     "prompt": "**Machine epsilon**",
+     "answer": "Relative spacing of floating-point numbers: ≈2.2×10⁻¹⁶ for double precision.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-23",
+     "type": "card",
+     "prompt": "**Catastrophic cancellation**",
+     "answer": "Loss of significant digits when subtracting nearly equal numbers.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-24",
+     "type": "card",
+     "prompt": "**Condition number**",
+     "answer": "How much a problem amplifies relative input errors into output errors.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-25",
+     "type": "card",
+     "prompt": "**Stiff ODE**",
+     "answer": "A system with widely different time scales; explicit solvers need tiny steps; use implicit methods.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-26",
+     "type": "card",
+     "prompt": "**Nyquist frequency**",
+     "answer": "Half the sampling rate; higher frequencies alias.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-27",
+     "type": "card",
+     "prompt": "**Spectral leakage**",
+     "answer": "Spreading of a tone into neighboring FFT bins when the record isn't an integer number of periods.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-28",
+     "type": "card",
+     "prompt": "**ENBW**",
+     "answer": "Equivalent noise bandwidth of a filter/window: the width of a rectangle passing the same noise power.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-29",
+     "type": "card",
+     "prompt": "**Allan deviation**",
+     "answer": "Stability statistic from differences of adjacent averages; reveals noise types vs averaging time.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-30",
+     "type": "card",
+     "prompt": "**Randomization (experiments)**",
+     "answer": "Random run order so unknown drifts and factors don't bias comparisons.",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-31",
+     "type": "card",
+     "prompt": "**Robust statistic**",
+     "answer": "Estimate insensitive to outliers (median, MAD, trimmed mean).",
+     "difficulty": 1,
+     "kind": "concept"
+    },
+    {
+     "id": "cd-32",
+     "type": "card",
+     "prompt": "**Heteroscedasticity**",
+     "answer": "Uncertainty that varies across the data; requires weighted fits.",
+     "difficulty": 1,
+     "kind": "concept"
+    }
+   ]
+  },
+  {
+   "id": "oralm",
+   "title": "Oral practice: methods",
+   "icon": "🎓",
+   "summary": "Explain methods out loud, as a committee would ask.",
+   "lessons": [],
+   "questions": [
+    {
+     "id": "om-1",
+     "type": "oral",
+     "prompt": "Explain Monte Carlo uncertainty propagation and when you'd use it instead of the GUM linear method.",
+     "model": "Model y = f(x). Assign each input a probability distribution (normal from certificates, rectangular from bounds, arcsine for cyclic errors), including correlations. Draw many (10⁵–10⁶) input sets with a good PRNG (record the seed), compute y for each, and summarize: mean, SD, shortest 95% coverage interval. Repeat to check convergence (standard error ∝ 1/√N). Use it when the model is nonlinear over the input range (tilt cosine error), when an input distribution dominates and is non-normal (arcsine ghost), or when the output distribution is asymmetric; it also validates the linear method.",
+     "keypoints": [
+      "Model and input distributions",
+      "Correlations",
+      "Sample many times, record seed",
+      "Summarize output distribution",
+      "Check convergence",
+      "When: nonlinear, non-normal dominant, asymmetric"
+     ],
+     "followups": [],
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: Model and input distributions"
+    },
+    {
+     "id": "om-2",
+     "type": "oral",
+     "prompt": "What is the difference between standard deviation, standard error, and a confidence interval? When would you show each as error bars?",
+     "model": "SD: spread of individual measurements (data variability). SEM = SD/√N: uncertainty of the mean. CI: interval from a procedure with stated coverage, e.g. mean ± t·SEM (95%). Show SD to describe variability of the population/readings; SEM or CI to compare means or show how well a value is known. Always state which, and N. For a final reported value use the combined standard uncertainty (with Type B terms), or an expanded uncertainty with its k.",
+     "keypoints": [
+      "SD definition",
+      "SEM definition and √N",
+      "CI and coverage",
+      "When to use each",
+      "Always label bars",
+      "Combined/expanded for final results"
+     ],
+     "followups": [],
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: SD definition"
+    },
+    {
+     "id": "om-3",
+     "type": "oral",
+     "prompt": "How would you interpolate a temperature-dependent index measured at 10 temperatures to arbitrary temperatures, and what would you watch out for?",
+     "model": "Prefer a physically motivated smooth fit (low-order polynomial in T or a temperature-dependent Sellmeier, chosen by residuals, reduced χ² and AIC/BIC) over exact interpolation, since data have noise. If interpolating, use a cubic spline or PCHIP, not a high-degree polynomial (Runge). Propagate uncertainty via the fit covariance. Don't extrapolate beyond 77–300 K without physics. Check residuals for structure, and validate by leaving points out (cross-validation/jackknife).",
+     "keypoints": [
+      "Fit vs interpolate",
+      "Model choice by residuals and AIC/BIC",
+      "Spline/PCHIP, avoid Runge",
+      "Uncertainty from covariance",
+      "No extrapolation",
+      "Cross-validation"
+     ],
+     "followups": [],
+     "difficulty": 2,
+     "hint": "Aim for about 6 points. Start with: Fit vs interpolate"
+    },
+    {
+     "id": "om-4",
+     "type": "oral",
+     "prompt": "Explain how you'd get a phase-noise spectrum from your digitized beat note, naming the methods and pitfalls.",
+     "model": "Digitize with enough sample rate (Nyquist, anti-alias filter); extract phase via Hilbert transform (analytic signal) or I/Q demodulation, unwrap, remove the nominal carrier slope. Compute the PSD with Welch's method (segments, Hann window, overlap), scale by ENBW and sample rate to rad²/Hz; convert to ℒ(f) ≈ S_φ/2 in dBc/Hz, or S_ν = f²S_φ. Check: Parseval (integrated PSD = variance), the ADC noise floor, aliasing, leakage, window correction, and a known test signal. Integrate S_φ over a band for RMS phase; compute Allan deviation for long-term behavior.",
+     "keypoints": [
+      "Sampling and anti-aliasing",
+      "Hilbert or I/Q phase, unwrap",
+      "Welch PSD with window and ENBW",
+      "Units: S_φ, ℒ, S_ν",
+      "Checks: Parseval, floor, test tone",
+      "Integrated phase and Allan deviation"
+     ],
+     "followups": [],
+     "difficulty": 3,
+     "hint": "Aim for about 6 points. Start with: Sampling and anti-aliasing"
+    }
+   ]
+  }
+ ],
+ "diagrams": {},
+ "minApp": 19,
+ "requires": [
+  "sims-v1",
+  "sim-line",
+  "sim-hist",
+  "sim-param",
+  "sim-fft",
+  "q-multi",
+  "q-order",
+  "q-match",
+  "q-numeric-template",
+  "md-callouts"
+ ],
+ "sims": {
+  "mt-dist": {
+   "title": "Distribution explorer",
+   "params": [
+    {
+     "id": "d",
+     "label": "Distribution",
+     "type": "select",
+     "options": [
+      [
+       "Normal",
+       0
+      ],
+      [
+       "Uniform",
+       1
+      ],
+      [
+       "Exponential",
+       2
+      ],
+      [
+       "Lorentzian (Cauchy)",
+       3
+      ],
+      [
+       "Poisson",
+       4
+      ]
+     ],
+     "value": 0
+    },
+    {
+     "id": "mu",
+     "label": "Center / mean (λ for Poisson)",
+     "min": 0,
+     "max": 10,
+     "value": 5,
+     "step": 0.1
+    },
+    {
+     "id": "s",
+     "label": "Width (σ, half-width, scale)",
+     "min": 0.2,
+     "max": 4,
+     "value": 1,
+     "step": 0.05
+    }
+   ],
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "x",
+      "min": -2,
+      "max": 15,
+      "n": 700,
+      "label": "x"
+     },
+     "y": {
+      "min": 0,
+      "label": "probability density"
+     },
+     "series": [
+      {
+       "y": "d==0 ? gauss(x,mu,s) : d==1 ? (abs(x-mu)<=s ? 0.5/s : 0) : d==2 ? (x>=mu-s ? exp(-(x-(mu-s))/s)/s : 0) : d==3 ? 1/(pi*s*(1+((x-mu)/s)^2)) : (x>=0 ? mu^round(x)*exp(-mu)/fact(round(x)) : 0)",
+       "label": "pdf"
+      },
+      {
+       "y": "d==3 ? gauss(x,mu,s) : -1",
+       "label": "normal (same width) for comparison",
+       "color": "#6f7bb0",
+       "dash": [
+        4,
+        4
+       ]
+      }
+     ],
+     "markers": [
+      {
+       "x": "mu",
+       "label": "center"
+      }
+     ]
+    }
+   ],
+   "note": "The Lorentzian (Cauchy) has such heavy tails that its mean and variance are **undefined**: averaging Cauchy samples doesn't converge. Laser line shapes and resonances are Lorentzian; noise usually isn't."
+  },
+  "mt-clt": {
+   "title": "Central limit theorem: the mean of n samples",
+   "resample": true,
+   "params": [
+    {
+     "id": "d",
+     "label": "Parent distribution",
+     "type": "select",
+     "options": [
+      [
+       "Uniform",
+       0
+      ],
+      [
+       "Exponential (skewed)",
+       1
+      ],
+      [
+       "Arcsine (sinusoid at random phase)",
+       2
+      ]
+     ],
+     "value": 1
+    },
+    {
+     "id": "n",
+     "label": "Samples averaged, n",
+     "min": 1,
+     "max": 50,
+     "value": 1,
+     "step": 1
+    }
+   ],
+   "plots": [
+    {
+     "type": "hist",
+     "expr": "sum(k,1,n, d==0 ? rand() : d==1 ? -ln(rand()+1e-12) : sin(2*pi*rand()))/n",
+     "N": 8000,
+     "bins": 60
+    }
+   ],
+   "readouts": [
+    {
+     "label": "SD of the mean",
+     "expr": "mc_sd",
+     "sig": 3
+    },
+    {
+     "label": "Parent SD/√n",
+     "expr": "(d==0 ? 1/sqrt(12) : d==1 ? 1 : 1/sqrt(2))/sqrt(n)",
+     "sig": 3
+    }
+   ],
+   "note": "However odd the parent distribution (if its variance is finite), the mean of n samples tends to a normal distribution with SD = σ/√n."
+  },
+  "mt-power": {
+   "title": "Hypothesis test: significance and power",
+   "params": [
+    {
+     "id": "dd",
+     "label": "True effect size d (in σ)",
+     "min": 0,
+     "max": 2,
+     "value": 0.5,
+     "step": 0.05
+    },
+    {
+     "id": "n",
+     "label": "Sample size n",
+     "min": 2,
+     "max": 200,
+     "value": 20,
+     "step": 1
+    },
+    {
+     "id": "z",
+     "label": "Critical z (1.645 → α = 5% one-sided)",
+     "min": 1,
+     "max": 3.5,
+     "value": 1.645,
+     "step": 0.005
+    }
+   ],
+   "vars": {
+    "shift": "dd*sqrt(n)"
+   },
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "x",
+      "min": -4,
+      "max": 10,
+      "n": 600,
+      "label": "test statistic z"
+     },
+     "y": {
+      "min": 0,
+      "label": "density"
+     },
+     "series": [
+      {
+       "y": "gauss(x,0,1)",
+       "label": "if H₀ is true"
+      },
+      {
+       "y": "gauss(x,shift,1)",
+       "label": "if the effect is real"
+      }
+     ],
+     "markers": [
+      {
+       "x": "z",
+       "label": "reject H₀ →",
+       "color": "#ff5c7a"
+      }
+     ]
+    }
+   ],
+   "readouts": [
+    {
+     "label": "α (false-positive rate)",
+     "expr": "0.5*erfc(z/sqrt(2))",
+     "sig": 3
+    },
+    {
+     "label": "Power (1 − β)",
+     "expr": "0.5*erfc((z-shift)/sqrt(2))",
+     "sig": 3
+    }
+   ],
+   "note": "Power grows with effect size and with $\\sqrt n$. With low power, a \"significant\" result is more likely to be a fluke or an exaggeration."
+  },
+  "mt-corr": {
+   "title": "Correlation: what r looks like",
+   "resample": true,
+   "params": [
+    {
+     "id": "rho",
+     "label": "True correlation ρ",
+     "min": -1,
+     "max": 1,
+     "value": 0.6,
+     "step": 0.01
+    }
+   ],
+   "vars": {
+    "u": "randn()",
+    "v": "randn()"
+   },
+   "plots": [
+    {
+     "type": "param",
+     "s": {
+      "min": 0,
+      "max": 1,
+      "n": 150
+     },
+     "series": [
+      {
+       "x": "u",
+       "y": "rho*u + sqrt(1-rho^2)*v",
+       "points": true,
+       "label": ""
+      }
+     ],
+     "equal": true,
+     "x": {
+      "min": -3.5,
+      "max": 3.5,
+      "label": "x"
+     },
+     "y": {
+      "min": -3.5,
+      "max": 3.5,
+      "label": "y"
+     }
+    }
+   ],
+   "readouts": [
+    {
+     "label": "R² = ρ²",
+     "expr": "rho^2",
+     "sig": 3
+    }
+   ],
+   "note": "R² = {{rho^2|2}}: the fraction of the variance of y \"explained\" by a linear relation with x. A strong correlation is not evidence of causation (temperature may drive both your index and your laser frequency)."
+  },
+  "mt-pi": {
+   "title": "Monte Carlo estimate of π",
+   "resample": true,
+   "params": [
+    {
+     "id": "M",
+     "label": "Darts per estimate",
+     "min": 10,
+     "max": 2000,
+     "value": 100,
+     "log": true
+    }
+   ],
+   "plots": [
+    {
+     "type": "hist",
+     "expr": "4*sum(k,1,round(M),(rand()^2+rand()^2<1))/round(M)",
+     "N": 3000,
+     "bins": 50,
+     "x": {
+      "min": 2.4,
+      "max": 3.9,
+      "label": "estimate of π"
+     }
+    }
+   ],
+   "readouts": [
+    {
+     "label": "Spread of estimates",
+     "expr": "mc_sd",
+     "sig": 3
+    },
+    {
+     "label": "Theory √(π(4−π)/M)",
+     "expr": "sqrt(pi*(4-pi)/round(M))",
+     "sig": 3
+    }
+   ],
+   "note": "Each estimate throws M random points in a unit square and counts those inside the quarter circle. The spread shrinks as $1/\\sqrt M$: 100× more darts for one more digit."
+  },
+  "mt-runge": {
+   "title": "Runge's phenomenon: polynomial interpolation of 1/(1+25x²)",
+   "params": [
+    {
+     "id": "N",
+     "label": "Polynomial degree N (N+1 nodes)",
+     "min": 2,
+     "max": 20,
+     "value": 10,
+     "step": 1
+    },
+    {
+     "id": "ch",
+     "label": "Nodes",
+     "type": "select",
+     "options": [
+      [
+       "Equally spaced",
+       0
+      ],
+      [
+       "Chebyshev",
+       1
+      ]
+     ],
+     "value": 0
+    }
+   ],
+   "vars": {},
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "x",
+      "min": -1,
+      "max": 1,
+      "n": 500,
+      "label": "x"
+     },
+     "y": {
+      "min": -1,
+      "max": 2,
+      "label": "y"
+     },
+     "series": [
+      {
+       "y": "1/(1+25*x^2)",
+       "label": "true function",
+       "color": "#6f7bb0"
+      },
+      {
+       "y": "sum(j,0,N, (1/(1+25*(ch ? cos((2*j+1)*pi/(2*N+2)) : -1+2*j/N)^2)) * prod(m,0,N, m==j ? 1 : (x-(ch ? cos((2*m+1)*pi/(2*N+2)) : -1+2*m/N))/((ch ? cos((2*j+1)*pi/(2*N+2)) : -1+2*j/N)-(ch ? cos((2*m+1)*pi/(2*N+2)) : -1+2*m/N))))",
+       "label": "interpolating polynomial"
+      }
+     ]
+    }
+   ],
+   "note": "With equally spaced nodes, raising the degree makes the edges oscillate wildly. Chebyshev nodes (clustered at the ends) fix it. In practice use splines."
+  },
+  "mt-linint": {
+   "title": "Linear interpolation error vs sample spacing",
+   "params": [
+    {
+     "id": "N",
+     "label": "Samples per period",
+     "min": 3,
+     "max": 40,
+     "value": 6,
+     "step": 1
+    }
+   ],
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "x",
+      "min": 0,
+      "max": 1,
+      "n": 600,
+      "label": "x (periods)"
+     },
+     "y": {
+      "min": -1.2,
+      "max": 1.2
+     },
+     "series": [
+      {
+       "y": "sin(2*pi*x)",
+       "label": "signal",
+       "color": "#6f7bb0"
+      },
+      {
+       "y": "sin(2*pi*floor(x*N)/N) + (sin(2*pi*(floor(x*N)+1)/N)-sin(2*pi*floor(x*N)/N))*(x*N-floor(x*N))",
+       "label": "linear interpolation"
+      }
+     ]
+    }
+   ],
+   "readouts": [
+    {
+     "label": "Max error ≈ (2π/N)²/8",
+     "expr": "(2*pi/N)^2/8",
+     "sig": 3
+    }
+   ],
+   "note": "Linear interpolation error scales as $h^2 f''/8$: halve the spacing, quarter the error."
+  },
+  "mt-deriv": {
+   "title": "Numerical derivative: the step-size trade-off",
+   "params": [
+    {
+     "id": "nz",
+     "label": "Noise / precision of f (relative)",
+     "min": 1e-16,
+     "max": 0.0001,
+     "value": 1e-12,
+     "log": true
+    },
+    {
+     "id": "f3",
+     "label": "|f‴| scale",
+     "min": 0.01,
+     "max": 100,
+     "value": 1,
+     "log": true
+    }
+   ],
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "h",
+      "min": 1e-09,
+      "max": 1,
+      "log": true,
+      "label": "step h"
+     },
+     "y": {
+      "log": true,
+      "min": 1e-10,
+      "max": 10,
+      "label": "error"
+     },
+     "height": 280,
+     "series": [
+      {
+       "y": "h^2*f3/6",
+       "label": "truncation h²f‴/6",
+       "color": "#6f7bb0",
+       "dash": [
+        4,
+        4
+       ]
+      },
+      {
+       "y": "nz/h",
+       "label": "noise ε/h",
+       "color": "#a07cff",
+       "dash": [
+        4,
+        4
+       ]
+      },
+      {
+       "y": "h^2*f3/6 + nz/h",
+       "label": "total"
+      }
+     ],
+     "markers": [
+      {
+       "x": "(3*nz/f3)^(1/3)",
+       "label": "best h"
+      }
+     ]
+    }
+   ],
+   "readouts": [
+    {
+     "label": "Best step",
+     "expr": "(3*nz/f3)^(1/3)",
+     "sig": 2
+    },
+    {
+     "label": "Best error",
+     "expr": "((3*nz/f3)^(2/3))*f3/6 + nz/(3*nz/f3)^(1/3)",
+     "sig": 2
+    }
+   ],
+   "note": "Central differences: truncation error falls as $h^2$, noise error grows as $\\varepsilon/h$. Smaller is not always better, and noisy data make derivatives much worse."
+  },
+  "mt-quad": {
+   "title": "Integration error vs number of panels (integral of sin x from 0 to π, exact value 2)",
+   "plots": [
+    {
+     "type": "line",
+     "x": {
+      "var": "N",
+      "min": 2,
+      "max": 1000,
+      "log": true,
+      "n": 200,
+      "label": "panels N"
+     },
+     "y": {
+      "log": true,
+      "min": 1e-12,
+      "max": 1,
+      "label": "|error|"
+     },
+     "height": 300,
+     "series": [
+      {
+       "y": "abs(pi/round(N)*sum(k,1,round(N)-1,sin(k*pi/round(N))) - 2)+1e-16",
+       "label": "trapezoid (∝ N⁻²)"
+      },
+      {
+       "y": "abs(pi/(3*2*round(N/2))*(4*sum(k,1,round(N/2),sin((2*k-1)*pi/(2*round(N/2)))) + 2*sum(k,1,round(N/2)-1,sin(2*k*pi/(2*round(N/2))))) - 2)+1e-16",
+       "label": "Simpson (∝ N⁻⁴)"
+      }
+     ]
+    }
+   ],
+   "note": "On a log–log plot the slope is the order of the method. Simpson hits the floating-point floor (~10⁻¹⁵) with a few hundred panels."
+  },
+  "mt-leak": {
+   "title": "Spectral leakage and windows",
+   "params": [
+    {
+     "id": "fb",
+     "label": "Tone frequency (bins)",
+     "min": 50,
+     "max": 52,
+     "value": 50.5,
+     "step": 0.05
+    },
+    {
+     "id": "win",
+     "label": "Window",
+     "type": "select",
+     "options": [
+      [
+       "Hann",
+       0
+      ],
+      [
+       "Rectangular",
+       1
+      ],
+      [
+       "Flat-top",
+       2
+      ]
+     ],
+     "value": 1
+    }
+   ],
+   "plots": [
+    {
+     "type": "fft",
+     "signal": "sin(2*pi*fb*t) + 1e-4*sin(2*pi*80*t)",
+     "fs": 1024,
+     "N": 1024,
+     "window": "win",
+     "fmax": 128,
+     "label": "spectrum"
+    }
+   ],
+   "note": "A tone exactly on a bin (50.0) shows no leakage with any window. Between bins (50.5) the rectangular window smears energy across the spectrum and hides the weak −80 dB tone at 80; Hann reveals it; flat-top reads the amplitude correctly but is broad."
+  }
+ }
+}
