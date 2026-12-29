@@ -1,6 +1,6 @@
 """Tiny DSL for the bench-equipment modules. Each module file calls begin(), then U()/L()/MC()/TF()/NQ()/OR()
 as top-level statements, so build_bench.py can also read NQ answer expressions to make calculator keystrokes."""
-from math import pi, sqrt, log10, log, exp, sin, cos, tan, asin, acos, atan, radians, degrees
+from math import pi, sqrt, log10, log, exp, sin, cos, tan, asin, acos, atan, radians, degrees, erf
 c = 299792458.0; h = 6.62607015e-34; hb = h/(2*pi); q = 1.602176634e-19; kB = 1.380649e-23
 MOD = {}
 def begin(mid, title, icon, color, version, description):
@@ -32,3 +32,23 @@ def DQ(prefix, key, roles):
         k = labels.index(lab)
         _u()['questions'].append(dict(id=f'{prefix}-{i+1}', type='diagram', diagram=key, ask=k, difficulty=1, kind='concept',
             prompt=f"**{D['title']}**: which block is hidden?", hint=hint, solution=f"**{lab}.** {why}"))
+
+# ---- build-19 question types and module sims ----
+def MU(qid, prompt, choices, answers, sol, hint=None, d=1):
+    q = dict(id=qid, type='multi', prompt=prompt, choices=choices, answers=answers, difficulty=d, kind='concept', solution=sol.strip())
+    if hint: q['hint'] = hint
+    _u()['questions'].append(q)
+def ORD(qid, prompt, items, sol, d=1, hint=None):
+    q = dict(id=qid, type='order', prompt=prompt, items=items, difficulty=d, kind='concept', solution=sol.strip())
+    if hint: q['hint'] = hint
+    _u()['questions'].append(q)
+def MAT(qid, prompt, pairs, sol, d=1):
+    _u()['questions'].append(dict(id=qid, type='match', prompt=prompt, pairs=pairs, difficulty=d, kind='concept', solution=sol.strip()))
+def CARD(qid, front, back, d=1):
+    _u()['questions'].append(dict(id=qid, type='card', prompt=front, answer=back.strip(), difficulty=d, kind='concept'))
+def NT(qid, prompt, vars, expr, unit, sol, hint, tol=0.01, let=None, d=2):
+    q = dict(id=qid, type='numeric', kind='math', prompt=prompt, vars=vars, expr=expr, unit=unit, tol=tol, difficulty=d, solution=sol.strip(), hint=hint)
+    if let: q['let'] = let
+    _u()['questions'].append(q)
+def SIM(sid, **spec):
+    MOD.setdefault('sims', {})[sid] = spec; return f'[[sim:{sid}]]'
