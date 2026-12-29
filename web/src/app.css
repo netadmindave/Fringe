@@ -163,3 +163,19 @@ details.card summary{list-style:none;cursor:pointer}details.card summary::-webki
 .dov g text{fill:#ffb547;font:700 22px system-ui;transition:opacity .3s}
 .dov g.off rect,.dov g.off text{opacity:0;animation:none}
 @keyframes tgtpulse{50%{stroke-width:5;fill:#4a3412}}
+.simro{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.simro .pill{font-size:.8rem}
+.mch .tick{display:inline-block;width:1.3em;color:var(--ac)}
+.mch.sel{border-color:var(--ac);background:#3fd0ff1a}
+.ordans{min-height:44px;border:1px dashed #33457a;border-radius:12px;padding:8px;margin-bottom:8px}
+.ordi{padding:6px 8px;border-radius:8px;margin:3px 0;background:#16214a}
+.ordi.right{background:#36d39926}.ordi.wrong{background:#ff5c7a26}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+.mrow .ml{font-size:.92rem}.msel{width:100%;font-size:.85rem}
+.callout{border-left:4px solid var(--ac);background:#16214a;border-radius:10px;padding:8px 12px;margin:10px 0}
+.callout .ct{font-weight:700;margin-bottom:4px}
+.callout.warn,.callout.warning,.callout.caution{border-color:var(--warn,#ffb547)}
+.callout.tip,.callout.ok{border-color:var(--ok,#36d399)}
+.callout.danger,.callout.bad{border-color:var(--bad,#ff5c7a)}
+details.mdx{background:#121a3a;border-radius:10px;padding:6px 12px;margin:10px 0}
+details.mdx summary{cursor:pointer;font-weight:700;color:var(--ac)}

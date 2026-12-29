@@ -22,6 +22,8 @@ Three bench-equipment modules: `bench-instruments` (HP 8563E spectrum analyzer a
 
 `modules/metrology-errors.fringe.json` covers errors, uncertainty and error budgets (GUM Type A/B, distributions, propagation and correlation, Monte Carlo, expanded uncertainty, budget allocation, Allan deviation, fits, systematics, interferometer error sources, traceability). Source: `modules/metrology-source/`; run `python3 build_metrology.py`.
 
+**Module-defined simulations (build 19+):** modules can carry their own simulators (`sims` + `[[sim:id]]`), new question types (`multi`, `order`, `match`, numeric templates with fresh numbers each time) and callouts, so most new content needs no app update. Full reference: [`docs/MODULE_FORMAT.md`](docs/MODULE_FORMAT.md). Working examples of everything: `modules/sim-gallery.fringe.json` (source `modules/gallery-source/build_gallery.py`).
+
 The module format is documented in the app under Settings → Module format.
 
 ## Build
