@@ -18,6 +18,8 @@ An ad-free, offline, gamified learning app for Android. Learning content comes f
 
 Three bench-equipment modules: `bench-instruments` (HP 8563E spectrum analyzer and Rigol MHO5104 scope: units, sampling, settings and limits), `bench-comb-laser` (Vescent FFC-100, SLICE-FPGA, SLICE-OPL, HP 8168D) and `bench-components` (polarization paddles, Brimrose and AeroDIODE AOMs, InGaAs detectors). Their source is in `modules/bench-source/`; run `python3 build_bench.py` to rebuild them.
 
+`modules/index-materials.fringe.json` covers refractive index and optical materials for candidacy prep: 16 units from the complex index and Lorentz/Drude models through glass science, dn/dT, index measurement and absolute index/thickness metrology at 1550 nm, plus every index/materials question from the qual module (tagged `qual`). Its source is in `modules/materials-source/`; run `python3 build_materials.py` to rebuild it.
+
 The module format is documented in the app under Settings → Module format.
 
 ## Build

@@ -757,7 +757,7 @@ const SPEC=`A module is one JSON file. Import it from **Home → Import module**
 | \`description\`, \`icon\`, \`color\`, \`author\`, \`moduleVersion\` | optional |
 | \`units[]\` | each has \`id\`, \`title\`, \`icon\`, \`summary\`, \`lessons[]\`, \`questions[]\` |
 
-**Lessons** have \`id\`, \`title\`, \`minutes\` and \`body\`. The body is Markdown (headings, lists, tables, \`>\` callouts) with LaTeX: \`$...$\` inline and \`$$...$$\` display. Embed a built-in simulator with \`[[widget:comb]]\`, \`[[widget:aom]]\`, \`[[widget:mzi]]\`, \`[[widget:iq]]\`, \`[[widget:db]]\`, \`[[widget:alias]]\`, \`[[widget:rbw]]\`, \`[[widget:poincare]]\` or \`[[widget:servo]]\` (in lessons, prompts or solutions), and a labeled diagram with \`[[diagram:ID]]\`. **Diagram questions** (\`type: \"diagram\"\`, \`diagram\`, \`ask\`) hide one labeled box of a module-level diagram (\`diagrams: {ID: {svg, w, h, boxes:[{x,y,w,h,label}]}}\`) and ask you to name it.
+**Lessons** have \`id\`, \`title\`, \`minutes\` and \`body\`. The body is Markdown (headings, lists, tables, \`>\` callouts) with LaTeX: \`$...$\` inline and \`$$...$$\` display. Embed a built-in simulator with \`[[widget:comb]]\`, \`[[widget:aom]]\`, \`[[widget:mzi]]\`, \`[[widget:iq]]\`, \`[[widget:db]]\`, \`[[widget:alias]]\`, \`[[widget:rbw]]\`, \`[[widget:poincare]]\`, \`[[widget:servo]]\`, \`[[widget:lorentz]]\` or \`[[widget:nbudget]]\` (in lessons, prompts or solutions), and a labeled diagram with \`[[diagram:ID]]\`. **Diagram questions** (\`type: \"diagram\"\`, \`diagram\`, \`ask\`) hide one labeled box of a module-level diagram (\`diagrams: {ID: {svg, w, h, boxes:[{x,y,w,h,label}]}}\`) and ask you to name it.
 
 **Questions** all have \`id\`, \`type\`, \`prompt\`, and optional \`difficulty\` (1–3), \`explain\`, \`hint\`, \`tags\` and \`kind\` (\`"concept"\` or \`"math"\`; if left out, numeric questions count as math and the rest as concepts):
 - \`mcq\`: \`choices[]\` plus \`answer\` (0-based index)
@@ -874,6 +874,47 @@ const WIDGETS={
     out.innerHTML=`Displayed floor ≈ DANL(−151 dBm/Hz) + 10·log10(RBW) + attenuation = <b>${floor.toFixed(0)} dBm</b>. SNR ≈ <b>${(P-floor).toFixed(0)} dB in ${fmtF(R)}</b>.
      Mixer level ${mixer} dBm ${comp?'<span style="color:#ff5c7a">— above −5 dBm: compression and false harmonics. Add attenuation.</span>':mixer>-30?'(OK, but distortion products may show).':'(clean).'}
      Sweep time ≈ 2.5·Span/RBW² ≈ <b>${sw}</b>${st<0.05?' (the analyzer won\'t go below ~50 ms)':''}. ${R<S/600?'RBW is narrower than one display bucket: use the peak detector so the peak isn\'t missed.':''}`}
+  draw();},
+ lorentz(el){
+  el.innerHTML='<div class="wt">Lorentz oscillator: n and κ vs frequency</div>';const {g,w,h}=mkCanvas(el,230);
+  const wp=slider(el,'Strength ω_p/ω₀',0.2,2,0.05,1,v=>(+v).toFixed(2),draw),ga=slider(el,'Damping γ/ω₀',0.02,0.6,0.01,0.1,v=>(+v).toFixed(2),draw),
+        ei=slider(el,'Background ε_∞',1,4,0.1,1,v=>(+v).toFixed(1),draw);
+  const out=document.createElement('div');out.className='out';el.appendChild(out);
+  function draw(){const P=wp.v*wp.v,G=ga.v,E=ei.v,N=400,x0=40,x1=w-10,lo=0,hi=3;const pts=[];
+    for(let i=0;i<N;i++){const om=hi*i/(N-1)+1e-3;const dr=1-om*om,di=G*om,den=dr*dr+di*di;const e1=E+P*dr/den,e2=P*di/den;const m=Math.hypot(e1,e2);
+      const n=Math.sqrt((m+e1)/2),k=Math.sqrt(Math.max(0,(m-e1)/2));const R=((n-1)**2+k*k)/((n+1)**2+k*k);pts.push([om,n,k,R,e1])}
+    const ymax=Math.min(6,Math.max(2.2,1.05*Math.max(...pts.map(p=>Math.max(p[1],p[2])))));
+    g.clearRect(0,0,w,h);g.font='11px system-ui';const X=o=>x0+(x1-x0)*o/hi,Y=v=>10+(h-40)*(1-v/ymax);
+    // regions: eps1<0 shading
+    g.fillStyle='rgba(255,181,71,.12)';let inn=false,xs=0;pts.forEach((p,i)=>{if(p[4]<0&&!inn){inn=true;xs=X(p[0])}if((p[4]>=0||i===N-1)&&inn){inn=false;g.fillRect(xs,10,X(p[0])-xs,h-40)}});
+    g.strokeStyle='#22305a';for(let v=0;v<=ymax;v+=1){g.beginPath();g.moveTo(x0,Y(v));g.lineTo(x1,Y(v));g.stroke();g.fillStyle='#6f7bb0';g.fillText(v,24,Y(v)+4)}
+    for(let o=0;o<=3;o++){g.fillText(o?o+'ω₀':'0',Math.min(X(o)-6,x1-22),h-16)}g.fillText('frequency',w/2-20,h-3);
+    const line=(j,c,dash)=>{g.strokeStyle=c;g.lineWidth=2;g.setLineDash(dash||[]);g.beginPath();pts.forEach((p,i)=>{const y=Y(Math.min(ymax,p[j]));i?g.lineTo(X(p[0]),y):g.moveTo(X(p[0]),y)});g.stroke();g.setLineDash([]);g.lineWidth=1};
+    line(1,'#3fd0ff');line(2,'#ff5c7a');line(3,'#ffb547',[4,4]);
+    g.fillStyle='#3fd0ff';g.fillText('n',x1-60,22);g.fillStyle='#ff5c7a';g.fillText('κ',x1-45,22);g.fillStyle='#ffb547';g.fillText('R',x1-30,22);
+    const n0=Math.sqrt(E+P),wl=Math.sqrt(1+P/E);
+    out.innerHTML=`Below resonance n rises with frequency (normal dispersion); across the peak (width ≈ γ) it falls (anomalous). Shaded: ε₁ &lt; 0, the strongly reflecting band up to ω_L ≈ ${wl.toFixed(2)}ω₀. Static index √ε(0) = <b>${n0.toFixed(3)}</b>; far above resonance n → √ε_∞ = ${Math.sqrt(E).toFixed(2)}.`}
+  draw();},
+ nbudget(el){
+  el.innerHTML='<div class="wt">Absolute index error budget: sample in/out, (n−1)L</div>';
+  const L=slider(el,'Sample thickness L',1,30,0.5,10,v=>v+' mm',draw),nn=slider(el,'Index n',1.3,3.6,0.001,1.444,v=>(+v).toFixed(3),draw),
+    dL=slider(el,'Length uncertainty δL',0,3.5,0.05,1,v=>{const x=Math.pow(10,v);return x<1000?x.toFixed(x<10?1:0)+' nm':(x/1000).toFixed(2)+' µm'},draw),
+    dO=slider(el,'OPD uncertainty δOPD',-1,2,0.05,0.5,v=>Math.pow(10,v).toFixed(Math.pow(10,v)<1?2:1)+' nm',draw),
+    dT=slider(el,'Temperature uncertainty δT',0,3,0.05,1,v=>Math.pow(10,v).toFixed(Math.pow(10,v)<10?1:0)+' mK',draw),
+    dn=slider(el,'dn/dT at this temperature',0.5,200,0.5,9,v=>(+v).toFixed(1)+'×10⁻⁶ /K',draw),
+    th=slider(el,'Sample tilt θ',0,10,0.1,0.5,v=>(+v).toFixed(1)+' mrad',draw),
+    gh=slider(el,'Etalon ghost suppression',0,40,1,0,v=>v+' dB',draw),
+    dnu=slider(el,'Laser frequency error',0,4,0.05,0,v=>{const x=Math.pow(10,v);return x<1000?x.toFixed(x<10?1:0)+' kHz':(x/1000).toFixed(1)+' MHz'},draw);
+  const box=document.createElement('div');el.appendChild(box);
+  function draw(){const Lm=L.v*1e-3,n=nn.v,R=((n-1)/(n+1))**2;
+    const t=[['Length',(n-1)*Math.pow(10,dL.v)*1e-9/Lm],['OPD',Math.pow(10,dO.v)*1e-9/Lm],['Temperature',dn.v*1e-6*Math.pow(10,dT.v)*1e-3],
+      ['Tilt',(n-1)*Math.pow(th.v*1e-3,2)/(2*n)],['Etalon ghost',R*Math.pow(10,-gh.v/20)*1550e-9/(2*Math.PI)/Lm/Math.SQRT2],['Frequency',(n-1)*Math.pow(10,dnu.v)*1e3/193.4e12]];
+    const tot=Math.sqrt(t.reduce((a,x)=>a+x[1]*x[1],0));const lg=v=>Math.log10(Math.max(v,1e-12));const xmin=-10,xmax=-3;
+    const fmt=v=>{if(v<=0)return '0';const e=Math.floor(Math.log10(v));return (v/Math.pow(10,e)).toFixed(1)+'×10<sup>'+e+'</sup>'};
+    const bar=v=>Math.max(0,Math.min(100,100*(lg(v)-xmin)/(xmax-xmin)));const worst=t.reduce((a,b)=>b[1]>a[1]?b:a);
+    box.innerHTML=`<div style="display:grid;grid-template-columns:7.5em 1fr 5.5em;gap:4px 8px;align-items:center;margin-top:8px">`+t.map(([k,v])=>`<span class="dim">${k}</span><div style="height:12px;background:#1a2346;border-radius:6px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:${bar(v)}%;background:${v===worst[1]?'#ff5c7a':'#3fd0ff'};border-radius:6px"></div><div style="position:absolute;left:${bar(1e-7)}%;top:-3px;bottom:-3px;border-left:2px dashed #ffb547"></div><div style="position:absolute;left:${bar(1e-6)}%;top:-3px;bottom:-3px;border-left:1px dashed #6f7bb0"></div></div><span style="text-align:right">${fmt(v)}</span>`).join('')+
+      `<b>Total (RSS)</b><div style="height:14px;background:#1a2346;border-radius:7px;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:${bar(tot)}%;background:${tot<=1e-7?'#36d399':tot<=1e-6?'#ffb547':'#ff5c7a'};border-radius:7px"></div><div style="position:absolute;left:${bar(1e-7)}%;top:-3px;bottom:-3px;border-left:2px dashed #ffb547"></div></div><b style="text-align:right">${fmt(tot)}</b></div>
+      <div class="out">Bars on a log scale from 10⁻¹⁰ to 10⁻³; dashed lines mark 10⁻⁷ (gold) and 10⁻⁶. Largest term: <b>${worst[0]}</b>. Uncoated faces: R = ${(100*R).toFixed(1)}% each; the ghost term assumes residual cyclic error averaged as rms. Length uncertainty for 10⁻⁷ at this L: <b>${(1e-7*Lm/(n-1)*1e9).toFixed(1)} nm</b>.</div>`}
   draw();},
  poincare(el){
   el.innerHTML='<div class="wt">Paddles on the Poincaré sphere</div>';const {g,w,h}=mkCanvas(el,250);
