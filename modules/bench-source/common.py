@@ -13,6 +13,14 @@ def L(lid, title, minutes, body, key=None, symbols=None):
     if key: l['key'] = key
     if symbols: l['symbols'] = symbols
     _u()['lessons'].append(l)
+def BODY(lid, text, minutes=None):
+    for u in MOD['units']:
+        for l in u['lessons']:
+            if l['id'] == lid:
+                l['body'] = text.strip('\n')
+                if minutes: l['minutes'] = minutes
+                return
+    raise KeyError(lid)
 def KEY(lid, text):
     for u in MOD['units']:
         for l in u['lessons']:

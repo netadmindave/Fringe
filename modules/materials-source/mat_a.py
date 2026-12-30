@@ -1,4 +1,4 @@
-begin('index-materials', 'Index & Optical Materials', '💎', '#7c5cff', '1.0.2',
+begin('index-materials', 'Index & Optical Materials', '💎', '#7c5cff', '1.0.3',
       "Refractive index and optical materials for candidacy: the complex index, Lorentz and Drude models, local fields, Kramers–Kronig, "
       "dispersion formulas, absorption edges, phonons, semiconductors, anisotropy and stress, nonlinear index, glass science and fictive "
       "temperature, dn/dT, index measurement methods, and absolute index and thickness metrology at 1550 nm. Includes every index/materials "
