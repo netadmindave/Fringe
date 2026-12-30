@@ -28,3 +28,8 @@ KEY('interp-1', "Interpolation passes through the data; smoothing doesn't. Use s
 KEY('numer-1', "Doubles hold about 16 digits; subtracting close numbers loses them. Smaller steps aren't always better for derivatives. Know each method's error order and when a problem is ill-conditioned.")
 KEY('sig-1', "Sample faster than twice the highest frequency, record longer for finer resolution, window to tame leakage, and use PSD units (per Hz) for noise.")
 KEY('doe-1', "Design runs so drifts and nuisance factors can't masquerade as your effect: controls, randomization, blocking, interleaving, replication. Keep raw data untouched and record everything.")
+SYMS('dist-1', [[r'F', r'cumulative distribution function: chance of a value ≤ x'], [r'n', r'number of trials (binomial)'], [r'p', r'probability of success in one trial (binomial)'], [r'\lambda', r'Poisson mean, or rate of an exponential']])
+SYMS('desc-1', [[r'\bar x_w', r'weighted mean'], [r'x_w', r'weighted mean'], [r'w_i', r'weight of value i, equal to 1/σᵢ²']])
+SYMS('corr-1', [[r'R', r'R² is the fraction of variation explained by the model'], [r'L', r'likelihood: probability of the data as a function of the parameters'], [r'\mathcal L', r'likelihood: probability of the data as a function of the parameters']])
+SYMS('numer-1', [[r'A', r'design matrix of a least-squares problem'], [r'L', r'length or size scale']])
+SYMS('sig-1', [[r'L', r'single-sideband phase noise, in dBc/Hz'], [r'\mathcal L', r'single-sideband phase noise, in dBc/Hz'], [r'n', r'number of ADC bits'], [r'N', r'number of samples in the record']])
