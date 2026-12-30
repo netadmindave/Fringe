@@ -1,6 +1,6 @@
 from common import *
 
-begin('bench-comb-laser', 'Comb & Laser: Vescent FFC-100, SLICE-FPGA, SLICE-OPL, HP 8168D', '🌈', '#a07cff', '1.1.0',
+begin('bench-comb-laser', 'Comb & Laser: Vescent FFC-100, SLICE-FPGA, SLICE-OPL, HP 8168D', '🌈', '#a07cff', '1.1.1',
       r"Your comb, its digital lock box, the offset phase-lock servos and the tunable laser: how each works, what every setting means, "
       r"what a correct configuration looks like, their limits, and how they fit together to put the laser on a GPS-referenced comb tooth.")
 

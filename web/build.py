@@ -11,6 +11,12 @@ def font(m):
 css=re.sub(r',\s*url\(fonts/[^)]+\.(woff|ttf)\) format\("(woff|truetype)"\)','',css)
 css=re.sub(r'url\((fonts/[^)]+\.woff2)\)',font,css)
 js=open(K+'katex.min.js').read()
+fonts=''
+for fam,name in [('OpenDyslexic','opendyslexic'),('Atkinson Hyperlegible','atkinson-hyperlegible'),('Lexend','lexend')]:
+    for w in (400,700):
+        b64=base64.b64encode(open(f'{R}/fonts/{name}-latin-{w}-normal.woff2','rb').read()).decode()
+        fonts+=f"@font-face{{font-family:'{fam}';font-weight:{w};font-style:normal;font-display:swap;src:url(data:font/woff2;base64,{b64}) format('woff2')}}"
+css=fonts+css
 app=open(R+'/src/app.js').read(); app=app.replace('/*@SIMS@*/',open(R+'/src/sims.js').read()); acss=open(R+'/src/app.css').read()
 demo=''
 if len(sys.argv)>1: demo='<script>window.DEMO_MODULE='+open(sys.argv[1]).read()+'</script>'

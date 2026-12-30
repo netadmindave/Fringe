@@ -8,8 +8,23 @@ def begin(mid, title, icon, color, version, description):
 def _u(): return MOD['units'][-1]
 def U(uid, title, icon, summary):
     MOD['units'].append(dict(id=uid, title=title, icon=icon, summary=summary, lessons=[], questions=[]))
-def L(lid, title, minutes, body):
-    _u()['lessons'].append(dict(id=lid, title=title, minutes=minutes, body=body.strip('\n')))
+def L(lid, title, minutes, body, key=None, symbols=None):
+    l = dict(id=lid, title=title, minutes=minutes, body=body.strip('\n'))
+    if key: l['key'] = key
+    if symbols: l['symbols'] = symbols
+    _u()['lessons'].append(l)
+def KEY(lid, text):
+    for u in MOD['units']:
+        for l in u['lessons']:
+            if l['id'] == lid: l['key'] = text; return
+    raise KeyError(lid)
+def GLOSS(d):
+    MOD.setdefault('glossary', {}).update(d)
+def SYMS(lid, pairs):
+    for u in MOD['units']:
+        for l in u['lessons']:
+            if l['id'] == lid: l.setdefault('symbols', []).extend(pairs); return
+    raise KeyError(lid)
 def MC(qid, prompt, correct, d1, d2, d3, sol, hint, d=1):
     ch = [correct, d1, d2, d3]; assert len(set(ch)) == 4, qid
     _u()['questions'].append(dict(id=qid, type='mcq', prompt=prompt, choices=ch, answer=0, difficulty=d, kind='concept', solution=sol.strip(), hint=hint))
@@ -60,3 +75,29 @@ def LINT(mod):
     bad = [(q['id'], q['prompt'][:90]) for u in mod['units'] for q in u['questions'] if _DEP.search(q.get('prompt', ''))]
     if bad:
         raise SystemExit('Questions that depend on other questions (restate all values instead):\n' + '\n'.join(f'  {i}: {p}' for i, p in bad))
+
+# ---- symbol coverage check: list math symbols in lessons/prompts with no glossary entry ----
+_SKIP = set(r"""\frac \sqrt \text \mathrm \mathcal \operatorname \left \right \cdot \times \pm \approx \le \ge \leq \geq \ne \neq \to \rightarrow \infty \sum \int \prod \partial \sin \cos \tan \ln \log \exp \arg \max \min \lim \quad \qquad \, \; \! \ \big \Big \bigg \langle \rangle \propto \sim \equiv \circ \degree \dots \cdots \ldots \mid \oplus \hbar \pi \tfrac \dfrac \overline \bar \hat \tilde \vec \mathbf \boldsymbol \displaystyle \begin \end \pmatrix \text{ \% \dot \ddot \gg \ll \gtrsim \lesssim \Delta \nabla \in \prime \star \ast \mathcal""".split())
+def _norm(t):
+    t = _re.sub(r"\s+", "", t); t = _re.sub(r"_\{([A-Za-z0-9])\}", r"_\1", t); return t
+def SYMCHECK(mod, show=True):
+    g = {_norm(k) for k in mod.get('glossary', {})}
+    texts = []
+    for u in mod['units']:
+        for l in u['lessons']:
+            texts.append((l['id'], l['body'] + ' ' + l.get('key', ''), {_norm(k) for k, _ in l.get('symbols', [])}))
+    miss = {}
+    for lid, t, extra in texts:
+        m = ' '.join(a or b for a, b in _re.findall(r"\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$", t))
+        m = _re.sub(r"\\(text|mathrm|operatorname)\{[^}]*\}", " ", m)
+        for tok in _re.findall(r"(\\[A-Za-z]+|(?<![A-Za-z\\])[A-Za-z](?![A-Za-z]))(_(?:\{[^}]*\}|[A-Za-z0-9]))?", m):
+            sym = tok[0] + (tok[1] or ''); base = tok[0]
+            if base in _SKIP or sym in _SKIP: continue
+            ns = _norm(sym)
+            if ns in g or ns in extra or (not tok[1] and base in g): continue
+            if tok[1] and (_norm(base) in g) and False: continue
+            miss.setdefault(ns, set()).add(lid)
+    if show and miss:
+        print('Symbols without a glossary entry:')
+        for k in sorted(miss): print('  ', k, '←', ', '.join(sorted(miss[k]))[:80])
+    return miss

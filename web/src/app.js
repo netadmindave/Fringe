@@ -140,10 +140,10 @@ function md(src,opts){
 const mdi=s=>md(s,{inline:true});
 
 /* ---------------- modules ---------------- */
-const APP_VERSION=19;
+const APP_VERSION=20;
 const Q_TYPES=['mcq','tf','numeric','oral','card','diagram','multi','order','match'];
 const APP_CAPS=['sims-v1','sim-line','sim-param','sim-map','sim-bars','sim-ode','sim-fft','sim-hist','sim-stack','sim-rays','sim-animate','md-callouts','md-details','widget-opts',
-  'q-multi','q-order','q-match','q-numeric-template','q-diagram','diagrams','images',...['comb','aom','mzi','iq','db','alias','rbw','servo','poincare','lorentz','nbudget','avgsim','allan'].map(w=>'widget-'+w)];
+  'q-multi','q-order','q-match','q-numeric-template','q-diagram','diagrams','images','glossary','lesson-key','lesson-symbols',...['comb','aom','mzi','iq','db','alias','rbw','servo','poincare','lorentz','nbudget','avgsim','allan'].map(w=>'widget-'+w)];
 function instQ(q){const env={};
   for(const [k,v] of Object.entries(q.vars||{})){
     if(Array.isArray(v)){const [a,b,st]=v;let x=a+(b-a)*Math.random();if(st)x=Math.round((x-a)/st)*st+a;env[k]=+x.toPrecision(12)}
@@ -247,6 +247,24 @@ let timers=[];function stopTimers(){timers.forEach(clearInterval);timers=[]}
 function topbar(title,right){return `<div class="top"><button class="back" data-a="back">←</button><div class="title">${title}</div>${right||''}</div>`}
 function nav(on){return `<div class="nav"><button data-go="home" class="${on==='home'?'on':''}"><b>🏠</b>Home</button><button data-go="review" class="${on==='review'?'on':''}"><b>🔁</b>Review</button><button data-go="stats" class="${on==='stats'||on==='problems'?'on':''}"><b>📊</b>Stats</button><button data-go="badges" class="${on==='badges'?'on':''}"><b>🏅</b>Badges</button><button data-go="settings" class="${on==='settings'?'on':''}"><b>⚙️</b>Settings</button></div>`}
 
+/* ---------------- reading & focus ---------------- */
+const FONTS={system:['System default','system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'],dys:['OpenDyslexic','"OpenDyslexic",system-ui,sans-serif'],
+  atk:['Atkinson Hyperlegible','"Atkinson Hyperlegible",system-ui,sans-serif'],lex:['Lexend','"Lexend",system-ui,sans-serif']};
+function rp(){return Object.assign({font:'system',size:100,lh:1.5,spacing:false,focus:false,symkey:true,keyidea:true},S.reading||{})}
+function applyReading(){const r=rp(),de=document.documentElement;de.style.setProperty('--ui-font',(FONTS[r.font]||FONTS.system)[1]);
+  de.style.fontSize=(16*r.size/100)+'px';de.style.setProperty('--lh',r.lh);de.classList.toggle('wide-sp',!!r.spacing)}
+// Symbol key: module-level "glossary" {latex: meaning} plus lesson-level "symbols" [[latex, meaning], ...]
+function normTex(t){return String(t).replace(/\\mu\s*\\(?:text|mathrm)\{[^}]*\}/g,' ').replace(/\\\s*\\Omega/g,' ').replace(/\s+/g,'').replace(/_\{([A-Za-z0-9])\}/g,'_$1').replace(/\^\{([A-Za-z0-9])\}/g,'^$1').replace(/\\(left|right|big|Big)/g,'')}
+function mathOf(text){const out=[];String(text||'').replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g,(_,a,b)=>{out.push(a||b);return ''});return out.map(normTex).join(' ; ')}
+const _symRe=new Map();
+function symbolsFor(text,mod,extra){const m=mathOf(text),mPlain=m.replace(/\\(text|mathrm|operatorname)\{[^}]*\}/g,' ');const seen=new Set(),out=[];
+  const add=(k,v)=>{const nk=normTex(k);if(seen.has(nk))return;seen.add(nk);out.push([k,v])};
+  (extra||[]).forEach(([k,v])=>add(k,v));
+  const g=(mod&&mod.glossary)||{};for(const k in g){const nk=normTex(k);let re=_symRe.get(nk);
+    if(!re){const e=nk.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const hasSub=/[_^]/.test(nk);re=new RegExp('(?<![A-Za-z\\\\_^])'+e+(hasSub?'(?![A-Za-z0-9])':'(?![A-Za-z_])'));_symRe.set(nk,re)}
+    if(re.test(/\\(text|mathrm|operatorname)/.test(nk)?m:mPlain))add(k,g[k])}
+  return out}
+function symTable(list){if(!list.length)return '';return `<table class="symtab"><tbody>${list.map(([k,v])=>`<tr><td class="symk">${(()=>{try{return katex.renderToString(k,{throwOnError:false})}catch(e){return esc(k)}})()}</td><td>${mdi(v)}</td></tr>`).join('')}</tbody></table>`}
 function render(){
   const app=$('#app');const f=SCREENS[route.name]||SCREENS.home;app.innerHTML=f(route.p);
   app.querySelectorAll('[data-a="back"]').forEach(b=>b.onclick=()=>back());
@@ -338,15 +356,28 @@ BIND.unit=({mid,ui})=>{
   if($('#boss'))$('#boss').onclick=()=>startBoss(mid,u);
 };
 
+const lessonFocus={k:'',i:0,n:0};
 SCREENS.lesson=({mid,ui,li})=>{
   const m=S.modules[mid],u=m.units[ui],l=u.lessons[li];const done=lessonDone(mid,u.id,l.id);
-  const next=li+1<u.lessons.length;
-  return `${topbar(esc(l.title))}<div class="lesson">${md(l.body)}</div>
+  const next=li+1<u.lessons.length;const r=rp();
+  const key=l.key&&r.keyidea?`<div class="callout tip keyidea"><div class="ct">💡 Key idea</div>${md(l.key)}</div>`:'';
+  const syms=r.symkey?symbolsFor(l.body+' '+(l.key||''),m,l.symbols):[];
+  const symBox=syms.length?`<details class="mdx symbox" ${syms.length<=12?'open':''}><summary>🔤 What the symbols mean (${syms.length})</summary>${symTable(syms)}</details>`:'';
+  // Focus mode: split at top-level headings into short sections shown one at a time
+  let body;if(r.focus){const parts=String(l.body).split(/\n(?=#{1,2} )/).filter(x=>x.trim());lessonFocus.n=parts.length;if(lessonFocus.k!==mid+'/'+l.id){lessonFocus.k=mid+'/'+l.id;lessonFocus.i=0}
+    const i=Math.min(lessonFocus.i,parts.length-1);
+    body=`<div class="focusbar">${parts.map((_,j)=>`<span class="${j<i?'d':j===i?'c':''}"></span>`).join('')}</div><div class="lesson">${md(parts[i])}</div>
+      <div class="grid2" style="margin-top:10px"><button class="btn" id="fprev" ${i?'':'disabled'}>← Back</button><button class="btn ${i<parts.length-1?'pri':''}" id="fnext" ${i<parts.length-1?'':'disabled'}>${i<parts.length-1?`Next part (${i+2}/${parts.length}) →`:'End of lesson'}</button></div>`;
+    if(i<parts.length-1)return `${topbar(esc(l.title))}${key}${symBox}${body}`}
+  else body=`<div class="lesson">${md(l.body)}</div>`;
+  return `${topbar(esc(l.title))}${key}${symBox}${body}
   <div style="height:14px"></div><button class="btn pri" id="done">${done?'✅ Completed':'✔ Complete lesson  +25 XP'}</button><div style="height:8px"></div>
   <div class="grid2"><button class="btn" id="prac">🎯 Practice unit</button><button class="btn" id="next" ${next?'':'disabled'}>Next lesson →</button></div>`;
 };
 BIND.lesson=({mid,ui,li})=>{
   const m=S.modules[mid],u=m.units[ui],l=u.lessons[li];const k=mid+'/'+u.id+'/'+l.id;markActive(mid);save();
+  if($('#fnext'))$('#fnext').onclick=()=>{lessonFocus.i++;render();window.scrollTo(0,0)};if($('#fprev'))$('#fprev').onclick=()=>{lessonFocus.i=Math.max(0,lessonFocus.i-1);render();window.scrollTo(0,0)};
+  if(!$('#done'))return;
   const complete=()=>{if(!S.lessons[k]){S.lessons[k]=Date.now();addXP(25);floatText('+25 XP');sfx('ok');
     const n=Object.keys(S.lessons).length;if(n>=5)award('read5');if(n>=20)award('read20');save()}};
   $('#done').onclick=()=>{complete();render()};
@@ -480,7 +511,9 @@ SCREENS.quiz=()=>{
   else if(q.type==='card')body=`<div class="dim center">Think of your answer, then flip the card.</div><div style="height:10px"></div><button class="btn pri" id="flip">🔄 Show answer</button>`;
   else if(q.type==='oral')body=`<div class="timer" id="clk">0:00</div><div class="dim center">${q.problem?'Work it on paper, then reveal the full solution.':'Answer out loud, then reveal.'}</div><div style="height:10px"></div><button class="btn pri" id="rev">${q.problem?'Reveal worked solution':'Reveal model answer'}</button>`;
   const hint=q.hint?`<div id="hintArea">${it.hinted?`<div class="hint">${md('💡 '+q.hint)}</div>`:`<button class="btn sm ghost" id="hintBtn" style="margin-top:4px">💡 Show hint <span class="dim">(half XP, counts as Hard)</span></button>`}</div>`:'';
-  return `${head}<div class="qcard" id="qc">${meta}<div class="prompt">${md(q.prompt)}</div>${hint}</div><div id="ansArea">${body}</div><div id="fbArea"></div>`;
+  const qs=rp().symkey?symbolsFor(q.prompt+' '+(q.choices||[]).join(' '),S.modules[it.mid],q.symbols):[];
+  const qsym=qs.length?`<details class="mdx symbox qsym"><summary>🔤 Symbols (${qs.length})</summary>${symTable(qs)}</details>`:'';
+  return `${head}<div class="qcard" id="qc">${meta}<div class="prompt">${md(q.prompt)}</div>${qsym}${hint}</div><div id="ansArea">${body}</div><div id="fbArea"></div>`;
 };
 function fmtTol(q){const t=q.tol!=null?q.tol:0.02;return q.atol!=null?q.atol+' abs':(+(t*100).toPrecision(2))+'%'}
 function parseNum(s){s=String(s).trim().replace(/\s/g,'').replace(/,/g,'').replace(/[−–]/g,'-').replace(/[×x\*]10\^?\(?(-?\d+)\)?/i,'e$1').replace(/\^/,'');
@@ -784,6 +817,14 @@ SCREENS.settings=()=>{
   <div class="sw"><div><span>Think before choices</span><div class="dim">Hide multiple-choice options until you've thought of an answer</div></div><input type="checkbox" id="think" ${S.settings.think?'checked':''}></div>
   <div class="sw"><div><span>Desired retention</span><div class="dim">Higher = more reviews, fewer forgotten</div></div><select id="ret" style="width:110px">${[0.8,0.85,0.9,0.95].map(v=>`<option value="${v}" ${v===(S.settings.retention||.9)?'selected':''}>${Math.round(v*100)}%</option>`).join('')}</select></div>
   <div class="sw" style="border:0"><div><span>Daily review cap</span><div class="dim">Backlogs spread over several days, most at-risk first</div></div><select id="cap" style="width:110px">${[25,50,100,200,0].map(v=>`<option value="${v}" ${v===S.settings.cap?'selected':''}>${v||'No cap'}</option>`).join('')}</select></div></div>
+  <h2>Reading & focus</h2><div class="card">
+  <div class="sw"><div><span>Font</span><div class="dim" style="font-family:${(FONTS[rp().font]||FONTS.system)[1]}">The quick brown fox: b d p q 0 O 1 l I</div></div><select id="rfont" style="width:170px">${Object.entries(FONTS).map(([k,v])=>`<option value="${k}" ${rp().font===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+  <div class="sw"><span>Text size</span><select id="rsize" style="width:110px">${[90,100,110,120,135].map(v=>`<option value="${v}" ${rp().size===v?'selected':''}>${v}%</option>`).join('')}</select></div>
+  <div class="sw"><span>Line spacing</span><select id="rlh" style="width:130px">${[[1.5,'Normal'],[1.75,'Relaxed'],[2,'Loose']].map(([v,n])=>`<option value="${v}" ${rp().lh===v?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div class="sw"><div><span>Extra letter & word spacing</span><div class="dim">Helps some readers with dyslexia</div></div><input type="checkbox" id="rsp" ${rp().spacing?'checked':''}></div>
+  <div class="sw"><div><span>Focus mode for lessons</span><div class="dim">Show one short section at a time</div></div><input type="checkbox" id="rfocus" ${rp().focus?'checked':''}></div>
+  <div class="sw"><div><span>Key idea box</span><div class="dim">One-line summary at the top of each lesson</div></div><input type="checkbox" id="rkey" ${rp().keyidea?'checked':''}></div>
+  <div class="sw" style="border:0"><div><span>Symbol key</span><div class="dim">List what each symbol means (lessons and questions)</div></div><input type="checkbox" id="rsym" ${rp().symkey?'checked':''}></div></div>
   <h2>Modules</h2><div class="card">${mods||'<div class="dim">None imported.</div>'}</div>
   <h2>Backup</h2><div class="grid2"><button class="btn" id="exp">💾 Export progress</button><button class="btn" id="imp">📂 Restore progress</button></div>
   <h2>Authoring</h2><button class="btn" id="spec">📐 Module format</button><div class="dim center" style="margin-top:8px">Fringe build ${APP_VERSION} · supports ${Q_TYPES.length} question types and ${APP_CAPS.filter(c=>c.startsWith('sim-')).length} sim plot types</div>
@@ -796,6 +837,9 @@ BIND.settings=()=>{
   $('#snd').onchange=e=>{S.settings.sound=e.target.checked;save()};
   $('#hap').onchange=e=>{S.settings.haptic=e.target.checked;save()};
   $('#think').onchange=e=>{S.settings.think=e.target.checked;save()};
+  const setR=(k,v)=>{S.reading=Object.assign(rp(),{[k]:v});save();applyReading();render()};
+  $('#rfont').onchange=e=>setR('font',e.target.value);$('#rsize').onchange=e=>setR('size',+e.target.value);$('#rlh').onchange=e=>setR('lh',+e.target.value);
+  $('#rsp').onchange=e=>setR('spacing',e.target.checked);$('#rfocus').onchange=e=>setR('focus',e.target.checked);$('#rkey').onchange=e=>setR('keyidea',e.target.checked);$('#rsym').onchange=e=>setR('symkey',e.target.checked);
   $('#ret').onchange=e=>{S.settings.retention=+e.target.value;save();toast('New reviews will use '+Math.round(100*S.settings.retention)+'% retention')};
   $('#cap').onchange=e=>{S.settings.cap=+e.target.value;save()};
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;ask('Remove module "'+S.modules[id].title+'"? Your progress on it is kept, so re-importing restores it.',()=>{delete S.modules[id];S.order=S.order.filter(x=>x!==id);save();render()},'Remove')});
@@ -1089,6 +1133,6 @@ function mountWidget(el){if(el.dataset.mounted)return;el.dataset.mounted='1';if(
 
 /* ---------------- boot ---------------- */
 window.addEventListener('popstate',()=>{});
-window.__fringe={md,parseNum};render();
+window.__fringe={md,parseNum};applyReading();render();
 if(location.hash==='#demo'&&window.DEMO_MODULE)importText(JSON.stringify(window.DEMO_MODULE));
 })();

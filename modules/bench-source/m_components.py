@@ -1,6 +1,6 @@
 from common import *
 
-begin('bench-components', 'Optical Parts: Paddles, AOMs, Detectors', '🧩', '#36d399', '1.1.1',
+begin('bench-components', 'Optical Parts: Paddles, AOMs, Detectors', '🧩', '#36d399', '1.1.2',
       r"Fiber polarization paddles, the Brimrose fiber AOM (your lock actuator), the AeroDIODE free-space 80 MHz AOM and its driver, "
       r"and your InGaAs amplified photodetectors: how each works, what the settings and specs mean, correct configuration, limits, "
       r"and how to calculate power, beat amplitude and SNR through them.")
