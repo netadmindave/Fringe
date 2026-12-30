@@ -19,7 +19,7 @@ GLOSS({
  r'h': r'offset between the measurement axis and the line of motion (Abbe error)', r'\alpha': r'thermal expansion coefficient (1/K)', r'T': r'temperature', r'\delta T': r'temperature change or uncertainty',
  r'\delta': r'small change or uncertainty in the quantity that follows', r'\Delta\ell': r'path-length difference between the two interferometer arms', r'\delta\nu': r'laser frequency fluctuation',
  r'\epsilon': r'relative amplitude of a leakage or ghost field', r'R': r'reflectance of a surface', r'd': r'distance (dead path)',
- r'i_n': r'noise current', r'\text{SNR}': r'signal-to-noise ratio (power ratio unless stated)', r'c': r'speed of light',
+ r'i_n': r'noise current', r'q_1': r'first reading', r'B': r'measurement bandwidth (Hz)', r'I': r'photocurrent', r'C': r'a constant factor', r'k': r'coverage factor (or Boltzmann constant in noise formulas)', r'i': r'index counting inputs or data points', r'j': r'second index counting inputs', r'\text{SNR}': r'signal-to-noise ratio (power ratio unless stated)', r'c': r'speed of light',
 })
 SYMS('fit-1', [[r'a', r'fitted intercept'], [r'b', r'fitted slope'], [r'\sigma', r'uncertainty of each data point']])
 SYMS('noise-1', [[r'f', r'offset frequency'], [r'\tau', r'averaging time']])

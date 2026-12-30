@@ -1,4 +1,4 @@
-begin('metrology-errors', 'Errors, Uncertainty & Error Budgets', '📊', '#2bb8a0', '1.0.2',
+begin('metrology-errors', 'Errors, Uncertainty & Error Budgets', '📊', '#2bb8a0', '1.0.3',
       "Measurement error and uncertainty for experimental optics: vocabulary, random vs systematic errors, GUM Type A and B evaluation, "
       "distributions, propagation and correlation, Monte Carlo, combined and expanded uncertainty, building and allocating error budgets, "
       "averaging and Allan deviation, least-squares fits, hunting systematics, interferometer error sources, noise-limited phase, and traceability.")

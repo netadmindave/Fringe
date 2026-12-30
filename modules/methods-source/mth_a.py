@@ -1,4 +1,4 @@
-begin('methods-terms', 'Methods & Terminology: Statistics and Numerics', '🧭', '#e0a72b', '1.0.1',
+begin('methods-terms', 'Methods & Terminology: Statistics and Numerics', '🧭', '#e0a72b', '1.0.2',
       "The vocabulary and methods of data analysis: descriptive statistics, distributions, inference and hypothesis tests, correlation and regression, "
       "Bayesian ideas, Monte Carlo and resampling, interpolation and smoothing, numerical methods, signal-processing terms, experiment design and good data practice. "
       "Uses build-19 simulators and question types.")
