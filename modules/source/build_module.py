@@ -18,15 +18,25 @@ assert not F,F.keys()
 assert not HINTS,HINTS.keys()
 assert not SOL,SOL.keys()
 mod=dict(format='fringe-module',formatVersion=1,id='optics-heterodyne-bench',
- title='Optics for the dn/dT Bench',icon='🔬',color='#3fd0ff',moduleVersion='1.3.1',author='Built for Dave · CREOL',
+ title='Optics for the dn/dT Bench',icon='🔬',color='#3fd0ff',moduleVersion='1.4.0',author='Built for Dave · CREOL',
  description=r"Frequency combs, beat notes, laser locking, AOMs, RF, phase noise, IQ, Mach–Zehnder interferometry, photodetection, refractive index and dn/dT, uncertainty, fiber, cryogenics, DSP, and the end-to-end committee story, all tied to your GPS-referenced comb + cryogenic heterodyne MZI experiment.",
  units=units)
-import gloss
+import gloss,glob,importlib,sys
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','bench-source'))
+BODIES={}
+for fn in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'rewrite*.py'))):
+  BODIES.update(importlib.import_module(os.path.basename(fn)[:-3]).B)
+for u in units:
+  for l in u['lessons']:
+    if l['id'] in BODIES: l['body']=BODIES.pop(l['id']).strip()
+assert not BODIES,BODIES.keys()
 mod['glossary']=dict(gloss.GLOSS)
 for u in units:
   for l in u['lessons']:
     if l['id'] in gloss.KEYS: l['key']=gloss.KEYS[l['id']]
     if l['id'] in gloss.SYMS: l['symbols']=gloss.SYMS[l['id']]
+import common
+common.LINT(mod);common.SYMCHECK(mod)
 ids=collections.Counter(q['id'] for u in units for q in u['questions'])
 assert all(v==1 for v in ids.values()),[k for k,v in ids.items() if v>1]
 for u in units:
