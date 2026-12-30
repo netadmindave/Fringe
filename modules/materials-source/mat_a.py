@@ -1,4 +1,4 @@
-begin('index-materials', 'Index & Optical Materials', '💎', '#7c5cff', '1.0.1',
+begin('index-materials', 'Index & Optical Materials', '💎', '#7c5cff', '1.0.2',
       "Refractive index and optical materials for candidacy: the complex index, Lorentz and Drude models, local fields, Kramers–Kronig, "
       "dispersion formulas, absorption edges, phonons, semiconductors, anisotropy and stress, nonlinear index, glass science and fictive "
       "temperature, dn/dT, index measurement methods, and absolute index and thickness metrology at 1550 nm. Includes every index/materials "
@@ -32,19 +32,63 @@ A single frequency's phase advances with $n$. A pulse envelope, or the **rate of
 $$n_g=n+\omega\frac{dn}{d\omega}=n-\lambda\frac{dn}{d\lambda}.$$
 For fused silica at 1550 nm: $n=1.44402$, $n_g=1.46260$. The difference (about 0.0186) is far larger than any accuracy you care about, so **always know which index an experiment returns.** A fixed-frequency phase measurement gives $n$; time of flight, white-light fringes, Fabry–Pérot fringe spacing or $d\varphi/d\nu$ give $n_g$.
 """)
-L('cplx-2', 'Interfaces: Fresnel, Brewster, TIR', 6, r"""
-# Boundary conditions → Fresnel equations
-Tangential $\mathbf E$ and $\mathbf H$ are continuous. For media $n_1\to n_2$ (angle $\theta_i$ in, $\theta_t$ out, Snell $n_1\sin\theta_i=n_2\sin\theta_t$):
-$$r_s=\frac{n_1\cos\theta_i-n_2\cos\theta_t}{n_1\cos\theta_i+n_2\cos\theta_t},\qquad r_p=\frac{n_2\cos\theta_i-n_1\cos\theta_t}{n_2\cos\theta_i+n_1\cos\theta_t}.$$
-(The sign of $r_p$ depends on the convention for the p field direction; $|r_p|$ does not.)
+L('cplx-2', 'Interfaces: Fresnel, Brewster, TIR', 8, r"""
+# The setup
+Light hits a flat boundary between two materials.
+- Material 1 (where the light comes from) has index $n_1$.
+- Material 2 (where it goes) has index $n_2$.
+- $\theta_i$ is the **angle of incidence**: the angle between the incoming ray and the **normal** (the line perpendicular to the surface).
+- $\theta_t$ is the **angle of transmission**: the same kind of angle for the ray that goes into material 2.
 
-- **Brewster angle:** $r_p=0$ at $\tan\theta_B=n_2/n_1$ (56.3° for $n=1.5$).
-- **Critical angle:** total internal reflection beyond $\sin\theta_c=n_2/n_1$ (41.8° for glass to air). The Abbe refractometer uses this edge.
-- **Intensity vs amplitude:** $T=\frac{n_2\cos\theta_t}{n_1\cos\theta_i}|t|^2$, so $|t|>1$ is allowed but $R+T=1$.
+**Snell's law** links the two angles:
+$$n_1\sin\theta_i=n_2\sin\theta_t$$
+Going into a higher index bends the ray toward the normal.
 
-## Why this matters for your sample
-An uncoated, parallel-faced slab is a weak **Fabry–Pérot etalon** ($R\approx3.3\%$ per face at 1550 nm). The doubly reflected beam rides along with the main beam and shifts the measured phase by up to $\sim R$ radians, a cyclic error of several nm in optical path. You'll see this again in the metrology units.
-""")
+# Two polarizations
+The reflection depends on which way the electric field points.
+- **s-polarization:** the field is perpendicular to the plane of incidence (the plane containing the ray and the normal). Think "s = senkrecht = perpendicular".
+- **p-polarization:** the field lies in the plane of incidence ("p = parallel").
+
+# How much reflects: the Fresnel equations
+These come from requiring the parts of the electric and magnetic fields along the surface to match on both sides.
+
+$r_s$ and $r_p$ are **amplitude** reflection coefficients: reflected field ÷ incoming field.
+$$r_s=\frac{n_1\cos\theta_i-n_2\cos\theta_t}{n_1\cos\theta_i+n_2\cos\theta_t}$$
+$$r_p=\frac{n_2\cos\theta_i-n_1\cos\theta_t}{n_2\cos\theta_i+n_1\cos\theta_t}$$
+
+The **reflectance** (fraction of power reflected) is the square: $R_s=|r_s|^2$, $R_p=|r_p|^2$.
+
+:::tip Normal incidence (straight on, $\theta_i=0$)
+Both polarizations give the same answer:
+$$R=\left(\frac{n_1-n_2}{n_1+n_2}\right)^2$$
+Glass in air ($n=1.5$): 4%. Fused silica at 1550 nm ($n=1.444$): 3.3%. Silicon ($n=3.48$): 31%.
+:::
+
+(Books disagree on the sign of $r_p$ because they draw the p field direction differently. The size $|r_p|$ is the same in every book.)
+
+# Brewster angle: p-light doesn't reflect
+At one angle, $r_p=0$: all p-polarized light goes through.
+$$\tan\theta_B=\frac{n_2}{n_1}$$
+- Air to glass ($n_2=1.5$): $\theta_B=56.3°$.
+- Uses: Brewster windows on lasers (no reflection loss for p light), making polarized light by reflection.
+
+# Critical angle: total internal reflection (TIR)
+Only when going from **high to low** index ($n_1>n_2$). Past the critical angle $\theta_c$, nothing is transmitted:
+$$\sin\theta_c=\frac{n_2}{n_1}$$
+- Glass to air: $\theta_c=41.8°$.
+- Uses: optical fiber, prisms, and the Abbe refractometer (it measures index by finding this edge).
+
+# Power vs field
+$t$ is the **amplitude** transmission coefficient (transmitted field ÷ incoming field). $T$ is the **transmittance** (fraction of power transmitted):
+$$T=\frac{n_2\cos\theta_t}{n_1\cos\theta_i}\,|t|^2$$
+The extra factor appears because power depends on the index and on how wide the beam is after bending. So $|t|$ can be bigger than 1, but power is always conserved: $R+T=1$.
+
+# Why this matters for your sample
+Your sample is a flat, uncoated slab, so each face reflects about 3.3%.
+- Some light bounces twice inside (back face, then front face) and leaves along with the main beam.
+- That weak extra beam interferes with the main one. The slab acts like a weak **Fabry–Pérot etalon** (two parallel reflectors).
+- Result: the measured phase wobbles by up to about $R\approx0.033$ radians as the laser frequency changes. That's a few nanometers of optical path, an error you'll meet again in the metrology units.
+""", key="When light hits a boundary, the Fresnel equations tell you how much reflects. Straight on, R = ((n₁ − n₂)/(n₁ + n₂))², about 3.3% per face for your silica sample. Two special angles: Brewster (p-light doesn't reflect) and critical (total internal reflection).")
 NQ('cp-1', r"Silicon at 1550 nm has $n=3.48$ and negligible $\kappa$. What is its normal-incidence reflectance, in percent?", 100*((3.48-1)/(3.48+1))**2, '%',
    r"$R=\left(\frac{2.48}{4.48}\right)^2=0.306$, about 31% per face.", "R = ((n−1)/(n+1))².", tol=0.01)
 NQ('cp-2', r"Fused silica at 1550 nm has $n=1.444$. What is the reflectance of one uncoated face, in percent?", 100*((1.444-1)/(1.444+1))**2, '%',

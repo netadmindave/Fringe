@@ -1,6 +1,6 @@
 from common import *
 
-begin('bench-instruments', 'RF Instruments: HP 8563E & Rigol MHO5104', '📡', '#ffb020', '1.1.0',
+begin('bench-instruments', 'RF Instruments: HP 8563E & Rigol MHO5104', '📡', '#ffb020', '1.1.1',
       r"How your spectrum analyzer and oscilloscope work inside, what every important setting does and what it costs you, "
       r"how to read their output correctly, and their real limits. Includes dB/dBm/linear units, sampling and aliasing, "
       r"and how to set both instruments up for beat notes, locks and phase-noise captures on your bench.")

@@ -16,11 +16,16 @@ A module is one JSON file. Everything a module needs (lessons, questions, figure
 | `images` | no | `{id: "data:image/png;base64,..."}`, used as `![caption](img:id)` |
 | `diagrams` | no | `{id: {title, svg, w, h, boxes:[{x,y,w,h,label}]}}` |
 | `sims` | no | `{id: simSpec}`, embedded with `[[sim:id]]` |
+| `glossary` | no | `{latex: meaning}`: the app shows a "What the symbols mean" key for every symbol found in a lesson or question (build 20+) |
+
+Lessons: `{id, title, minutes, body}` plus optional `key` (one- or two-sentence "Key idea" shown first) and `symbols` (`[[latex, meaning], ...]`, overrides the glossary for that lesson when a symbol means something else there).
 
 Unknown question types are skipped (with a warning) rather than failing the import, so a module can use features from a newer app build and still load on an older one.
 
 ## Authoring rules
 - **Every question must stand alone.** Questions are shuffled, mixed across units and reviewed one at a time weeks later, so never write "same model", "the previous result", "for that prism", "those readings" or similar. Restate every value, formula and condition the question needs. The module builders run a lint (`common.LINT`) that rejects such phrasing.
+- **Define every symbol.** Put each symbol in the module `glossary` (or the lesson's `symbols` when its meaning differs there), and define it in words the first time it appears in a lesson. The builders run `common.SYMCHECK`, which lists symbols without a definition.
+- **Write for focus.** Start each lesson with a `key` idea; keep paragraphs short; use bullets and `:::tip` boxes; break lessons with `#` headings (Focus mode shows one heading section at a time).
 - Avoid answer-length giveaways in `mcq`: the correct choice should often not be the longest; avoid absolute words ("always", "never") as tells.
 - Numeric answers state units and a tolerance; give the worked solution with the numbers substituted.
 
@@ -104,7 +109,7 @@ Common: `type`, `title`, `height`, `x:{var,min,max,n,log,label}`, `y:{min,max,lo
 | `rays` | `object:{z,h}`, `elements:[{type:"lens"/"aperture"/"screen",z,f,h,label}]`, `rays`, `spread`, `zmax` | paraxial layouts (exposes `zImage`, `mag`, `efl`, `A B C D`) |
 
 ## Capabilities (`requires`)
-`sims-v1 sim-line sim-param sim-map sim-bars sim-ode sim-fft sim-hist sim-stack sim-rays sim-animate md-callouts md-details widget-opts q-multi q-order q-match q-numeric-template q-diagram diagrams images` and `widget-NAME` for built-ins: `comb aom mzi iq db alias rbw servo poincare lorentz nbudget avgsim allan`.
+`glossary lesson-key lesson-symbols sims-v1 sim-line sim-param sim-map sim-bars sim-ode sim-fft sim-hist sim-stack sim-rays sim-animate md-callouts md-details widget-opts q-multi q-order q-match q-numeric-template q-diagram diagrams images` and `widget-NAME` for built-ins: `comb aom mzi iq db alias rbw servo poincare lorentz nbudget avgsim allan`.
 
 ## Built-in widgets
 `comb` (comb + CW beat), `aom`, `mzi`, `iq` (I/Q imbalance), `db`, `alias`, `rbw`, `servo` (PLL bumps), `poincare` (paddles), `lorentz` (oscillator n, κ), `nbudget` (index error budget), `avgsim` (bias vs averaging), `allan`.

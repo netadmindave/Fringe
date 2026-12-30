@@ -6,7 +6,7 @@
  "title": "Index & Optical Materials",
  "icon": "💎",
  "color": "#7c5cff",
- "moduleVersion": "1.0.1",
+ "moduleVersion": "1.0.2",
  "description": "Refractive index and optical materials for candidacy: the complex index, Lorentz and Drude models, local fields, Kramers–Kronig, dispersion formulas, absorption edges, phonons, semiconductors, anisotropy and stress, nonlinear index, glass science and fictive temperature, dn/dT, index measurement methods, and absolute index and thickness metrology at 1550 nm. Includes every index/materials question from the CREOL qual module (tagged 'qual').",
  "units": [
   {
@@ -19,13 +19,35 @@
      "id": "cplx-1",
      "title": "Optical constants and how they connect",
      "minutes": 7,
-     "body": "# One complex number per frequency\nFor a plane wave $E\\propto e^{i(kz-\\omega t)}$ in a linear, isotropic, nonmagnetic medium, the medium is fully described at each frequency by a **complex relative permittivity**\n$$\\tilde\\varepsilon_r(\\omega)=\\varepsilon_1+i\\varepsilon_2=1+\\chi(\\omega)$$\nor, equivalently, a **complex index** $\\tilde n=n+i\\kappa$ with $\\tilde n^2=\\tilde\\varepsilon_r$:\n$$\\varepsilon_1=n^2-\\kappa^2,\\qquad \\varepsilon_2=2n\\kappa .$$\n(With the $e^{+i\\omega t}$ convention some texts write $n-i\\kappa$; the physics is the same: absorption makes the wave decay.)\n\n## What each part does\n- $n$ sets the **phase velocity** $v_p=c/n$ and the wavelength inside, $\\lambda_0/n$.\n- $\\kappa$ (extinction coefficient) sets decay: $E\\propto e^{-\\kappa\\omega z/c}$, so intensity falls as $e^{-\\alpha z}$ with\n$$\\alpha=\\frac{2\\kappa\\omega}{c}=\\frac{4\\pi\\kappa}{\\lambda_0}.$$\n- In a transparent window $\\kappa\\ll n$, so $\\varepsilon_1\\approx n^2$ and $\\varepsilon_2\\approx 2n\\kappa$ is tiny but not zero.\n\n## Scale check at 1550 nm\nTelecom fiber loss of 0.2 dB/km means $\\alpha\\approx4.6\\times10^{-5}\\ \\text{m}^{-1}$, so $\\kappa=\\alpha\\lambda/4\\pi\\approx6\\times10^{-12}$. Index $n\\approx1.444$. So for **index metrology in fused silica, κ is irrelevant**; what matters is how well you know $n$ itself.\n\n## Reflectance at normal incidence\n$$R=\\frac{(n-1)^2+\\kappa^2}{(n+1)^2+\\kappa^2}.$$\nFused silica: $R\\approx3.3\\%$ per uncoated face. Silicon ($n\\approx3.48$): about 31%. Metals ($\\kappa\\gg n$): $R\\to1$.\n\n## Phase index vs group index\nA single frequency's phase advances with $n$. A pulse envelope, or the **rate of change of phase with frequency**, travels with the **group index**\n$$n_g=n+\\omega\\frac{dn}{d\\omega}=n-\\lambda\\frac{dn}{d\\lambda}.$$\nFor fused silica at 1550 nm: $n=1.44402$, $n_g=1.46260$. The difference (about 0.0186) is far larger than any accuracy you care about, so **always know which index an experiment returns.** A fixed-frequency phase measurement gives $n$; time of flight, white-light fringes, Fabry–Pérot fringe spacing or $d\\varphi/d\\nu$ give $n_g$."
+     "body": "# One complex number per frequency\nFor a plane wave $E\\propto e^{i(kz-\\omega t)}$ in a linear, isotropic, nonmagnetic medium, the medium is fully described at each frequency by a **complex relative permittivity**\n$$\\tilde\\varepsilon_r(\\omega)=\\varepsilon_1+i\\varepsilon_2=1+\\chi(\\omega)$$\nor, equivalently, a **complex index** $\\tilde n=n+i\\kappa$ with $\\tilde n^2=\\tilde\\varepsilon_r$:\n$$\\varepsilon_1=n^2-\\kappa^2,\\qquad \\varepsilon_2=2n\\kappa .$$\n(With the $e^{+i\\omega t}$ convention some texts write $n-i\\kappa$; the physics is the same: absorption makes the wave decay.)\n\n## What each part does\n- $n$ sets the **phase velocity** $v_p=c/n$ and the wavelength inside, $\\lambda_0/n$.\n- $\\kappa$ (extinction coefficient) sets decay: $E\\propto e^{-\\kappa\\omega z/c}$, so intensity falls as $e^{-\\alpha z}$ with\n$$\\alpha=\\frac{2\\kappa\\omega}{c}=\\frac{4\\pi\\kappa}{\\lambda_0}.$$\n- In a transparent window $\\kappa\\ll n$, so $\\varepsilon_1\\approx n^2$ and $\\varepsilon_2\\approx 2n\\kappa$ is tiny but not zero.\n\n## Scale check at 1550 nm\nTelecom fiber loss of 0.2 dB/km means $\\alpha\\approx4.6\\times10^{-5}\\ \\text{m}^{-1}$, so $\\kappa=\\alpha\\lambda/4\\pi\\approx6\\times10^{-12}$. Index $n\\approx1.444$. So for **index metrology in fused silica, κ is irrelevant**; what matters is how well you know $n$ itself.\n\n## Reflectance at normal incidence\n$$R=\\frac{(n-1)^2+\\kappa^2}{(n+1)^2+\\kappa^2}.$$\nFused silica: $R\\approx3.3\\%$ per uncoated face. Silicon ($n\\approx3.48$): about 31%. Metals ($\\kappa\\gg n$): $R\\to1$.\n\n## Phase index vs group index\nA single frequency's phase advances with $n$. A pulse envelope, or the **rate of change of phase with frequency**, travels with the **group index**\n$$n_g=n+\\omega\\frac{dn}{d\\omega}=n-\\lambda\\frac{dn}{d\\lambda}.$$\nFor fused silica at 1550 nm: $n=1.44402$, $n_g=1.46260$. The difference (about 0.0186) is far larger than any accuracy you care about, so **always know which index an experiment returns.** A fixed-frequency phase measurement gives $n$; time of flight, white-light fringes, Fabry–Pérot fringe spacing or $d\\varphi/d\\nu$ give $n_g$.",
+     "symbols": [
+      [
+       "\\alpha",
+       "absorption coefficient: intensity falls as $e^{-\\alpha z}$"
+      ]
+     ],
+     "key": "One complex number per frequency describes a material: n sets the speed of light, κ sets absorption. Phase measurements give n; anything that measures how phase changes with frequency gives the group index n_g. For silica at 1550 nm they differ by 0.0186."
     },
     {
      "id": "cplx-2",
      "title": "Interfaces: Fresnel, Brewster, TIR",
-     "minutes": 6,
-     "body": "# Boundary conditions → Fresnel equations\nTangential $\\mathbf E$ and $\\mathbf H$ are continuous. For media $n_1\\to n_2$ (angle $\\theta_i$ in, $\\theta_t$ out, Snell $n_1\\sin\\theta_i=n_2\\sin\\theta_t$):\n$$r_s=\\frac{n_1\\cos\\theta_i-n_2\\cos\\theta_t}{n_1\\cos\\theta_i+n_2\\cos\\theta_t},\\qquad r_p=\\frac{n_2\\cos\\theta_i-n_1\\cos\\theta_t}{n_2\\cos\\theta_i+n_1\\cos\\theta_t}.$$\n(The sign of $r_p$ depends on the convention for the p field direction; $|r_p|$ does not.)\n\n- **Brewster angle:** $r_p=0$ at $\\tan\\theta_B=n_2/n_1$ (56.3° for $n=1.5$).\n- **Critical angle:** total internal reflection beyond $\\sin\\theta_c=n_2/n_1$ (41.8° for glass to air). The Abbe refractometer uses this edge.\n- **Intensity vs amplitude:** $T=\\frac{n_2\\cos\\theta_t}{n_1\\cos\\theta_i}|t|^2$, so $|t|>1$ is allowed but $R+T=1$.\n\n## Why this matters for your sample\nAn uncoated, parallel-faced slab is a weak **Fabry–Pérot etalon** ($R\\approx3.3\\%$ per face at 1550 nm). The doubly reflected beam rides along with the main beam and shifts the measured phase by up to $\\sim R$ radians, a cyclic error of several nm in optical path. You'll see this again in the metrology units."
+     "minutes": 8,
+     "body": "# The setup\nLight hits a flat boundary between two materials.\n- Material 1 (where the light comes from) has index $n_1$.\n- Material 2 (where it goes) has index $n_2$.\n- $\\theta_i$ is the **angle of incidence**: the angle between the incoming ray and the **normal** (the line perpendicular to the surface).\n- $\\theta_t$ is the **angle of transmission**: the same kind of angle for the ray that goes into material 2.\n\n**Snell's law** links the two angles:\n$$n_1\\sin\\theta_i=n_2\\sin\\theta_t$$\nGoing into a higher index bends the ray toward the normal.\n\n# Two polarizations\nThe reflection depends on which way the electric field points.\n- **s-polarization:** the field is perpendicular to the plane of incidence (the plane containing the ray and the normal). Think \"s = senkrecht = perpendicular\".\n- **p-polarization:** the field lies in the plane of incidence (\"p = parallel\").\n\n# How much reflects: the Fresnel equations\nThese come from requiring the parts of the electric and magnetic fields along the surface to match on both sides.\n\n$r_s$ and $r_p$ are **amplitude** reflection coefficients: reflected field ÷ incoming field.\n$$r_s=\\frac{n_1\\cos\\theta_i-n_2\\cos\\theta_t}{n_1\\cos\\theta_i+n_2\\cos\\theta_t}$$\n$$r_p=\\frac{n_2\\cos\\theta_i-n_1\\cos\\theta_t}{n_2\\cos\\theta_i+n_1\\cos\\theta_t}$$\n\nThe **reflectance** (fraction of power reflected) is the square: $R_s=|r_s|^2$, $R_p=|r_p|^2$.\n\n:::tip Normal incidence (straight on, $\\theta_i=0$)\nBoth polarizations give the same answer:\n$$R=\\left(\\frac{n_1-n_2}{n_1+n_2}\\right)^2$$\nGlass in air ($n=1.5$): 4%. Fused silica at 1550 nm ($n=1.444$): 3.3%. Silicon ($n=3.48$): 31%.\n:::\n\n(Books disagree on the sign of $r_p$ because they draw the p field direction differently. The size $|r_p|$ is the same in every book.)\n\n# Brewster angle: p-light doesn't reflect\nAt one angle, $r_p=0$: all p-polarized light goes through.\n$$\\tan\\theta_B=\\frac{n_2}{n_1}$$\n- Air to glass ($n_2=1.5$): $\\theta_B=56.3°$.\n- Uses: Brewster windows on lasers (no reflection loss for p light), making polarized light by reflection.\n\n# Critical angle: total internal reflection (TIR)\nOnly when going from **high to low** index ($n_1>n_2$). Past the critical angle $\\theta_c$, nothing is transmitted:\n$$\\sin\\theta_c=\\frac{n_2}{n_1}$$\n- Glass to air: $\\theta_c=41.8°$.\n- Uses: optical fiber, prisms, and the Abbe refractometer (it measures index by finding this edge).\n\n# Power vs field\n$t$ is the **amplitude** transmission coefficient (transmitted field ÷ incoming field). $T$ is the **transmittance** (fraction of power transmitted):\n$$T=\\frac{n_2\\cos\\theta_t}{n_1\\cos\\theta_i}\\,|t|^2$$\nThe extra factor appears because power depends on the index and on how wide the beam is after bending. So $|t|$ can be bigger than 1, but power is always conserved: $R+T=1$.\n\n# Why this matters for your sample\nYour sample is a flat, uncoated slab, so each face reflects about 3.3%.\n- Some light bounces twice inside (back face, then front face) and leaves along with the main beam.\n- That weak extra beam interferes with the main one. The slab acts like a weak **Fabry–Pérot etalon** (two parallel reflectors).\n- Result: the measured phase wobbles by up to about $R\\approx0.033$ radians as the laser frequency changes. That's a few nanometers of optical path, an error you'll meet again in the metrology units.",
+     "key": "When light hits a boundary, the Fresnel equations tell you how much reflects. Straight on, R = ((n₁ − n₂)/(n₁ + n₂))², about 3.3% per face for your silica sample. Two special angles: Brewster (p-light doesn't reflect) and critical (total internal reflection).",
+     "symbols": [
+      [
+       "t",
+       "amplitude transmission coefficient: transmitted field ÷ incoming field"
+      ],
+      [
+       "T",
+       "transmittance: fraction of power transmitted"
+      ],
+      [
+       "R",
+       "reflectance: fraction of power reflected"
+      ]
+     ]
     }
    ],
    "questions": [
@@ -541,7 +563,14 @@
      "id": "lor-1",
      "title": "The Lorentz model",
      "minutes": 8,
-     "body": "# A damped spring for every resonance\nTreat a bound charge $q$ (mass $m$) as a damped oscillator driven by the local field:\n$$m\\ddot x+m\\gamma\\dot x+m\\omega_0^2x=qE\\,e^{-i\\omega t}.$$\nThe dipole per unit volume $P=Nqx$ gives\n$$\\tilde\\varepsilon_r(\\omega)=1+\\frac{\\omega_p^2}{\\omega_0^2-\\omega^2-i\\gamma\\omega},\\qquad \\omega_p^2=\\frac{Nq^2}{\\varepsilon_0m}.$$\nWith several resonances (electronic in the UV, ionic in the IR), add terms with **oscillator strengths** $f_j$.\n\n[[widget:lorentz]]\n\n## The four regions (Simmons & Potter, Fig. 3.5)\n1. **Below** $\\omega_0$: $n$ large and rising with frequency (**normal dispersion**), $\\kappa$ small → transparent.\n2. **At** $\\omega_0$: $\\kappa$ peaks (width $\\gamma$); $n$ falls with frequency (**anomalous dispersion**) → absorbing.\n3. **Just above** $\\omega_0$, up to $\\omega_L=\\sqrt{\\omega_0^2+\\omega_p^2}$: $\\varepsilon_1<0$, $n$ small, $\\kappa$ large → **strongly reflecting** (for ionic resonances this is the Reststrahlen band).\n4. **Far above**: $\\varepsilon_1\\to1$ from below, $n<1$ slightly, transparent again (X-rays).\n\n## Reading glass dispersion with it\nGlasses have electronic resonances near 8–12 eV (UV) and ionic (Si–O stretch) resonances near 9 µm (IR). 1550 nm sits between, in region 1 for the UV oscillators and **above** the IR oscillators, so $n$ is slowly falling with wavelength and the IR terms pull it down slightly. This is exactly the structure of the three-term Sellmeier fit for fused silica (poles at 68 nm, 116 nm and 9.9 µm).\n\n## Static limit\nAt $\\omega\\to0$ every oscillator contributes: $\\varepsilon(0)=1+\\sum\\omega_{pj}^2/\\omega_{0j}^2$. That's why $\\varepsilon(0)$ of an ionic crystal exceeds $n^2$ in the visible; the difference is the ionic polarizability."
+     "body": "# A damped spring for every resonance\nTreat a bound charge $q$ (mass $m$) as a damped oscillator driven by the local field:\n$$m\\ddot x+m\\gamma\\dot x+m\\omega_0^2x=qE\\,e^{-i\\omega t}.$$\nThe dipole per unit volume $P=Nqx$ gives\n$$\\tilde\\varepsilon_r(\\omega)=1+\\frac{\\omega_p^2}{\\omega_0^2-\\omega^2-i\\gamma\\omega},\\qquad \\omega_p^2=\\frac{Nq^2}{\\varepsilon_0m}.$$\nWith several resonances (electronic in the UV, ionic in the IR), add terms with **oscillator strengths** $f_j$.\n\n[[widget:lorentz]]\n\n## The four regions (Simmons & Potter, Fig. 3.5)\n1. **Below** $\\omega_0$: $n$ large and rising with frequency (**normal dispersion**), $\\kappa$ small → transparent.\n2. **At** $\\omega_0$: $\\kappa$ peaks (width $\\gamma$); $n$ falls with frequency (**anomalous dispersion**) → absorbing.\n3. **Just above** $\\omega_0$, up to $\\omega_L=\\sqrt{\\omega_0^2+\\omega_p^2}$: $\\varepsilon_1<0$, $n$ small, $\\kappa$ large → **strongly reflecting** (for ionic resonances this is the Reststrahlen band).\n4. **Far above**: $\\varepsilon_1\\to1$ from below, $n<1$ slightly, transparent again (X-rays).\n\n## Reading glass dispersion with it\nGlasses have electronic resonances near 8–12 eV (UV) and ionic (Si–O stretch) resonances near 9 µm (IR). 1550 nm sits between, in region 1 for the UV oscillators and **above** the IR oscillators, so $n$ is slowly falling with wavelength and the IR terms pull it down slightly. This is exactly the structure of the three-term Sellmeier fit for fused silica (poles at 68 nm, 116 nm and 9.9 µm).\n\n## Static limit\nAt $\\omega\\to0$ every oscillator contributes: $\\varepsilon(0)=1+\\sum\\omega_{pj}^2/\\omega_{0j}^2$. That's why $\\varepsilon(0)$ of an ionic crystal exceeds $n^2$ in the visible; the difference is the ionic polarizability.",
+     "symbols": [
+      [
+       "x",
+       "displacement of the bound charge from equilibrium"
+      ]
+     ],
+     "key": "Every resonance acts like a damped spring. Below a resonance the index rises with frequency; at it, light is absorbed; just above it, the material reflects. Glass at 1550 nm sits between its UV and IR resonances."
     }
    ],
    "questions": [
@@ -1052,7 +1081,18 @@
      "id": "local-1",
      "title": "From atoms to n: the local field",
      "minutes": 8,
-     "body": "# The field an atom actually feels\nIn a dense medium each dipole sees the applied field **plus** the field of its neighbors. For a cubic or isotropic arrangement the Lorentz cavity argument gives\n$$E_\\text{loc}=E+\\frac{P}{3\\varepsilon_0}.$$\nWith $P=N\\alpha E_\\text{loc}$ (α = polarizability per atom or ion) this yields the **Clausius–Mossotti** relation, or **Lorentz–Lorenz** at optical frequencies:\n$$\\frac{n^2-1}{n^2+2}=\\frac{N\\alpha}{3\\varepsilon_0}=\\frac{1}{3\\varepsilon_0}\\sum_jN_j\\alpha_j .$$\nWithout the local field you'd get $n^2-1=N\\alpha/\\varepsilon_0$, which is fine for gases but wrong for solids.\n\n## Molar refraction\nMultiply by the molar volume $M/\\rho$:\n$$R_m=\\frac{M}{\\rho}\\,\\frac{n^2-1}{n^2+2}=\\frac{N_A\\alpha}{3\\varepsilon_0}.$$\n$R_m$ depends only on the polarizability, so it is roughly **additive** over the ions in a glass (Appendix 3B of Simmons & Potter). This is how glass makers predict index from composition.\n\n## Who sets the index\nPauling polarizabilities (units of $10^{-30}\\ \\text{m}^3$, sodium D): O²⁻ 3.88, F⁻ 1.04, S²⁻ 10.2, Si⁴⁺ 0.016, Na⁺ 0.18, Ba²⁺ 1.55, La³⁺ 1.04, Cs⁺ 2.42. **Anions dominate**:\n- Oxides are higher index than fluorides (CaF₂ 1.43, MgF₂ 1.38).\n- Chalcogenides (S, Se, Te) are high index (2.2–2.8).\n- Among cations, heavy, polarizable ones (Pb, La, Ba, Ti, Nb) raise index and dispersion.\n- **Non-bridging oxygens** (created by modifiers like Na₂O) are more polarizable than bridging ones, so modifiers raise $n$.\n\n## Density and index\nAt fixed polarizability, $L\\equiv(n^2-1)/(n^2+2)\\propto\\rho$. Differentiating,\n$$\\delta n=\\frac{(n^2-1)(n^2+2)}{6n}\\,\\frac{\\delta\\rho}{\\rho}.$$\nFor $n=1.5$ the prefactor is 0.59: a 1% density change moves the index by about 0.006. This is the link used to explain the **index drop after fast cooling** (glass unit) and half of the **thermo-optic coefficient** (dn/dT unit)."
+     "body": "# The field an atom actually feels\nIn a dense medium each dipole sees the applied field **plus** the field of its neighbors. For a cubic or isotropic arrangement the Lorentz cavity argument gives\n$$E_\\text{loc}=E+\\frac{P}{3\\varepsilon_0}.$$\nWith $P=N\\alpha E_\\text{loc}$ (α = polarizability per atom or ion) this yields the **Clausius–Mossotti** relation, or **Lorentz–Lorenz** at optical frequencies:\n$$\\frac{n^2-1}{n^2+2}=\\frac{N\\alpha}{3\\varepsilon_0}=\\frac{1}{3\\varepsilon_0}\\sum_jN_j\\alpha_j .$$\nWithout the local field you'd get $n^2-1=N\\alpha/\\varepsilon_0$, which is fine for gases but wrong for solids.\n\n## Molar refraction\nMultiply by the molar volume $M/\\rho$:\n$$R_m=\\frac{M}{\\rho}\\,\\frac{n^2-1}{n^2+2}=\\frac{N_A\\alpha}{3\\varepsilon_0}.$$\n$R_m$ depends only on the polarizability, so it is roughly **additive** over the ions in a glass (Appendix 3B of Simmons & Potter). This is how glass makers predict index from composition.\n\n## Who sets the index\nPauling polarizabilities (units of $10^{-30}\\ \\text{m}^3$, sodium D): O²⁻ 3.88, F⁻ 1.04, S²⁻ 10.2, Si⁴⁺ 0.016, Na⁺ 0.18, Ba²⁺ 1.55, La³⁺ 1.04, Cs⁺ 2.42. **Anions dominate**:\n- Oxides are higher index than fluorides (CaF₂ 1.43, MgF₂ 1.38).\n- Chalcogenides (S, Se, Te) are high index (2.2–2.8).\n- Among cations, heavy, polarizable ones (Pb, La, Ba, Ti, Nb) raise index and dispersion.\n- **Non-bridging oxygens** (created by modifiers like Na₂O) are more polarizable than bridging ones, so modifiers raise $n$.\n\n## Density and index\nAt fixed polarizability, $L\\equiv(n^2-1)/(n^2+2)\\propto\\rho$. Differentiating,\n$$\\delta n=\\frac{(n^2-1)(n^2+2)}{6n}\\,\\frac{\\delta\\rho}{\\rho}.$$\nFor $n=1.5$ the prefactor is 0.59: a 1% density change moves the index by about 0.006. This is the link used to explain the **index drop after fast cooling** (glass unit) and half of the **thermo-optic coefficient** (dn/dT unit).",
+     "symbols": [
+      [
+       "\\alpha",
+       "polarizability of one atom or ion (dipole per unit local field)"
+      ],
+      [
+       "E_\\text{loc}",
+       "local field: the field an atom actually feels, applied field plus neighbors"
+      ]
+     ],
+     "key": "Each atom feels its neighbors' fields too, which gives Lorentz–Lorenz: (n²−1)/(n²+2) ∝ density × polarizability. Anions (oxygen) set most of the index, and density changes move the index."
     }
    ],
    "questions": [
@@ -1178,7 +1218,14 @@
      "id": "kk-1",
      "title": "Causality ties n to absorption",
      "minutes": 7,
-     "body": "# The relations\nBecause the response $\\chi(t)$ is real and **causal** ($\\chi(t<0)=0$), $\\chi(\\omega)$ is analytic in the upper half plane. Cauchy's theorem then gives\n$$n(\\omega)-1=\\frac{2}{\\pi}\\,\\mathcal P\\!\\int_0^\\infty\\frac{\\omega'\\kappa(\\omega')}{\\omega'^2-\\omega^2}\\,d\\omega',$$\nand a matching relation for $\\kappa$ from $n$ (or for $\\varepsilon_1,\\varepsilon_2$).\n\n## What it tells you physically\n- The index at a transparent frequency is **set by absorption elsewhere**, weighted by $1/(\\omega'^2-\\omega^2)$: absorption at higher frequency raises $n$; absorption at lower frequency lowers it. The **nearest strong absorption dominates**. For glass in the visible/NIR that's the UV edge.\n- So the index can change for two reasons (Fotheringham et al. 2008): **more absorbers per volume** (density), or **the absorption moving** (chemistry, band-gap shift). In their molding study the UV edge did not move, so the index drop was a pure density (fictive temperature) effect.\n- Temperature: the UV edge shifts red as $T$ rises, raising $n$; that's the electronic part of $dn/dT$.\n\n## Sum rules\n$$\\int_0^\\infty\\omega\\,\\varepsilon_2(\\omega)\\,d\\omega=\\frac{\\pi}{2}\\omega_p^2,$$\nfixed by the total electron density: absorption can move around in frequency but its weighted total cannot change.\n\n## Practical uses\n- Reflectance-only data → phase via KK → $n,\\kappa$ (needs extrapolation of $R$ beyond the measured range).\n- Checking a Sellmeier fit: poles must sit where the material actually absorbs."
+     "body": "# The relations\nBecause the response $\\chi(t)$ is real and **causal** ($\\chi(t<0)=0$), $\\chi(\\omega)$ is analytic in the upper half plane. Cauchy's theorem then gives\n$$n(\\omega)-1=\\frac{2}{\\pi}\\,\\mathcal P\\!\\int_0^\\infty\\frac{\\omega'\\kappa(\\omega')}{\\omega'^2-\\omega^2}\\,d\\omega',$$\nand a matching relation for $\\kappa$ from $n$ (or for $\\varepsilon_1,\\varepsilon_2$).\n\n## What it tells you physically\n- The index at a transparent frequency is **set by absorption elsewhere**, weighted by $1/(\\omega'^2-\\omega^2)$: absorption at higher frequency raises $n$; absorption at lower frequency lowers it. The **nearest strong absorption dominates**. For glass in the visible/NIR that's the UV edge.\n- So the index can change for two reasons (Fotheringham et al. 2008): **more absorbers per volume** (density), or **the absorption moving** (chemistry, band-gap shift). In their molding study the UV edge did not move, so the index drop was a pure density (fictive temperature) effect.\n- Temperature: the UV edge shifts red as $T$ rises, raising $n$; that's the electronic part of $dn/dT$.\n\n## Sum rules\n$$\\int_0^\\infty\\omega\\,\\varepsilon_2(\\omega)\\,d\\omega=\\frac{\\pi}{2}\\omega_p^2,$$\nfixed by the total electron density: absorption can move around in frequency but its weighted total cannot change.\n\n## Practical uses\n- Reflectance-only data → phase via KK → $n,\\kappa$ (needs extrapolation of $R$ beyond the measured range).\n- Checking a Sellmeier fit: poles must sit where the material actually absorbs.",
+     "symbols": [
+      [
+       "\\mathcal P",
+       "principal value of the integral (skip the singular point symmetrically)"
+      ]
+     ],
+     "key": "Causality links index and absorption: the index at a transparent wavelength is set by absorption somewhere else, mostly the nearest strong edge. An index change needs a density change or a moving absorption edge."
     }
    ],
    "questions": [
@@ -1566,7 +1613,22 @@
      "id": "disp-1",
      "title": "Fitting n(λ)",
      "minutes": 8,
-     "body": "# Sellmeier: Lorentz terms in disguise\nFar from resonance each Lorentz term is real, giving\n$$n^2(\\lambda)=1+\\sum_j\\frac{B_j\\lambda^2}{\\lambda^2-C_j^2}.$$\nFused silica (Malitson 1965, 0.21–3.71 µm):\n\n| $B_j$ | $C_j$ (µm) |\n|---|---|\n| 0.6961663 | 0.0684043 |\n| 0.4079426 | 0.1162414 |\n| 0.8974794 | 9.896161 |\n\nThis gives $n=1.458462$ (587.6 nm), $1.444024$ (1550 nm). (Watch for typos: the course notes print 0.8774794 for $B_3$; the published value is 0.8974794.)\n\n## Other forms\n- **Cauchy:** $n=A+B/\\lambda^2+C/\\lambda^4$; fine for a narrow visible range, poor near the IR.\n- **Schott (power series):** $n^2=a_0+a_1\\lambda^2+a_2\\lambda^{-2}+\\dots$ (older catalogs); now Schott publishes Sellmeier.\n- **Herzberger:** $n=A+BL+CL^2+D\\lambda^2+E\\lambda^4$, $L=1/(\\lambda^2-0.028)$; used for IR crystals.\n- **Temperature-dependent Sellmeier** (Leviton & Frey, NASA CHARMS): $B_j(T)$, $C_j(T)$ as polynomials in $T$ for cryogenic use.\n\n**Accuracy reality check:** a catalog Sellmeier describes the **melt average** at a standard annealing rate, typically to a few $10^{-6}$ residual for the fit itself, but your piece can differ by $10^{-5}$–$10^{-4}$ because of melt and thermal history. For $10^{-6}$-level work you measure your sample; a published fit only gives the shape.\n\n## Abbe number and the glass map\n$$\\nu_d=\\frac{n_d-1}{n_F-n_C},\\quad d=587.6,\\ F=486.1,\\ C=656.3\\ \\text{nm}.$$\nHigh $\\nu_d$ = low dispersion. Crowns: $\\nu_d\\gtrsim50$–55; flints below. Fused silica 67.8, BK7 64.2, CaF₂ 94.9, SF glasses ~20–30. A six-digit glass code $abcdef$ means $n_d=1.abc$, $\\nu_d=de.f$ (BK7 = 517642). Partial dispersion ratios $P_{g,F}$ matter for apochromats.\n\n## GVD\n$\\beta_2=\\frac{\\lambda^3}{2\\pi c^2}\\frac{d^2n}{d\\lambda^2}$; fiber people use $D=-\\frac{\\lambda}{c}\\frac{d^2n}{d\\lambda^2}$. Bulk silica: zero at 1.27 µm, $D\\approx+22$ ps/(nm·km) at 1550 nm.\n\n## Why dispersion matters for your measurement\nScanning methods return group quantities; converting to phase index uses $n=n_g+\\lambda\\,dn/d\\lambda$, so **an error in the assumed slope $dn/d\\lambda$ becomes an error in $n$** at the level of $\\lambda\\,\\delta(dn/d\\lambda)$."
+     "body": "# Sellmeier: Lorentz terms in disguise\nFar from resonance each Lorentz term is real, giving\n$$n^2(\\lambda)=1+\\sum_j\\frac{B_j\\lambda^2}{\\lambda^2-C_j^2}.$$\nFused silica (Malitson 1965, 0.21–3.71 µm):\n\n| $B_j$ | $C_j$ (µm) |\n|---|---|\n| 0.6961663 | 0.0684043 |\n| 0.4079426 | 0.1162414 |\n| 0.8974794 | 9.896161 |\n\nThis gives $n=1.458462$ (587.6 nm), $1.444024$ (1550 nm). (Watch for typos: the course notes print 0.8774794 for $B_3$; the published value is 0.8974794.)\n\n## Other forms\n- **Cauchy:** $n=A+B/\\lambda^2+C/\\lambda^4$; fine for a narrow visible range, poor near the IR.\n- **Schott (power series):** $n^2=a_0+a_1\\lambda^2+a_2\\lambda^{-2}+\\dots$ (older catalogs); now Schott publishes Sellmeier.\n- **Herzberger:** $n=A+BL+CL^2+D\\lambda^2+E\\lambda^4$, $L=1/(\\lambda^2-0.028)$; used for IR crystals.\n- **Temperature-dependent Sellmeier** (Leviton & Frey, NASA CHARMS): $B_j(T)$, $C_j(T)$ as polynomials in $T$ for cryogenic use.\n\n**Accuracy reality check:** a catalog Sellmeier describes the **melt average** at a standard annealing rate, typically to a few $10^{-6}$ residual for the fit itself, but your piece can differ by $10^{-5}$–$10^{-4}$ because of melt and thermal history. For $10^{-6}$-level work you measure your sample; a published fit only gives the shape.\n\n## Abbe number and the glass map\n$$\\nu_d=\\frac{n_d-1}{n_F-n_C},\\quad d=587.6,\\ F=486.1,\\ C=656.3\\ \\text{nm}.$$\nHigh $\\nu_d$ = low dispersion. Crowns: $\\nu_d\\gtrsim50$–55; flints below. Fused silica 67.8, BK7 64.2, CaF₂ 94.9, SF glasses ~20–30. A six-digit glass code $abcdef$ means $n_d=1.abc$, $\\nu_d=de.f$ (BK7 = 517642). Partial dispersion ratios $P_{g,F}$ matter for apochromats.\n\n## GVD\n$\\beta_2=\\frac{\\lambda^3}{2\\pi c^2}\\frac{d^2n}{d\\lambda^2}$; fiber people use $D=-\\frac{\\lambda}{c}\\frac{d^2n}{d\\lambda^2}$. Bulk silica: zero at 1.27 µm, $D\\approx+22$ ps/(nm·km) at 1550 nm.\n\n## Why dispersion matters for your measurement\nScanning methods return group quantities; converting to phase index uses $n=n_g+\\lambda\\,dn/d\\lambda$, so **an error in the assumed slope $dn/d\\lambda$ becomes an error in $n$** at the level of $\\lambda\\,\\delta(dn/d\\lambda)$.",
+     "symbols": [
+      [
+       "D",
+       "fiber dispersion parameter, ps/(nm·km)"
+      ],
+      [
+       "A",
+       "Cauchy constant term"
+      ],
+      [
+       "F",
+       "the hydrogen F spectral line, 486.1 nm"
+      ]
+     ],
+     "key": "Sellmeier fits describe n(λ) with a few resonance terms. The Abbe number measures dispersion. A catalog fit gives the shape, but your piece can be off by 10⁻⁵ or more, so measure your own sample."
     }
    ],
    "questions": [
@@ -2505,7 +2567,18 @@
      "id": "abs-1",
      "title": "What bounds the window",
      "minutes": 8,
-     "body": "# Two walls and some dirt\nEvery insulator is transparent between two intrinsic edges:\n\n**UV (electronic) edge.** Photons excite electrons across the gap (or to excitons). Below the gap the absorption falls exponentially, the **Urbach tail**,\n$$\\alpha(E)=\\alpha_0\\exp\\!\\left[\\frac{E-E_0}{E_U}\\right],$$\nwhose width $E_U$ grows with temperature and disorder (glasses have broader tails than crystals). Silica's edge is near 155–160 nm (≈8 eV); impurities and defects (oxygen-deficient centers, Fe, Ti) pull it to longer wavelength.\n\n**IR (multiphonon) edge.** The fundamental lattice vibrations absorb strongly (Si–O stretch ≈9 µm). Overtones and combinations give an absorption that decays roughly exponentially toward shorter wavelength. **Light atoms and strong bonds push the edge to shorter wavelength** (oxides); heavy atoms and weak bonds push it out (fluorides ~7–10 µm, chalcogenides 12–20 µm, Ge, ZnSe). Fused silica becomes unusable beyond about 3.5 µm.\n\n**Extrinsic absorption.** In silica the big one is **OH**: fundamental at 2.73 µm, overtones at 1.38 µm and 0.95 µm, combination near 2.2 µm. Transition metals (Fe²⁺ broad band near 1 µm, Cu²⁺, Cr³⁺) color glass. At 1550 nm, OH has little direct effect but **OH content correlates with grade, and grade changes the index** at the $10^{-5}$ level.\n\n**Scattering.** Density and composition fluctuations frozen in at the fictive temperature give **Rayleigh scattering** $\\propto\\lambda^{-4}$. Lower $T_f$ means less scattering. With the IR tail this sets the 0.15–0.2 dB/km fiber minimum near 1550 nm. Bubbles, inclusions, pores (in ceramics) and crystallites give Mie scattering, much less wavelength dependent.\n\n## Photon energy at 1550 nm\n$E=1240/1550\\ \\text{eV}=0.80$ eV. Anything with a gap above ~0.9 eV is transparent (Si 1.12 eV, GaAs 1.42 eV, ZnSe 2.7 eV, sapphire, silica). **Germanium is not:** its direct gap at Γ is ≈0.80 eV, so it absorbs strongly at 1550 nm and is a 2–14 µm material.\n\n## A 1550 nm materials menu\n| Material | n (1550) | note |\n|---|---|---|\n| Fused silica | 1.444 | isotropic, low CTE, cheap, well studied cryogenically |\n| N-BK7 | 1.501 | absorbs beyond ~2 µm |\n| CaF₂ | 1.426 | cubic, low n, stress-birefringent, soft |\n| Sapphire | 1.746 / 1.738 | uniaxial, hard, high thermal conductivity |\n| Silicon | 3.48 | dn/dT ≈ 1.8×10⁻⁴ K⁻¹, 31% reflection per face |\n| ZnSe | ≈2.47 | cubic, IR window to 20 µm |"
+     "body": "# Two walls and some dirt\nEvery insulator is transparent between two intrinsic edges:\n\n**UV (electronic) edge.** Photons excite electrons across the gap (or to excitons). Below the gap the absorption falls exponentially, the **Urbach tail**,\n$$\\alpha(E)=\\alpha_0\\exp\\!\\left[\\frac{E-E_0}{E_U}\\right],$$\nwhose width $E_U$ grows with temperature and disorder (glasses have broader tails than crystals). Silica's edge is near 155–160 nm (≈8 eV); impurities and defects (oxygen-deficient centers, Fe, Ti) pull it to longer wavelength.\n\n**IR (multiphonon) edge.** The fundamental lattice vibrations absorb strongly (Si–O stretch ≈9 µm). Overtones and combinations give an absorption that decays roughly exponentially toward shorter wavelength. **Light atoms and strong bonds push the edge to shorter wavelength** (oxides); heavy atoms and weak bonds push it out (fluorides ~7–10 µm, chalcogenides 12–20 µm, Ge, ZnSe). Fused silica becomes unusable beyond about 3.5 µm.\n\n**Extrinsic absorption.** In silica the big one is **OH**: fundamental at 2.73 µm, overtones at 1.38 µm and 0.95 µm, combination near 2.2 µm. Transition metals (Fe²⁺ broad band near 1 µm, Cu²⁺, Cr³⁺) color glass. At 1550 nm, OH has little direct effect but **OH content correlates with grade, and grade changes the index** at the $10^{-5}$ level.\n\n**Scattering.** Density and composition fluctuations frozen in at the fictive temperature give **Rayleigh scattering** $\\propto\\lambda^{-4}$. Lower $T_f$ means less scattering. With the IR tail this sets the 0.15–0.2 dB/km fiber minimum near 1550 nm. Bubbles, inclusions, pores (in ceramics) and crystallites give Mie scattering, much less wavelength dependent.\n\n## Photon energy at 1550 nm\n$E=1240/1550\\ \\text{eV}=0.80$ eV. Anything with a gap above ~0.9 eV is transparent (Si 1.12 eV, GaAs 1.42 eV, ZnSe 2.7 eV, sapphire, silica). **Germanium is not:** its direct gap at Γ is ≈0.80 eV, so it absorbs strongly at 1550 nm and is a 2–14 µm material.\n\n## A 1550 nm materials menu\n| Material | n (1550) | note |\n|---|---|---|\n| Fused silica | 1.444 | isotropic, low CTE, cheap, well studied cryogenically |\n| N-BK7 | 1.501 | absorbs beyond ~2 µm |\n| CaF₂ | 1.426 | cubic, low n, stress-birefringent, soft |\n| Sapphire | 1.746 / 1.738 | uniaxial, hard, high thermal conductivity |\n| Silicon | 3.48 | dn/dT ≈ 1.8×10⁻⁴ K⁻¹, 31% reflection per face |\n| ZnSe | ≈2.47 | cubic, IR window to 20 µm |",
+     "symbols": [
+      [
+       "\\alpha",
+       "absorption coefficient (cm⁻¹)"
+      ],
+      [
+       "E",
+       "photon energy (eV)"
+      ]
+     ],
+     "key": "Every transparent material has two walls: the UV electronic edge and the IR vibration edge, plus impurity bands (OH in silica) and scattering. At 1550 nm (0.80 eV), Ge absorbs but Si, GaAs and silica don't."
     }
    ],
    "questions": [
@@ -2631,7 +2704,8 @@
      "id": "phon-1",
      "title": "Lattice vibrations and light",
      "minutes": 8,
-     "body": "# Ionic resonances\nIn an ionic or polar crystal the **transverse optical (TO)** phonon at $\\omega_T$ couples to light; it is a Lorentz oscillator in the IR:\n$$\\varepsilon(\\omega)=\\varepsilon_\\infty+\\frac{(\\varepsilon_s-\\varepsilon_\\infty)\\,\\omega_T^2}{\\omega_T^2-\\omega^2-i\\gamma\\omega}.$$\n$\\varepsilon_\\infty$ is the electronic part ($=n^2$ well above the phonons, e.g. in the NIR); $\\varepsilon_s$ is the static value including ionic polarization.\n\n- **Reststrahlen band:** between $\\omega_T$ and $\\omega_L$, $\\varepsilon<0$ and reflectance is near 1 (NaCl at ~60 µm; SiO₂ near 9 µm).\n- **Lyddane–Sachs–Teller:** $\\omega_L^2/\\omega_T^2=\\varepsilon_s/\\varepsilon_\\infty$.\n- **Phonon-polariton:** near $\\omega_T$ light and the TO phonon mix; no propagating mode exists inside the Reststrahlen gap.\n\n## Why this matters at 1550 nm\nThe IR oscillators still contribute to $n$ at 1550 nm (third Sellmeier pole of silica at 9.9 µm), and their strength and position change with temperature. Their tail is part of why $n(T)$ and $dn/d\\lambda$ change on cooling.\n\n## Debye relaxation\nPermanent dipoles (polar liquids like water) don't resonate; they **relax**:\n$$\\varepsilon(\\omega)=\\varepsilon_\\infty+\\frac{\\varepsilon_s-\\varepsilon_\\infty}{1-i\\omega\\tau}.$$\nLoss peaks at $\\omega\\tau=1$ (water, $\\tau\\approx8$ ps → ~19 GHz). This is a microwave effect, but adsorbed water on optics and humidity in air both matter for index work in air.\n\n## Raman as a materials probe\nRaman spectra fingerprint structure: silica's D1 (≈490 cm⁻¹) and D2 (≈605 cm⁻¹) bands come from 4- and 3-membered rings and **grow with fictive temperature**, so Raman can estimate $T_f$ of a silica sample. Crystalline phases, stress (peak shifts) and composition also show up."
+     "body": "# Ionic resonances\nIn an ionic or polar crystal the **transverse optical (TO)** phonon at $\\omega_T$ couples to light; it is a Lorentz oscillator in the IR:\n$$\\varepsilon(\\omega)=\\varepsilon_\\infty+\\frac{(\\varepsilon_s-\\varepsilon_\\infty)\\,\\omega_T^2}{\\omega_T^2-\\omega^2-i\\gamma\\omega}.$$\n$\\varepsilon_\\infty$ is the electronic part ($=n^2$ well above the phonons, e.g. in the NIR); $\\varepsilon_s$ is the static value including ionic polarization.\n\n- **Reststrahlen band:** between $\\omega_T$ and $\\omega_L$, $\\varepsilon<0$ and reflectance is near 1 (NaCl at ~60 µm; SiO₂ near 9 µm).\n- **Lyddane–Sachs–Teller:** $\\omega_L^2/\\omega_T^2=\\varepsilon_s/\\varepsilon_\\infty$.\n- **Phonon-polariton:** near $\\omega_T$ light and the TO phonon mix; no propagating mode exists inside the Reststrahlen gap.\n\n## Why this matters at 1550 nm\nThe IR oscillators still contribute to $n$ at 1550 nm (third Sellmeier pole of silica at 9.9 µm), and their strength and position change with temperature. Their tail is part of why $n(T)$ and $dn/d\\lambda$ change on cooling.\n\n## Debye relaxation\nPermanent dipoles (polar liquids like water) don't resonate; they **relax**:\n$$\\varepsilon(\\omega)=\\varepsilon_\\infty+\\frac{\\varepsilon_s-\\varepsilon_\\infty}{1-i\\omega\\tau}.$$\nLoss peaks at $\\omega\\tau=1$ (water, $\\tau\\approx8$ ps → ~19 GHz). This is a microwave effect, but adsorbed water on optics and humidity in air both matter for index work in air.\n\n## Raman as a materials probe\nRaman spectra fingerprint structure: silica's D1 (≈490 cm⁻¹) and D2 (≈605 cm⁻¹) bands come from 4- and 3-membered rings and **grow with fictive temperature**, so Raman can estimate $T_f$ of a silica sample. Crystalline phases, stress (peak shifts) and composition also show up.",
+     "key": "Ions vibrating in the crystal are IR resonances. Between the TO and LO frequencies the crystal reflects strongly. Raman spectra fingerprint structure, even the fictive temperature of silica."
     }
    ],
    "questions": [
@@ -3293,7 +3367,8 @@
      "id": "semi-1",
      "title": "Band-edge optics",
      "minutes": 8,
-     "body": "# Absorption near the gap (Fox ch. 3–4)\n- **Direct gap** (GaAs, InP, Ge at Γ): $\\alpha\\propto\\sqrt{\\hbar\\omega-E_g}$, rising to ~$10^4$ cm⁻¹ within tens of meV.\n- **Indirect gap** (Si, Ge's lowest gap, GaP): needs a phonon, $\\alpha\\propto(\\hbar\\omega-E_g\\pm\\hbar\\Omega)^2$, weak (~$10$–$10^3$ cm⁻¹). Si absorbs weakly out to ~1.1 µm and is transparent at 1550 nm.\n- **Excitons:** bound electron–hole pairs, hydrogenic $E_b=13.6\\ \\text{eV}\\,\\mu^*/(m_0\\varepsilon_r^2)$ (GaAs ≈5 meV), sharpen the edge and dominate in wide-gap and organic materials (Frenkel excitons).\n- **Temperature:** the gap shrinks as $T$ rises (Varshni), moving the edge red. By Kramers–Kronig this **raises $n$** below the gap, which is why small-gap materials have large positive $dn/dT$ (Si ≈1.8×10⁻⁴ K⁻¹, Ge ≈4×10⁻⁴ K⁻¹ in the IR).\n\n## Carriers change the index\nFree carriers add a Drude term: $\\Delta\\varepsilon=-\\omega_p^2/\\omega^2$, so the index **drops** with carrier density and long-wavelength absorption rises ($\\propto\\lambda^2$ classically). In silicon at 1550 nm (Soref–Bennett):\n$$\\Delta n\\approx-8.8\\times10^{-22}\\Delta N_e-8.5\\times10^{-18}(\\Delta N_h)^{0.8}\\quad(\\text{cm}^{-3}).$$\nBand filling (Burstein–Moss) and band-gap shrinkage also shift $n$ near the edge.\n\n## Index and gap trend\nSmaller gap → resonances closer → larger $n$ below the gap (Si 3.48, Ge 4.0, GaAs 3.37 at 1.55 µm; ZnSe 2.47; diamond 2.39). Empirical rules (Moss, Ravindra) capture the trend but not to better than ~10%."
+     "body": "# Absorption near the gap (Fox ch. 3–4)\n- **Direct gap** (GaAs, InP, Ge at Γ): $\\alpha\\propto\\sqrt{\\hbar\\omega-E_g}$, rising to ~$10^4$ cm⁻¹ within tens of meV.\n- **Indirect gap** (Si, Ge's lowest gap, GaP): needs a phonon, $\\alpha\\propto(\\hbar\\omega-E_g\\pm\\hbar\\Omega)^2$, weak (~$10$–$10^3$ cm⁻¹). Si absorbs weakly out to ~1.1 µm and is transparent at 1550 nm.\n- **Excitons:** bound electron–hole pairs, hydrogenic $E_b=13.6\\ \\text{eV}\\,\\mu^*/(m_0\\varepsilon_r^2)$ (GaAs ≈5 meV), sharpen the edge and dominate in wide-gap and organic materials (Frenkel excitons).\n- **Temperature:** the gap shrinks as $T$ rises (Varshni), moving the edge red. By Kramers–Kronig this **raises $n$** below the gap, which is why small-gap materials have large positive $dn/dT$ (Si ≈1.8×10⁻⁴ K⁻¹, Ge ≈4×10⁻⁴ K⁻¹ in the IR).\n\n## Carriers change the index\nFree carriers add a Drude term: $\\Delta\\varepsilon=-\\omega_p^2/\\omega^2$, so the index **drops** with carrier density and long-wavelength absorption rises ($\\propto\\lambda^2$ classically). In silicon at 1550 nm (Soref–Bennett):\n$$\\Delta n\\approx-8.8\\times10^{-22}\\Delta N_e-8.5\\times10^{-18}(\\Delta N_h)^{0.8}\\quad(\\text{cm}^{-3}).$$\nBand filling (Burstein–Moss) and band-gap shrinkage also shift $n$ near the edge.\n\n## Index and gap trend\nSmaller gap → resonances closer → larger $n$ below the gap (Si 3.48, Ge 4.0, GaAs 3.37 at 1.55 µm; ZnSe 2.47; diamond 2.39). Empirical rules (Moss, Ravindra) capture the trend but not to better than ~10%.",
+     "key": "Near the band gap, direct-gap materials absorb strongly and indirect-gap ones weakly. The gap shrinks as temperature rises, which is why silicon's dn/dT is 20 times silica's. Free carriers lower the index."
     }
    ],
    "questions": [
@@ -3630,7 +3705,14 @@
      "id": "metal-1",
      "title": "Drude in brief",
      "minutes": 6,
-     "body": "# Free electrons: a Lorentz oscillator with no spring\nSet $\\omega_0=0$:\n$$\\tilde\\varepsilon(\\omega)=\\varepsilon_\\infty-\\frac{\\omega_p^2}{\\omega^2+i\\gamma\\omega},\\qquad \\omega_p^2=\\frac{Ne^2}{\\varepsilon_0m^*}.$$\n- Below $\\omega_p$: $\\varepsilon_1<0$, high reflectance (metals, UV $\\omega_p$ ~9–15 eV).\n- Above $\\omega_p$: transparent (alkali metals in the UV; ITO and doped semiconductors in the NIR, which is why ITO is clear in the visible but reflects in the IR).\n- **Skin depth** $\\delta=c/(\\omega\\kappa)$, tens of nm for metals in the visible. Mirrors, coatings and the metal parts of your cryostat all live here.\n- Interband transitions break the simple model (gold's color, copper's edge).\n- **Surface plasmons** exist at metal–dielectric interfaces where $\\varepsilon_m<-\\varepsilon_d$; they confine light below the diffraction limit and sense index changes ($\\sim10^{-6}$ RIU in SPR sensors)."
+     "body": "# Free electrons: a Lorentz oscillator with no spring\nSet $\\omega_0=0$:\n$$\\tilde\\varepsilon(\\omega)=\\varepsilon_\\infty-\\frac{\\omega_p^2}{\\omega^2+i\\gamma\\omega},\\qquad \\omega_p^2=\\frac{Ne^2}{\\varepsilon_0m^*}.$$\n- Below $\\omega_p$: $\\varepsilon_1<0$, high reflectance (metals, UV $\\omega_p$ ~9–15 eV).\n- Above $\\omega_p$: transparent (alkali metals in the UV; ITO and doped semiconductors in the NIR, which is why ITO is clear in the visible but reflects in the IR).\n- **Skin depth** $\\delta=c/(\\omega\\kappa)$, tens of nm for metals in the visible. Mirrors, coatings and the metal parts of your cryostat all live here.\n- Interband transitions break the simple model (gold's color, copper's edge).\n- **Surface plasmons** exist at metal–dielectric interfaces where $\\varepsilon_m<-\\varepsilon_d$; they confine light below the diffraction limit and sense index changes ($\\sim10^{-6}$ RIU in SPR sensors).",
+     "symbols": [
+      [
+       "\\delta",
+       "skin depth: how far the field penetrates into the metal"
+      ]
+     ],
+     "key": "Free electrons are an oscillator with no spring: below the plasma frequency the material reflects, above it it transmits. That's why metals mirror and ITO is clear in the visible."
     }
    ],
    "questions": [
@@ -4308,7 +4390,8 @@
      "id": "aniso-1",
      "title": "When n depends on direction",
      "minutes": 8,
-     "body": "# The index ellipsoid\nIn a crystal $\\mathbf D=\\varepsilon_0\\boldsymbol\\varepsilon\\mathbf E$ with a symmetric tensor. In principal axes, the **indicatrix**\n$$\\frac{x^2}{n_x^2}+\\frac{y^2}{n_y^2}+\\frac{z^2}{n_z^2}=1$$\ngives the two allowed indices for any propagation direction (the axes of the ellipse cut perpendicular to $\\mathbf k$).\n- **Cubic** crystals and glasses: isotropic (CaF₂, YAG, spinel, ZnSe, fused silica).\n- **Uniaxial** (tetragonal, hexagonal, trigonal): $n_o$, $n_e$. Quartz $\\Delta n=n_e-n_o\\approx+0.009$ (visible; ≈0.0085 at 1550 nm); sapphire ≈ −0.008; calcite ≈ −0.17; LiNbO₃ ≈ −0.08.\n- **Biaxial**: three different indices.\n\n## Stress-induced birefringence (photoelasticity)\nStress makes an isotropic solid uniaxial along the stress axis:\n$$\\Delta n=K\\,\\sigma,\\qquad \\text{OPD}=K\\sigma L.$$\n$K$ = stress-optic coefficient, in Brewsters (1 B = $10^{-12}\\ \\text{Pa}^{-1}$): fused silica ≈3.5 B, N-BK7 ≈2.8 B, SF glasses lower (some lead glasses near 0). Glass makers quote residual stress birefringence in **nm/cm** (OPD per cm of path): precision-annealed glass is a few nm/cm.\n\n**Why you care:** 5 nm/cm through a 1 cm sample is 5 nm of polarization-dependent path. For one polarization that's an index error of $5\\times10^{-7}$. Mounting stress and thermal gradients on cooldown add more. So: stress-free mounts, polarization-controlled light, and a birefringence check of the sample between crossed polarizers.\n\n## Chirality and magneto-optics\n- **Optical activity** (crystalline quartz, sugars): $\\theta=\\pi(n_L-n_R)L/\\lambda$; quartz rotates ≈21.7°/mm at 589 nm. Fused silica has none.\n- **Faraday rotation**: $\\theta=VBL$, nonreciprocal (doesn't undo on reflection), so isolators work. Silica's Verdet constant is small (≈0.6 rad/(T·m) at 1550 nm); TGG and YIG are large."
+     "body": "# The index ellipsoid\nIn a crystal $\\mathbf D=\\varepsilon_0\\boldsymbol\\varepsilon\\mathbf E$ with a symmetric tensor. In principal axes, the **indicatrix**\n$$\\frac{x^2}{n_x^2}+\\frac{y^2}{n_y^2}+\\frac{z^2}{n_z^2}=1$$\ngives the two allowed indices for any propagation direction (the axes of the ellipse cut perpendicular to $\\mathbf k$).\n- **Cubic** crystals and glasses: isotropic (CaF₂, YAG, spinel, ZnSe, fused silica).\n- **Uniaxial** (tetragonal, hexagonal, trigonal): $n_o$, $n_e$. Quartz $\\Delta n=n_e-n_o\\approx+0.009$ (visible; ≈0.0085 at 1550 nm); sapphire ≈ −0.008; calcite ≈ −0.17; LiNbO₃ ≈ −0.08.\n- **Biaxial**: three different indices.\n\n## Stress-induced birefringence (photoelasticity)\nStress makes an isotropic solid uniaxial along the stress axis:\n$$\\Delta n=K\\,\\sigma,\\qquad \\text{OPD}=K\\sigma L.$$\n$K$ = stress-optic coefficient, in Brewsters (1 B = $10^{-12}\\ \\text{Pa}^{-1}$): fused silica ≈3.5 B, N-BK7 ≈2.8 B, SF glasses lower (some lead glasses near 0). Glass makers quote residual stress birefringence in **nm/cm** (OPD per cm of path): precision-annealed glass is a few nm/cm.\n\n**Why you care:** 5 nm/cm through a 1 cm sample is 5 nm of polarization-dependent path. For one polarization that's an index error of $5\\times10^{-7}$. Mounting stress and thermal gradients on cooldown add more. So: stress-free mounts, polarization-controlled light, and a birefringence check of the sample between crossed polarizers.\n\n## Chirality and magneto-optics\n- **Optical activity** (crystalline quartz, sugars): $\\theta=\\pi(n_L-n_R)L/\\lambda$; quartz rotates ≈21.7°/mm at 589 nm. Fused silica has none.\n- **Faraday rotation**: $\\theta=VBL$, nonreciprocal (doesn't undo on reflection), so isolators work. Silica's Verdet constant is small (≈0.6 rad/(T·m) at 1550 nm); TGG and YIG are large.",
+     "key": "In crystals the index can depend on direction and polarization. Stress makes glass birefringent too: a few nm/cm of residual stress is already a 10⁻⁷-level index error for one polarization."
     }
    ],
    "questions": [
@@ -4880,7 +4963,18 @@
      "id": "nl-1",
      "title": "Field-dependent index",
      "minutes": 6,
-     "body": "# Expanding the polarization\n$P=\\varepsilon_0(\\chi^{(1)}E+\\chi^{(2)}E^2+\\chi^{(3)}E^3+\\dots)$.\n- $\\chi^{(2)}$ vanishes in **centrosymmetric** media (glass, silicon, cubic-centrosymmetric crystals). Non-centrosymmetric crystals (LiNbO₃, KTP, BBO, GaAs) allow SHG and the **Pockels** (linear electro-optic) effect: $\\Delta(1/n^2)=rE$, e.g. $\\Delta n=-\\tfrac12n_e^3r_{33}E$ in LiNbO₃ ($r_{33}\\approx31$ pm/V).\n- $\\chi^{(3)}$ exists in every material: the **optical Kerr effect** $n=n_0+n_2I$, $n_2=\\frac{3\\chi^{(3)}}{4n_0^2\\varepsilon_0c}$ (SI, intensity form). Fused silica $n_2\\approx2.7\\times10^{-20}\\ \\text{m}^2/\\text{W}$.\n- The DC Kerr effect and electrostriction also exist; thermal lensing (from absorption) usually dwarfs electronic $n_2$ for CW beams.\n\n## Scale for your bench\nA 10 mW beam of 1 mm diameter has $I\\approx1.3\\times10^4\\ \\text{W/m}^2$, so $n_2I\\approx3\\times10^{-16}$: utterly negligible. Nonlinear index matters for the comb's fiber oscillator and amplifiers (SPM, solitons), not for the sample."
+     "body": "# Expanding the polarization\n$P=\\varepsilon_0(\\chi^{(1)}E+\\chi^{(2)}E^2+\\chi^{(3)}E^3+\\dots)$.\n- $\\chi^{(2)}$ vanishes in **centrosymmetric** media (glass, silicon, cubic-centrosymmetric crystals). Non-centrosymmetric crystals (LiNbO₃, KTP, BBO, GaAs) allow SHG and the **Pockels** (linear electro-optic) effect: $\\Delta(1/n^2)=rE$, e.g. $\\Delta n=-\\tfrac12n_e^3r_{33}E$ in LiNbO₃ ($r_{33}\\approx31$ pm/V).\n- $\\chi^{(3)}$ exists in every material: the **optical Kerr effect** $n=n_0+n_2I$, $n_2=\\frac{3\\chi^{(3)}}{4n_0^2\\varepsilon_0c}$ (SI, intensity form). Fused silica $n_2\\approx2.7\\times10^{-20}\\ \\text{m}^2/\\text{W}$.\n- The DC Kerr effect and electrostriction also exist; thermal lensing (from absorption) usually dwarfs electronic $n_2$ for CW beams.\n\n## Scale for your bench\nA 10 mW beam of 1 mm diameter has $I\\approx1.3\\times10^4\\ \\text{W/m}^2$, so $n_2I\\approx3\\times10^{-16}$: utterly negligible. Nonlinear index matters for the comb's fiber oscillator and amplifiers (SPM, solitons), not for the sample.",
+     "symbols": [
+      [
+       "n_2",
+       "Kerr (nonlinear) index coefficient: index change per unit intensity, m²/W"
+      ],
+      [
+       "E",
+       "applied electric field"
+      ]
+     ],
+     "key": "At high intensity the index changes with light power (Kerr effect), and some crystals change index with voltage (Pockels). At your 10 mW, the Kerr change is about 10⁻¹⁶: negligible."
     }
    ],
    "questions": [
@@ -5472,19 +5566,44 @@
      "id": "glass-1",
      "title": "What glass is",
      "minutes": 8,
-     "body": "# A frozen liquid\nGlass is a non-crystalline solid formed by cooling a melt fast enough to avoid crystallization. Zachariasen's rules: small cation coordination (3–4), corner-sharing polyhedra, no long-range order.\n- **Network formers:** SiO₂, B₂O₃, GeO₂, P₂O₅ (form the continuous random network).\n- **Modifiers:** Na₂O, K₂O, CaO, BaO break Si–O–Si bridges into non-bridging oxygens (NBOs): lower viscosity and $T_g$, raise CTE, usually raise $n$.\n- **Intermediates:** Al₂O₃, TiO₂, PbO, ZnO can join or modify the network. PbO, La₂O₃, TiO₂, Nb₂O₅ raise index and dispersion (flints, lanthanum crowns/flints).\n- **Crowns vs flints** (Schott): crowns $\\nu_d>55$ (for $n_d<1.60$) or $>50$ (for $n_d>1.60$); flints below.\n\n## Viscosity landmarks\n| point | η (Pa·s) | meaning |\n|---|---|---|\n| working | $10^3$ | forming |\n| softening (Littleton) | $10^{6.6}$ | sags under own weight |\n| annealing | $10^{12}$ | stress relaxes in minutes; ≈ $T_g$ |\n| strain | $10^{13.5}$ | stress relaxes in hours; below it, effectively rigid |\n\n## The glass transition and fictive temperature\nOn cooling, the liquid's structure keeps up with temperature until relaxation times exceed the cooling time; then structure **freezes**. The temperature at which the frozen structure would be in equilibrium is the **fictive temperature** $T_f$. Faster cooling → structure freezes earlier → higher $T_f$.\n\nProperties (density, enthalpy, **index**) of the glass depend on $T_f$:\n$$n=n_\\text{ref}+\\frac{\\partial n}{\\partial T_f}(T_f-T_{f,\\text{ref}}).$$"
+     "body": "# A frozen liquid\nGlass is a non-crystalline solid formed by cooling a melt fast enough to avoid crystallization. Zachariasen's rules: small cation coordination (3–4), corner-sharing polyhedra, no long-range order.\n- **Network formers:** SiO₂, B₂O₃, GeO₂, P₂O₅ (form the continuous random network).\n- **Modifiers:** Na₂O, K₂O, CaO, BaO break Si–O–Si bridges into non-bridging oxygens (NBOs): lower viscosity and $T_g$, raise CTE, usually raise $n$.\n- **Intermediates:** Al₂O₃, TiO₂, PbO, ZnO can join or modify the network. PbO, La₂O₃, TiO₂, Nb₂O₅ raise index and dispersion (flints, lanthanum crowns/flints).\n- **Crowns vs flints** (Schott): crowns $\\nu_d>55$ (for $n_d<1.60$) or $>50$ (for $n_d>1.60$); flints below.\n\n## Viscosity landmarks\n| point | η (Pa·s) | meaning |\n|---|---|---|\n| working | $10^3$ | forming |\n| softening (Littleton) | $10^{6.6}$ | sags under own weight |\n| annealing | $10^{12}$ | stress relaxes in minutes; ≈ $T_g$ |\n| strain | $10^{13.5}$ | stress relaxes in hours; below it, effectively rigid |\n\n## The glass transition and fictive temperature\nOn cooling, the liquid's structure keeps up with temperature until relaxation times exceed the cooling time; then structure **freezes**. The temperature at which the frozen structure would be in equilibrium is the **fictive temperature** $T_f$. Faster cooling → structure freezes earlier → higher $T_f$.\n\nProperties (density, enthalpy, **index**) of the glass depend on $T_f$:\n$$n=n_\\text{ref}+\\frac{\\partial n}{\\partial T_f}(T_f-T_{f,\\text{ref}}).$$",
+     "key": "Glass is a frozen liquid. Faster cooling freezes the structure at a higher fictive temperature, and the index depends on that frozen structure."
     },
     {
      "id": "glass-2",
      "title": "The index drop paper (Fotheringham et al. 2008)",
      "minutes": 7,
-     "body": "# Cooling rate sets the index\nPrecision-molded lenses come out with **lower** index than catalog values. Catalog $n_d$ refers to a 2 K/h anneal; molding cools at ~1000 K/h. Empirically\n$$n_d(h_x)=n_d(h_0)+m_{nd}\\ln\\frac{h_x}{h_0},$$\nwith $m_{nd}<0$ for normal glasses (so faster cooling, higher $T_f$, lower density, lower index).\n\n**What they did:** two Schott low-$T_g$ molding glasses (P-SK57, crown; P-LaSF47, flint). They measured $n_d$ after cooling at 9.6, 47 and 236 K/h (V-block refractometer, $10^{-5}$ precision) and **simulated** the same histories with the **Tool–Narayanaswamy–Moynihan (TNM)** model.\n\n**TNM in one breath:** $T_f(t)$ relaxes toward $T$ with a stretched-exponential (KWW, exponent $\\beta$) response in reduced time; the relaxation time $\\tau=\\tau_0\\exp\\!\\left[\\frac{\\Delta h}{R}\\left(\\frac{x}{T}+\\frac{1-x}{T_f}\\right)\\right]$ depends on both $T$ and $T_f$ (nonlinearity $x$). Four parameters ($\\tau_0,\\beta,\\Delta h,x$) came from **DSC** scans; $\\partial n_d/\\partial T_f$ came from **temperature-jump** experiments: about $-1.17\\times10^{-4}\\ \\text{K}^{-1}$ (P-LaSF47) and $-6.7\\times10^{-5}\\ \\text{K}^{-1}$ (P-SK57).\n\n**Results:** measured and simulated indices agreed within error; the log law held up to 236 K/h; the UV edge didn't move, so (by Kramers–Kronig) the change is a density effect.\n\n**Exception:** fused silica is anomalous (density **rises** with $T_f$ over the usual range), so it does not follow the normal-glass trend.\n\n## What this means for you\n- Two pieces of \"the same\" glass with different thermal histories differ in index at the $10^{-5}$–$10^{-4}$ level. **Measure your own piece; record its history.**\n- Annealing changes $n$; don't heat a characterized sample near its annealing range.\n- A sample's $T_f$ can drift (structural relaxation) only near $T_g$; at room temperature and cryogenic temperatures fused silica's structure is effectively frozen, so cycling 300↔77 K should be reversible. That's a testable claim worth checking (repeatability after thermal cycles)."
+     "body": "# Cooling rate sets the index\nPrecision-molded lenses come out with **lower** index than catalog values. Catalog $n_d$ refers to a 2 K/h anneal; molding cools at ~1000 K/h. Empirically\n$$n_d(h_x)=n_d(h_0)+m_{nd}\\ln\\frac{h_x}{h_0},$$\nwith $m_{nd}<0$ for normal glasses (so faster cooling, higher $T_f$, lower density, lower index).\n\n**What they did:** two Schott low-$T_g$ molding glasses (P-SK57, crown; P-LaSF47, flint). They measured $n_d$ after cooling at 9.6, 47 and 236 K/h (V-block refractometer, $10^{-5}$ precision) and **simulated** the same histories with the **Tool–Narayanaswamy–Moynihan (TNM)** model.\n\n**TNM in one breath:** $T_f(t)$ relaxes toward $T$ with a stretched-exponential (KWW, exponent $\\beta$) response in reduced time; the relaxation time $\\tau=\\tau_0\\exp\\!\\left[\\frac{\\Delta h}{R}\\left(\\frac{x}{T}+\\frac{1-x}{T_f}\\right)\\right]$ depends on both $T$ and $T_f$ (nonlinearity $x$). Four parameters ($\\tau_0,\\beta,\\Delta h,x$) came from **DSC** scans; $\\partial n_d/\\partial T_f$ came from **temperature-jump** experiments: about $-1.17\\times10^{-4}\\ \\text{K}^{-1}$ (P-LaSF47) and $-6.7\\times10^{-5}\\ \\text{K}^{-1}$ (P-SK57).\n\n**Results:** measured and simulated indices agreed within error; the log law held up to 236 K/h; the UV edge didn't move, so (by Kramers–Kronig) the change is a density effect.\n\n**Exception:** fused silica is anomalous (density **rises** with $T_f$ over the usual range), so it does not follow the normal-glass trend.\n\n## What this means for you\n- Two pieces of \"the same\" glass with different thermal histories differ in index at the $10^{-5}$–$10^{-4}$ level. **Measure your own piece; record its history.**\n- Annealing changes $n$; don't heat a characterized sample near its annealing range.\n- A sample's $T_f$ can drift (structural relaxation) only near $T_g$; at room temperature and cryogenic temperatures fused silica's structure is effectively frozen, so cycling 300↔77 K should be reversible. That's a testable claim worth checking (repeatability after thermal cycles).",
+     "symbols": [
+      [
+       "R",
+       "gas constant, 8.314 J/(mol·K)"
+      ],
+      [
+       "\\beta",
+       "stretching exponent of the relaxation (KWW)"
+      ],
+      [
+       "\\Delta h",
+       "activation energy of structural relaxation"
+      ],
+      [
+       "x",
+       "nonlinearity parameter: how much τ depends on structure vs temperature"
+      ],
+      [
+       "\\tau",
+       "structural relaxation time"
+      ]
+     ],
+     "key": "Fast cooling lowers the index of normal glasses (fused silica is the exception). Two pieces of the same glass with different thermal histories can differ by 10⁻⁵ to 10⁻⁴."
     },
     {
      "id": "glass-3",
      "title": "Fused silica grades and transparent ceramics",
      "minutes": 7,
-     "body": "# Not all fused silica is the same\n| Type | Made by | OH | notes |\n|---|---|---|---|\n| I | electric fusion of natural quartz | low (~5–20 ppm) | metallic impurities, some bubbles |\n| II | flame fusion of natural quartz | ~100–400 ppm | e.g., Homosil, Infrasil 1 is Type I |\n| III | flame hydrolysis of SiCl₄ (synthetic) | high (~1000 ppm) | Corning 7980, Suprasil 1/2: very pure, UV grade |\n| IV | synthetic, plasma or soot, dried | ≲1 ppm | Suprasil 300/3001: dry, IR grade, no OH bands |\n\nIndex, dn/dT, homogeneity and stress all vary with type, OH, chlorine and $T_f$. Homogeneity grades run from about 1 ppm to tens of ppm $\\Delta n$ across an aperture. **Find out which grade your cryogenic sample is.**\n\n## Crystals and ceramics\n- **Single crystals:** defined composition, very homogeneous, but often birefringent (sapphire, quartz) and cleave/twin; cubic ones (CaF₂, YAG, spinel) are isotropic.\n- **Transparent polycrystalline ceramics** (YAG, spinel MgAl₂O₄, ALON, Y₂O₃): sintered (often hot-pressed, HIP) from powders. Transparency needs:\n  1. **Cubic** crystal structure, or grains much smaller than λ, so grain boundaries don't scatter from birefringence.\n  2. **Porosity** far below 0.01–0.1%: pores are strong Mie scatterers because the index step (n−1) is large.\n  3. Clean grain boundaries and no second phases.\n- Advantages: larger sizes and doping levels than crystals, mechanical strength (armor, IR domes, laser gain media)."
+     "body": "# Not all fused silica is the same\n| Type | Made by | OH | notes |\n|---|---|---|---|\n| I | electric fusion of natural quartz | low (~5–20 ppm) | metallic impurities, some bubbles |\n| II | flame fusion of natural quartz | ~100–400 ppm | e.g., Homosil, Infrasil 1 is Type I |\n| III | flame hydrolysis of SiCl₄ (synthetic) | high (~1000 ppm) | Corning 7980, Suprasil 1/2: very pure, UV grade |\n| IV | synthetic, plasma or soot, dried | ≲1 ppm | Suprasil 300/3001: dry, IR grade, no OH bands |\n\nIndex, dn/dT, homogeneity and stress all vary with type, OH, chlorine and $T_f$. Homogeneity grades run from about 1 ppm to tens of ppm $\\Delta n$ across an aperture. **Find out which grade your cryogenic sample is.**\n\n## Crystals and ceramics\n- **Single crystals:** defined composition, very homogeneous, but often birefringent (sapphire, quartz) and cleave/twin; cubic ones (CaF₂, YAG, spinel) are isotropic.\n- **Transparent polycrystalline ceramics** (YAG, spinel MgAl₂O₄, ALON, Y₂O₃): sintered (often hot-pressed, HIP) from powders. Transparency needs:\n  1. **Cubic** crystal structure, or grains much smaller than λ, so grain boundaries don't scatter from birefringence.\n  2. **Porosity** far below 0.01–0.1%: pores are strong Mie scatterers because the index step (n−1) is large.\n  3. Clean grain boundaries and no second phases.\n- Advantages: larger sizes and doping levels than crystals, mechanical strength (armor, IR domes, laser gain media).",
+     "key": "Fused silica comes in four types with different OH content and history, which shift the index at the 10⁻⁵ level. Transparent ceramics need cubic grains and almost no pores."
     }
    ],
    "questions": [
@@ -5678,7 +5797,18 @@
      "id": "therm-1",
      "title": "Why n changes with T",
      "minutes": 8,
-     "body": "# Two competing effects (Simmons & Potter §3.4.1.4)\nDifferentiate Lorentz–Lorenz (Prod'homme):\n$$\\frac{dn}{dT}=\\frac{(n^2-1)(n^2+2)}{6n}\\,(\\varphi-\\beta),\\qquad \\varphi=\\frac{1}{\\alpha_p}\\frac{d\\alpha_p}{dT},\\ \\ \\beta=3\\alpha_L .$$\n- **Expansion** ($\\beta$, volumetric CTE) lowers density → lowers $n$.\n- **Polarizability growth** ($\\varphi$) raises $n$; physically, the electronic resonances (band gap) shift red as $T$ rises (Ghosh's model writes $dn/dT$ in terms of the thermal expansion and the temperature shift of an effective excitonic gap).\n- Low-CTE materials (fused silica): $dn/dT>0$. High-CTE glasses (phosphates, borates, fluorides like CaF₂, many plastics): $dn/dT<0$. Some change sign with temperature.\n\nFor fused silica near room temperature at 1550 nm, $dn/dT\\approx8$–$10\\times10^{-6}\\ \\text{K}^{-1}$ while $\\beta\\approx1.6\\times10^{-6}\\ \\text{K}^{-1}$: the polarizability term dominates.\n\n## Absolute vs relative\nCatalogs often give **relative** dn/dT (index relative to air). In a vacuum cryostat you need **absolute**:\n$$\\frac{dn_\\text{abs}}{dT}=n_\\text{air}\\frac{dn_\\text{rel}}{dT}+n_\\text{rel}\\frac{dn_\\text{air}}{dT},\\qquad \\frac{dn_\\text{air}}{dT}\\approx-0.93\\times10^{-6}\\ \\text{K}^{-1}.$$\nThe difference is about $1.3\\times10^{-6}\\ \\text{K}^{-1}$ for silica: not negligible.\n\n## Optical path vs temperature\nOptical path through a slab: $nL$. In vacuum,\n$$\\frac{1}{L}\\frac{d(nL)}{dT}=\\frac{dn}{dT}+n\\alpha_L,$$\nand for a sample-in/sample-out difference $(n-1)L$: $\\frac{dn}{dT}+(n-1)\\alpha_L$. Separating $dn/dT$ from expansion requires knowing $\\alpha_L(T)$ or measuring $L(T)$.\n\n## Cooling toward 77 K\n- Both $dn/dT$ and CTE shrink as phonons freeze out. Fused silica's CTE falls through zero (roughly 170–190 K) and is slightly negative below; its $dn/dT$ drops several-fold by 77 K.\n- Leviton & Frey (NASA Goddard, CHARMS prism refractometer) published temperature-dependent Sellmeier fits for fused silica and IR crystals from ~30 K to room temperature: essential reading, and the comparison point for your result.\n- Temperature measurement and gradients dominate: you need $\\delta T<\\delta n/(dn/dT)$. At room temperature, $10^{-7}$ needs ~10 mK; at 77 K the smaller dn/dT relaxes this."
+     "body": "# Two competing effects (Simmons & Potter §3.4.1.4)\nDifferentiate Lorentz–Lorenz (Prod'homme):\n$$\\frac{dn}{dT}=\\frac{(n^2-1)(n^2+2)}{6n}\\,(\\varphi-\\beta),\\qquad \\varphi=\\frac{1}{\\alpha_p}\\frac{d\\alpha_p}{dT},\\ \\ \\beta=3\\alpha_L .$$\n- **Expansion** ($\\beta$, volumetric CTE) lowers density → lowers $n$.\n- **Polarizability growth** ($\\varphi$) raises $n$; physically, the electronic resonances (band gap) shift red as $T$ rises (Ghosh's model writes $dn/dT$ in terms of the thermal expansion and the temperature shift of an effective excitonic gap).\n- Low-CTE materials (fused silica): $dn/dT>0$. High-CTE glasses (phosphates, borates, fluorides like CaF₂, many plastics): $dn/dT<0$. Some change sign with temperature.\n\nFor fused silica near room temperature at 1550 nm, $dn/dT\\approx8$–$10\\times10^{-6}\\ \\text{K}^{-1}$ while $\\beta\\approx1.6\\times10^{-6}\\ \\text{K}^{-1}$: the polarizability term dominates.\n\n## Absolute vs relative\nCatalogs often give **relative** dn/dT (index relative to air). In a vacuum cryostat you need **absolute**:\n$$\\frac{dn_\\text{abs}}{dT}=n_\\text{air}\\frac{dn_\\text{rel}}{dT}+n_\\text{rel}\\frac{dn_\\text{air}}{dT},\\qquad \\frac{dn_\\text{air}}{dT}\\approx-0.93\\times10^{-6}\\ \\text{K}^{-1}.$$\nThe difference is about $1.3\\times10^{-6}\\ \\text{K}^{-1}$ for silica: not negligible.\n\n## Optical path vs temperature\nOptical path through a slab: $nL$. In vacuum,\n$$\\frac{1}{L}\\frac{d(nL)}{dT}=\\frac{dn}{dT}+n\\alpha_L,$$\nand for a sample-in/sample-out difference $(n-1)L$: $\\frac{dn}{dT}+(n-1)\\alpha_L$. Separating $dn/dT$ from expansion requires knowing $\\alpha_L(T)$ or measuring $L(T)$.\n\n## Cooling toward 77 K\n- Both $dn/dT$ and CTE shrink as phonons freeze out. Fused silica's CTE falls through zero (roughly 170–190 K) and is slightly negative below; its $dn/dT$ drops several-fold by 77 K.\n- Leviton & Frey (NASA Goddard, CHARMS prism refractometer) published temperature-dependent Sellmeier fits for fused silica and IR crystals from ~30 K to room temperature: essential reading, and the comparison point for your result.\n- Temperature measurement and gradients dominate: you need $\\delta T<\\delta n/(dn/dT)$. At room temperature, $10^{-7}$ needs ~10 mK; at 77 K the smaller dn/dT relaxes this.",
+     "symbols": [
+      [
+       "\\varphi",
+       "temperature coefficient of polarizability, $\\frac{1}{\\alpha_p}\\frac{d\\alpha_p}{dT}$"
+      ],
+      [
+       "\\beta",
+       "volumetric thermal expansion, $3\\alpha_L$"
+      ]
+     ],
+     "key": "dn/dT is a contest between expansion (lowers n) and polarizability growth (raises n). For silica the second wins. In vacuum you need absolute dn/dT, and 10⁻⁷ at room temperature needs about 10 mK."
     }
    ],
    "questions": [
@@ -5809,7 +5939,18 @@
      "id": "meas-1",
      "title": "The classic methods",
      "minutes": 9,
-     "body": "# What each method measures and how well (Simmons & Potter §3.5.1)\n| Method | Measures | Typical accuracy | Notes |\n|---|---|---|---|\n| **Minimum-deviation prism** | phase index, absolute | $\\pm5\\times10^{-6}$ with 0.5″ angles; ~$10^{-6}$ at national labs | needs a prism of the material; the gold standard (NIST, PTB, NASA CHARMS cryogenic) |\n| **V-block (Hilger–Chance)** | index relative to the block | $\\sim10^{-5}$ | fast; needs a calibrated block; used in glass plants and in the index-drop paper |\n| **Abbe refractometer** | critical angle → $n$ | $\\pm2\\times10^{-4}$ | sample index below the prism's (1.6–1.8); needs contact liquid |\n| **Prism coupler** | mode angles → film or bulk index | $\\sim10^{-4}$–$5\\times10^{-5}$ | works at 1550 nm; thin films and substrates |\n| **Ellipsometry** | $\\Psi,\\Delta$ → $n,k$, thickness | model dependent | films; bulk with a known angle |\n| **Becke line** | match to immersion oil | $\\sim10^{-3}$ | powders, fragments; the line moves into the higher-index side as you raise focus |\n| **Femtosecond transit time / low coherence** | group index × L | depends on L | white-light or OCT; gives $n_g$ |\n| **Interferometry (fringes, Fabry–Pérot, scanning)** | $nL$ or $n_gL$ | can reach $<10^{-6}$ | needs $L$, or a scheme that separates $n$ and $L$ |\n\n## Minimum deviation\nFor apex angle $A$ and minimum deviation $\\delta$:\n$$n=\\frac{\\sin\\frac{A+\\delta}{2}}{\\sin\\frac A2}.$$\nError propagation: $\\frac{\\partial n}{\\partial\\delta}=\\frac{\\cos\\frac{A+\\delta}{2}}{2\\sin\\frac A2}$, so a 1″ angle error is a few $10^{-6}$ in $n$. Measure both sides (rotate 180°) to get $2\\delta$.\n\n## Index of air\nIf any part of the beam path is in air: $n_\\text{air}-1\\approx2.7\\times10^{-4}$ at 1550 nm (Ciddor/Edlén formulas), with $\\partial n/\\partial T\\approx-0.93\\times10^{-6}\\ \\text{K}^{-1}$, $\\partial n/\\partial P\\approx+2.7\\times10^{-9}\\ \\text{Pa}^{-1}$ and a small humidity term. Catalog indices are relative to air; vacuum avoids the correction entirely.\n\n## Measuring n and thickness together\n- **Low-coherence + confocal:** an OCT-type scan gives $n_gL$; the focus shift through the slab gives roughly $L/n$; together they give both (with dispersion corrections).\n- **Rotating-plate (tilt) fringe counting:** fringe count vs angle depends on both $n$ and $L$.\n- **Etalon/channel spectrum:** fringe spacing $\\Delta\\nu=c/2n_gL$.\n- Covered in depth in the next unit."
+     "body": "# What each method measures and how well (Simmons & Potter §3.5.1)\n| Method | Measures | Typical accuracy | Notes |\n|---|---|---|---|\n| **Minimum-deviation prism** | phase index, absolute | $\\pm5\\times10^{-6}$ with 0.5″ angles; ~$10^{-6}$ at national labs | needs a prism of the material; the gold standard (NIST, PTB, NASA CHARMS cryogenic) |\n| **V-block (Hilger–Chance)** | index relative to the block | $\\sim10^{-5}$ | fast; needs a calibrated block; used in glass plants and in the index-drop paper |\n| **Abbe refractometer** | critical angle → $n$ | $\\pm2\\times10^{-4}$ | sample index below the prism's (1.6–1.8); needs contact liquid |\n| **Prism coupler** | mode angles → film or bulk index | $\\sim10^{-4}$–$5\\times10^{-5}$ | works at 1550 nm; thin films and substrates |\n| **Ellipsometry** | $\\Psi,\\Delta$ → $n,k$, thickness | model dependent | films; bulk with a known angle |\n| **Becke line** | match to immersion oil | $\\sim10^{-3}$ | powders, fragments; the line moves into the higher-index side as you raise focus |\n| **Femtosecond transit time / low coherence** | group index × L | depends on L | white-light or OCT; gives $n_g$ |\n| **Interferometry (fringes, Fabry–Pérot, scanning)** | $nL$ or $n_gL$ | can reach $<10^{-6}$ | needs $L$, or a scheme that separates $n$ and $L$ |\n\n## Minimum deviation\nFor apex angle $A$ and minimum deviation $\\delta$:\n$$n=\\frac{\\sin\\frac{A+\\delta}{2}}{\\sin\\frac A2}.$$\nError propagation: $\\frac{\\partial n}{\\partial\\delta}=\\frac{\\cos\\frac{A+\\delta}{2}}{2\\sin\\frac A2}$, so a 1″ angle error is a few $10^{-6}$ in $n$. Measure both sides (rotate 180°) to get $2\\delta$.\n\n## Index of air\nIf any part of the beam path is in air: $n_\\text{air}-1\\approx2.7\\times10^{-4}$ at 1550 nm (Ciddor/Edlén formulas), with $\\partial n/\\partial T\\approx-0.93\\times10^{-6}\\ \\text{K}^{-1}$, $\\partial n/\\partial P\\approx+2.7\\times10^{-9}\\ \\text{Pa}^{-1}$ and a small humidity term. Catalog indices are relative to air; vacuum avoids the correction entirely.\n\n## Measuring n and thickness together\n- **Low-coherence + confocal:** an OCT-type scan gives $n_gL$; the focus shift through the slab gives roughly $L/n$; together they give both (with dispersion corrections).\n- **Rotating-plate (tilt) fringe counting:** fringe count vs angle depends on both $n$ and $L$.\n- **Etalon/channel spectrum:** fringe spacing $\\Delta\\nu=c/2n_gL$.\n- Covered in depth in the next unit.",
+     "symbols": [
+      [
+       "A",
+       "prism apex angle"
+      ],
+      [
+       "\\delta",
+       "minimum deviation angle of the beam through the prism"
+      ]
+     ],
+     "key": "Different index methods measure different things to different accuracy. The minimum-deviation prism is the reference (~10⁻⁶); interferometers can do better but always need the sample thickness."
     }
    ],
    "questions": [
@@ -5921,13 +6062,21 @@
      "id": "metro-1",
      "title": "The n·L problem",
      "minutes": 9,
-     "body": "# Every transmission interferometer measures a product\nLight through a slab of thickness $L$ picks up phase $\\varphi=2\\pi\\nu nL/c$. Comparing with the same path in vacuum (sample in vs out):\n$$\\Delta\\text{OPD}=(n-1)L .$$\nSo index needs **length**, and the error propagates as\n$$\\delta n=\\frac{\\delta(\\Delta\\text{OPD})}{L}\\ \\oplus\\ (n-1)\\frac{\\delta L}{L}\\ \\oplus\\ (n-1)\\frac{\\delta\\nu}{\\nu}.$$\nFor fused silica, $L=10$ mm, $n-1=0.444$:\n- $\\delta n=10^{-7}$ needs $\\delta(\\Delta\\text{OPD})\\le1$ nm **and** $\\delta L\\le2.3$ nm.\n- A good micrometer (±1 µm) limits you to $4\\times10^{-5}$. That's why the **independent, in-situ length measurement** is the heart of the problem.\n- Frequency: $\\delta\\nu/\\nu\\le2.3\\times10^{-7}$, i.e. ≈43 MHz at 193 THz. A comb-locked laser is far better; a free-running one isn't.\n\n## Fringe order\nA phase meter gives only the fraction of a fringe. $(n-1)L/\\lambda\\approx2865$ fringes for 10 mm of silica at 1550 nm: you need the **integer** too.\n- **Synthetic wavelength:** measuring at two frequencies $\\Delta\\nu$ apart gives a phase difference that wraps every $\\Lambda=c/\\Delta\\nu$ of OPD. Successively larger $\\Delta\\nu$ (excess fractions, à la gauge-block interferometry) bootstraps the order. 100 GHz → 3 mm.\n- **Frequency scanning:** $d\\varphi/d\\nu=2\\pi(n_g-1)L/c$ (for in/out), so a scan gives a **group** OPD. Convert to phase using dispersion (and its uncertainty).\n- **Prior knowledge:** if $n$ is known to $\\ll\\lambda/(2L)$ from the literature (≈$8\\times10^{-5}$ for 10 mm), you can pick the integer directly. A good literature value plus a micrometer may be enough to fix the order; then the phase fraction gives the fine value.\n\n## Ways to get L in situ\n1. **Platen / step-height geometry** (gauge-block style): sample on a reflective platen; one beam measures to the top surface vs the platen (a vacuum step = $L$), another passes through the glass to the platen ($nL$). Both from the same interferometer and laser.\n2. **Etalon echo:** the doubly reflected beam inside the slab delays by $2n_gL$ (group), giving $n_gL$ from the same beam that gives $(n-1)L$. Two equations, but they involve $n$ and $n_g$, so dispersion ($n_g-n=-\\lambda\\,dn/d\\lambda$) must be known well.\n3. **Mechanical length at room temperature + CTE** to transfer to 77 K: limited by the CTE integral's uncertainty.\n4. **Dual-comb or multi-wavelength ranging** of the two faces: absolute distance to each surface."
+     "body": "# Every transmission interferometer measures a product\nLight through a slab of thickness $L$ picks up phase $\\varphi=2\\pi\\nu nL/c$. Comparing with the same path in vacuum (sample in vs out):\n$$\\Delta\\text{OPD}=(n-1)L .$$\nSo index needs **length**, and the error propagates as\n$$\\delta n=\\frac{\\delta(\\Delta\\text{OPD})}{L}\\ \\oplus\\ (n-1)\\frac{\\delta L}{L}\\ \\oplus\\ (n-1)\\frac{\\delta\\nu}{\\nu}.$$\nFor fused silica, $L=10$ mm, $n-1=0.444$:\n- $\\delta n=10^{-7}$ needs $\\delta(\\Delta\\text{OPD})\\le1$ nm **and** $\\delta L\\le2.3$ nm.\n- A good micrometer (±1 µm) limits you to $4\\times10^{-5}$. That's why the **independent, in-situ length measurement** is the heart of the problem.\n- Frequency: $\\delta\\nu/\\nu\\le2.3\\times10^{-7}$, i.e. ≈43 MHz at 193 THz. A comb-locked laser is far better; a free-running one isn't.\n\n## Fringe order\nA phase meter gives only the fraction of a fringe. $(n-1)L/\\lambda\\approx2865$ fringes for 10 mm of silica at 1550 nm: you need the **integer** too.\n- **Synthetic wavelength:** measuring at two frequencies $\\Delta\\nu$ apart gives a phase difference that wraps every $\\Lambda=c/\\Delta\\nu$ of OPD. Successively larger $\\Delta\\nu$ (excess fractions, à la gauge-block interferometry) bootstraps the order. 100 GHz → 3 mm.\n- **Frequency scanning:** $d\\varphi/d\\nu=2\\pi(n_g-1)L/c$ (for in/out), so a scan gives a **group** OPD. Convert to phase using dispersion (and its uncertainty).\n- **Prior knowledge:** if $n$ is known to $\\ll\\lambda/(2L)$ from the literature (≈$8\\times10^{-5}$ for 10 mm), you can pick the integer directly. A good literature value plus a micrometer may be enough to fix the order; then the phase fraction gives the fine value.\n\n## Ways to get L in situ\n1. **Platen / step-height geometry** (gauge-block style): sample on a reflective platen; one beam measures to the top surface vs the platen (a vacuum step = $L$), another passes through the glass to the platen ($nL$). Both from the same interferometer and laser.\n2. **Etalon echo:** the doubly reflected beam inside the slab delays by $2n_gL$ (group), giving $n_gL$ from the same beam that gives $(n-1)L$. Two equations, but they involve $n$ and $n_g$, so dispersion ($n_g-n=-\\lambda\\,dn/d\\lambda$) must be known well.\n3. **Mechanical length at room temperature + CTE** to transfer to 77 K: limited by the CTE integral's uncertainty.\n4. **Dual-comb or multi-wavelength ranging** of the two faces: absolute distance to each surface.",
+     "symbols": [
+      [
+       "m",
+       "integer fringe order"
+      ]
+     ],
+     "key": "An interferometer measures (n − 1)·L, so index needs thickness. For 10 mm of silica, 10⁻⁷ needs L to about 2 nm and the optical path to 1 nm. A micrometer only fixes the fringe order."
     },
     {
      "id": "metro-2",
      "title": "Building the error budget",
      "minutes": 8,
-     "body": "# Sum independent terms in quadrature\n$$u_c(n)=\\sqrt{\\sum_i\\left(\\frac{\\partial n}{\\partial x_i}u(x_i)\\right)^2}$$\n(GUM). List every input; estimate its sensitivity coefficient and uncertainty; find the dominant ones; attack those first.\n\n| Source | Sensitivity | Notes |\n|---|---|---|\n| OPD / phase | $1/L$ | phase noise, detector nonlinearity, periodic (cyclic) error, polarization leakage |\n| Length $L$ | $(n-1)/L$ | the hard one; in situ at temperature |\n| Laser frequency | $(n-1)/\\nu$ | negligible with comb lock |\n| Temperature | $dn/dT$ | sensor calibration, gradients, self-heating |\n| Tilt of sample | $\\approx(n-1)\\theta^2/2n$ fractional | cosine-type error |\n| Etalon ghosts | $\\sim R$ rad of phase | uncoated faces, 3.3% each |\n| Wedge / non-parallelism | beam position matters | maps thickness variation into OPD |\n| Inhomogeneity | ppm across aperture | beam samples a small region |\n| Birefringence | nm/cm | define polarization |\n| Air | $2.7\\times10^{-4}$ | none in vacuum; residual gas at cryo is negligible |\n| Gouy phase / beam divergence | depends on beam | slab inside a focused beam shifts the phase |\n| Surface layers | nm-scale | polishing-damaged or hydrated layers |\n\n[[widget:nbudget]]\n\n## Validation, not just budgets\nIndependent checks catch what a budget misses: a sample of known index (a well-characterized silica reference), swapping in a different piece of the same glass, different thicknesses (a thickness series separates surface effects), reversing the sample, repeating after thermal cycles."
+     "body": "# Sum independent terms in quadrature\n$$u_c(n)=\\sqrt{\\sum_i\\left(\\frac{\\partial n}{\\partial x_i}u(x_i)\\right)^2}$$\n(GUM). List every input; estimate its sensitivity coefficient and uncertainty; find the dominant ones; attack those first.\n\n| Source | Sensitivity | Notes |\n|---|---|---|\n| OPD / phase | $1/L$ | phase noise, detector nonlinearity, periodic (cyclic) error, polarization leakage |\n| Length $L$ | $(n-1)/L$ | the hard one; in situ at temperature |\n| Laser frequency | $(n-1)/\\nu$ | negligible with comb lock |\n| Temperature | $dn/dT$ | sensor calibration, gradients, self-heating |\n| Tilt of sample | $\\approx(n-1)\\theta^2/2n$ fractional | cosine-type error |\n| Etalon ghosts | $\\sim R$ rad of phase | uncoated faces, 3.3% each |\n| Wedge / non-parallelism | beam position matters | maps thickness variation into OPD |\n| Inhomogeneity | ppm across aperture | beam samples a small region |\n| Birefringence | nm/cm | define polarization |\n| Air | $2.7\\times10^{-4}$ | none in vacuum; residual gas at cryo is negligible |\n| Gouy phase / beam divergence | depends on beam | slab inside a focused beam shifts the phase |\n| Surface layers | nm-scale | polishing-damaged or hydrated layers |\n\n[[widget:nbudget]]\n\n## Validation, not just budgets\nIndependent checks catch what a budget misses: a sample of known index (a well-characterized silica reference), swapping in a different piece of the same glass, different thicknesses (a thickness series separates surface effects), reversing the sample, repeating after thermal cycles.",
+     "key": "List every error source, multiply each by how strongly it moves n, and add in quadrature. Fix the biggest term first, and check the budget against real day-to-day scatter."
     }
    ],
    "questions": [
@@ -6292,5 +6441,136 @@
    ]
   }
  ],
- "diagrams": {}
+ "diagrams": {},
+ "glossary": {
+  "n": "refractive index (real part): how much slower light travels in the material, $c/v$",
+  "\\tilde n": "complex refractive index, $n+i\\kappa$",
+  "\\kappa": "extinction coefficient: the imaginary part of the index; sets how fast light is absorbed",
+  "n_1": "index of the material the light comes from",
+  "n_2": "index of the material the light goes into",
+  "n_0": "linear (low-intensity) refractive index",
+  "n_g": "group index: the index for pulses and for how phase changes with frequency, $n-\\lambda\\,dn/d\\lambda$",
+  "n_d": "index at the helium d line, 587.6 nm (the standard catalog index)",
+  "n_F": "index at the hydrogen F line, 486.1 nm (blue)",
+  "n_C": "index at the hydrogen C line, 656.3 nm (red)",
+  "n_o": "ordinary index of a uniaxial crystal",
+  "n_e": "extraordinary index of a uniaxial crystal",
+  "n_x": "principal index along x",
+  "n_y": "principal index along y",
+  "n_z": "principal index along z",
+  "n_L": "index for left-circular light",
+  "n_R": "index for right-circular light",
+  "\\varepsilon": "relative permittivity (dielectric function): how strongly the material polarizes in an electric field",
+  "\\varepsilon_r": "complex relative permittivity, $\\varepsilon_1+i\\varepsilon_2=\\tilde n^2$",
+  "\\varepsilon_1": "real part of the permittivity, $n^2-\\kappa^2$",
+  "\\varepsilon_2": "imaginary part of the permittivity, $2n\\kappa$ (absorption)",
+  "\\varepsilon_0": "vacuum permittivity, $8.854\\times10^{-12}$ F/m",
+  "\\varepsilon_s": "static (DC) permittivity, including ionic polarization",
+  "\\varepsilon_\\infty": "permittivity above the phonon resonances (electronic part only), about $n^2$ in the near IR",
+  "\\varepsilon_d": "permittivity of the dielectric next to a metal",
+  "\\varepsilon_m": "permittivity of the metal",
+  "\\chi": "electric susceptibility: polarization per unit field, $\\varepsilon_r-1$",
+  "\\chi^{(2)}": "second-order susceptibility (SHG, Pockels)",
+  "\\chi^{(3)}": "third-order susceptibility (Kerr effect)",
+  "\\alpha": "absorption coefficient: intensity falls as $e^{-\\alpha z}$",
+  "\\alpha_0": "Urbach-tail prefactor (absorption at the reference energy)",
+  "\\alpha_L": "linear thermal expansion coefficient, $\\frac1L\\frac{dL}{dT}$",
+  "\\alpha_p": "electronic polarizability",
+  "\\alpha_j": "polarizability of species $j$",
+  "\\beta": "volumetric thermal expansion coefficient, $3\\alpha_L$",
+  "\\beta_2": "group-velocity dispersion parameter",
+  "\\varphi": "phase (radians)",
+  "\\lambda": "wavelength (in vacuum unless stated)",
+  "\\lambda_0": "vacuum wavelength",
+  "\\Lambda": "synthetic wavelength, $c/\\Delta\\nu$ (in OPD)",
+  "\\nu": "optical frequency (Hz)",
+  "\\nu_d": "Abbe number, $(n_d-1)/(n_F-n_C)$: high means low dispersion",
+  "\\omega": "angular frequency, $2\\pi\\times$ frequency (rad/s)",
+  "\\omega_0": "resonance frequency of an oscillator",
+  "\\omega_p": "plasma frequency, $\\sqrt{Ne^2/\\varepsilon_0m}$",
+  "\\omega_L": "longitudinal optical (LO) phonon frequency; also the top edge of the reflecting band",
+  "\\omega_T": "transverse optical (TO) phonon frequency",
+  "\\omega_{0j}": "resonance frequency of oscillator $j$",
+  "\\omega_{pj}": "strength (plasma frequency) of oscillator $j$",
+  "\\gamma": "damping rate of an oscillator (sets the linewidth)",
+  "\\tau": "time constant or relaxation time",
+  "\\tau_0": "pre-exponential relaxation time (TNM model)",
+  "\\theta": "angle",
+  "\\theta_i": "angle of incidence, measured from the surface normal",
+  "\\theta_t": "angle of transmission (refraction), from the normal",
+  "\\theta_B": "Brewster angle: p-polarized light is not reflected",
+  "\\theta_c": "critical angle for total internal reflection",
+  "r_s": "amplitude reflection coefficient for s-polarization (field perpendicular to the plane of incidence)",
+  "r_p": "amplitude reflection coefficient for p-polarization (field in the plane of incidence)",
+  "R": "reflectance: fraction of power reflected",
+  "T": "temperature (K)",
+  "t": "time",
+  "T_f": "fictive temperature: where the glass\\'s frozen structure would be in equilibrium",
+  "T_g": "glass transition temperature",
+  "E": "electric field",
+  "E_0": "reference energy of the Urbach tail",
+  "E_U": "Urbach energy: width of the exponential absorption tail",
+  "E_g": "band-gap energy",
+  "E_b": "exciton binding energy",
+  "H": "magnetic field",
+  "P": "polarization: dipole moment per unit volume",
+  "D": "electric displacement field",
+  "I": "optical intensity (W/m²)",
+  "L": "sample thickness or length",
+  "\\Delta\\text{OPD}": "change in optical path difference, e.g. sample in minus sample out",
+  "N": "number density of oscillators, atoms or carriers (per m³)",
+  "N_A": "Avogadro constant",
+  "N_e": "electron density change",
+  "N_h": "hole density change",
+  "M": "molar mass",
+  "R_m": "molar refraction",
+  "\\rho": "density",
+  "m": "mass of the oscillating charge",
+  "m_0": "free-electron mass",
+  "m_{nd}": "slope of index vs ln(cooling rate)",
+  "q": "charge of the oscillating particle",
+  "e": "elementary charge, $1.602\\times10^{-19}$ C (or Euler\\'s number in $e^x$)",
+  "c": "speed of light in vacuum, 299 792 458 m/s",
+  "f_j": "oscillator strength of resonance $j$",
+  "f": "frequency (Hz)",
+  "B_j": "Sellmeier strength of term $j$ (unitless)",
+  "C_j": "Sellmeier resonance wavelength of term $j$ (µm)",
+  "B_3": "third Sellmeier strength",
+  "A": "Cauchy constant term",
+  "B": "Cauchy $1/\\lambda^2$ coefficient",
+  "C": "Cauchy $1/\\lambda^4$ coefficient",
+  "a_0": "Schott power-series coefficient",
+  "a_1": "Schott power-series coefficient",
+  "a_2": "Schott power-series coefficient",
+  "P_{g,F}": "relative partial dispersion between the g and F lines",
+  "F": "finesse of an etalon",
+  "K": "stress-optic coefficient (Brewsters, $10^{-12}$ Pa$^{-1}$)",
+  "\\sigma": "mechanical stress (Pa)",
+  "k": "wavenumber, $2\\pi n/\\lambda$",
+  "r_{33}": "Pockels (electro-optic) coefficient of LiNbO₃, pm/V",
+  "\\mu": "reduced effective mass of the electron–hole pair",
+  "\\Omega": "phonon frequency",
+  "\\Psi": "ellipsometry amplitude-ratio angle",
+  "h": "cooling rate (K/h)",
+  "h_0": "reference cooling rate (catalog: 2 K/h)",
+  "h_x": "cooling rate of interest",
+  "x": "position (or displacement of the oscillating charge)",
+  "y": "position",
+  "z": "propagation distance",
+  "R_s": "reflectance for s-polarization, $|r_s|^2$",
+  "R_p": "reflectance for p-polarization, $|r_p|^2$",
+  "T_{f,\\text{ref}}": "fictive temperature of the reference (catalog) glass",
+  "n_\\text{ref}": "index of the reference glass",
+  "v_p": "phase velocity, $c/n$",
+  "u": "standard uncertainty",
+  "u_c": "combined standard uncertainty",
+  "x_i": "input quantity $i$ of the measurement model",
+  "i": "imaginary unit, $\\sqrt{-1}$",
+  "j": "index counting resonances or species",
+  "d": "thickness, or an infinitesimal (as in $dn/dT$)",
+  "\\delta": "small change or uncertainty in the quantity that follows it",
+  "\\delta n": "change or uncertainty in the index",
+  "\\delta L": "uncertainty in the sample length",
+  "\\delta T": "temperature change or uncertainty"
+ }
 }
