@@ -1,4 +1,4 @@
-begin('metrology-errors', 'Errors, Uncertainty & Error Budgets', '📊', '#2bb8a0', '1.0.0',
+begin('metrology-errors', 'Errors, Uncertainty & Error Budgets', '📊', '#2bb8a0', '1.0.1',
       "Measurement error and uncertainty for experimental optics: vocabulary, random vs systematic errors, GUM Type A and B evaluation, "
       "distributions, propagation and correlation, Monte Carlo, combined and expanded uncertainty, building and allocating error budgets, "
       "averaging and Allan deviation, least-squares fits, hunting systematics, interferometer error sources, noise-limited phase, and traceability.")
@@ -61,7 +61,7 @@ MC('vo-5b', r"A 24-bit digitizer reads your detector to $10^{-7}$ of full scale.
    "Resolution vs accuracy.")
 NQ('vo-6', r"For $n=1+\Delta\text{OPD}/L$, what is the sensitivity coefficient $\partial n/\partial L$ for $\Delta\text{OPD}=4.44$ mm and $L=10$ mm, in mm⁻¹?", -4.44/10**2, 'mm⁻¹',
    r"$\partial n/\partial L=-\Delta\text{OPD}/L^2=-4.44/100=-0.0444\ \text{mm}^{-1}$, i.e. $-(n-1)/L$.", "Differentiate with respect to L.", tol=0.01)
-NQ('vo-7', r"Same model: what is $\partial n/\partial(\Delta\text{OPD})$, in mm⁻¹?", 1/10, 'mm⁻¹',
+NQ('vo-7', r"For the model $n=1+\Delta\text{OPD}/L$ with $\Delta\text{OPD}=4.44$ mm and $L=10$ mm, what is the sensitivity coefficient $\partial n/\partial(\Delta\text{OPD})$, in mm⁻¹?", 1/10, 'mm⁻¹',
    r"$1/L=0.1\ \text{mm}^{-1}$: 1 nm of OPD error gives $10^{-7}$ in $n$.", "Differentiate with respect to ΔOPD.", tol=0.001, d=1)
 
 # =====================================================================
@@ -145,7 +145,7 @@ $U=k\,u_c$, with coverage factor $k=2$ for ≈95% when the effective degrees of 
 """)
 NQ('st-1', r"Ten readings of an index have $s=3.0\times10^{-6}$. What is the standard uncertainty of their mean, in units of $10^{-6}$?", 3.0/sqrt(10), '×10⁻⁶',
    r"$s/\sqrt N=3.0/3.162=0.95\times10^{-6}$.", "s/√N.", tol=0.01, d=1)
-NQ('st-2', r"For those 10 readings, what is the 95% confidence half-width using $t_{0.975,9}=2.262$, in units of $10^{-6}$?", 2.262*3.0/sqrt(10), '×10⁻⁶',
+NQ('st-2', r"Ten readings of an index have sample standard deviation $s=3.0\times10^{-6}$. What is the 95% confidence half-width of their mean, using $t_{0.975,9}=2.262$, in units of $10^{-6}$?", 2.262*3.0/sqrt(10), '×10⁻⁶',
    r"$2.262\times0.949=2.15\times10^{-6}$. (With $k=2$ you'd have quoted 1.90, slightly too small for ν = 9.)", "t × SEM.", tol=0.01)
 NQ('st-3', r"How many uncorrelated readings do you need to bring a single-reading scatter of $2\times10^{-6}$ down to a mean uncertainty of $1\times10^{-7}$?", (2e-6/1e-7)**2, 'readings',
    r"$N=(s/u)^2=(20)^2=400$, assuming white (uncorrelated) noise.", "Solve s/√N = u.", tol=0.001, d=1)

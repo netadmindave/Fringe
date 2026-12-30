@@ -31,7 +31,7 @@ NQ('pr-2', r"Optical path $nL$ with $n=1.444$ ($u_n=1\times10^{-6}$) and $L=10$ 
    r"Relative: $u_n/n=6.93\times10^{-7}$, $u_L/L=2\times10^{-7}$. RSS: $7.2\times10^{-7}$.", "Product rule with relative uncertainties.", tol=0.01)
 NQ('pr-3', r"Two contributions of $3\times10^{-7}$ and $4\times10^{-7}$ are **fully correlated** ($r=+1$, same sign). Combined, in units of $10^{-7}$?", 7.0, '×10⁻⁷',
    r"Fully correlated contributions add linearly: 7. (Uncorrelated would give 5.)", "r = +1 → linear sum.", tol=0.001, d=1)
-NQ('pr-4', r"Same two contributions but uncorrelated. Combined, in units of $10^{-7}$?", 5.0, '×10⁻⁷', r"$\sqrt{9+16}=5$.", "RSS.", tol=0.001, d=1)
+NQ('pr-4', r"Two uncertainty contributions of $3\times10^{-7}$ and $4\times10^{-7}$ are uncorrelated. What is their combined standard uncertainty, in units of $10^{-7}$?", 5.0, '×10⁻⁷', r"$\sqrt{9+16}=5$.", "RSS.", tol=0.001, d=1)
 NQ('pr-5', r"An area is computed from a measured radius: $A=\pi r^2$. If $u_r/r=0.1\%$, what is $u_A/A$ in percent?", 0.2, '%',
    r"Power rule: $u_A/A=2\,u_r/r=0.2\%$.", "Exponent times relative uncertainty.", tol=0.001, d=1)
 MC('pr-6', r"Why does linear propagation give zero uncertainty for a cosine (tilt) error when the nominal tilt is zero?",
@@ -84,9 +84,9 @@ Source | type (A/B) | distribution | value/estimate | $u(x_i)$ | $c_i$ | $u_i(y)
 """)
 NQ('cb-1', r"Contributions: Type A $1.0\times10^{-7}$ with $\nu=9$; Type B $1.5\times10^{-7}$ with $\nu=\infty$. Combined $u_c$ in units of $10^{-7}$?", sqrt(1+1.5**2), '×10⁻⁷',
    r"$\sqrt{1.0^2+1.5^2}=1.80\times10^{-7}$.", "RSS.", tol=0.005, d=1)
-NQ('cb-2', r"Same two contributions: effective degrees of freedom by Welch–Satterthwaite?", (1+1.5**2)**2/(1**4/9), '',
+NQ('cb-2', r"A budget has a Type A contribution of $1.0\times10^{-7}$ with $\nu=9$ and a Type B contribution of $1.5\times10^{-7}$ with $\nu=\infty$. What are the effective degrees of freedom by Welch–Satterthwaite?", (1+1.5**2)**2/(1**4/9), '',
    r"$\nu_\text{eff}=u_c^4/(u_A^4/9)=(3.25)^2/(1/9)=95$. Large, so $k=2$ is fine.", "u_c⁴ / Σ uᵢ⁴/νᵢ; infinite ν drops out.", tol=0.01, d=2)
-NQ('cb-3', r"Now the Type A term dominates: $u_A=2.0\times10^{-7}$ ($\nu=4$), $u_B=0.5\times10^{-7}$ ($\nu=\infty$). Effective degrees of freedom?", (4+0.25)**2/(16/4), '',
+NQ('cb-3', r"A budget where the Type A term dominates: $u_A=2.0\times10^{-7}$ ($\nu=4$), $u_B=0.5\times10^{-7}$ ($\nu=\infty$). Effective degrees of freedom?", (4+0.25)**2/(16/4), '',
    r"$u_c^2=4.25$; $\nu_\text{eff}=4.25^2/(2^4/4)=18.06/4=4.5$. Use $t_{0.975}(4.5)\approx2.7$, not 2.", "Same formula.", tol=0.01, d=2)
 MC('cb-4', r"Which is a correctly rounded result?",
    r"$n=1.444\,024(3)$, i.e. $u_c=3\times10^{-6}$",
@@ -136,7 +136,7 @@ NQ('bu-1', r"Target $u_c(n)=1\times10^{-7}$ split equally among 5 independent te
    r"$10^{-7}/\sqrt5=4.5\times10^{-8}$ each.", "target/√N.", tol=0.01, d=1)
 NQ('bu-2', r"Terms of 10, 3, 3 and 2 (arbitrary units). By what percent does the RSS exceed the largest term alone?", 100*(sqrt(100+9+9+4)/10-1), '%',
    r"$\sqrt{122}=11.05$, only 10.5% above 10. Shrinking the three small terms barely helps; attack the 10.", "RSS vs largest.", tol=0.01, d=1)
-NQ('bu-3', r"Worst-case (linear) sum of the same four terms, divided by their RSS?", (10+3+3+2)/sqrt(122), '',
+NQ('bu-3', r"An error budget has four independent terms of 10, 3, 3 and 2 (arbitrary units). What is their worst-case (linear) sum divided by their root-sum-square?", (10+3+3+2)/sqrt(122), '',
    r"$18/11.05=1.63$. Worst case is 63% more pessimistic here.", "Linear sum / RSS.", tol=0.01, d=1)
 MC('bu-4', r"Your budget is dominated by the temperature term $(dn/dT)\,\delta T$. Does a thicker sample help?",
    r"No: that term doesn't depend on L, though a thicker sample still shrinks the OPD and length terms",
