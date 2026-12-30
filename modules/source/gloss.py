@@ -69,3 +69,19 @@ SYMS = {
  'idx-2': [[r'n', r'refractive index'], [r'N', r'integer fringe order']], 'unc-1': [[r'n', r'refractive index']],
  'cry-1': [[r'\varepsilon', r'emissivity of the surfaces'], [r'\sigma', r'Stefan–Boltzmann constant'], [r'A', r'radiating area'], [r'P', r'radiated heat load']],
 }
+GLOSS.update({
+ r'\alpha': r'linear thermal expansion coefficient (1/K)', r'\theta': r'small angle (tilt or polarization angle)', r'\delta_m': r'minimum deviation angle of a prism',
+ r'V': r'fringe visibility (0 to 1)', r'R': r'reflectance of one surface', r'E': r'electric field of the light', r'C': r'capacitance', r'G': r'open-loop gain of the feedback loop',
+ r'c_L': r'sensitivity of dn/dT to the thickness L', r"c_{\varphi'}": r'sensitivity of dn/dT to the phase slope dφ/dT', r'c_\alpha': r'sensitivity of dn/dT to the expansion coefficient',
+ r'f_c': r'carrier frequency found by fitting the phase ramp', r'i': r'photocurrent (or a counting index in sums)', r'j': r'second counting index in sums', r't': r'time',
+ r'x': r'measured signal (or time error, in the Allan formulas)', r'x_1': r'first input quantity', r'x_N': r'last input quantity', r'x_j': r'input quantity j',
+ r'x_{k+1}': r'next time-error sample', r'x_{k+2}': r'time-error sample two steps later', r'y_k': r'average fractional frequency of block k', r'y_{k+1}': r'average fractional frequency of the next block',
+ r'S_{\varphi,n}': r'phase-noise spectral density of comb tooth n', r'S_{\varphi,\text{rep}}': r'phase-noise spectral density of the repetition rate',
+ r'\omega': r'angular frequency (rad/s)', r'\delta': r'small change (or quadrature error, in IQ)', r'A_p': r'prism apex angle',
+})
+SYMS['cry-1']=SYMS['cry-1']+[[r'C', r'heat capacity'], [r'G', r'thermal conductance'], [r'\tau', r'thermal time constant']]
+SYMS['pd-1']=[[r'q', r'electron charge, $1.602\times10^{-19}$ C'], [r'C', r'photodiode capacitance'], [r'R', r'load resistance'], [r'f_{3\text{dB}}', r'3 dB bandwidth']]
+SYMS['iq-2']=[[r'\delta', r'quadrature error: departure from exactly 90°'], [r'g', r'gain ratio b/a'], [r'A', r'signal amplitude']]
+SYMS['idx-2']=SYMS['idx-2']+[[r'A', r'prism apex angle'], [r'\epsilon', r'measured fraction of a fringe']]
+SYMS['mzi-2']=[[r'R', r'reflectance of one uncoated face'], [r'\tau', r'arm delay, ΔOPL/c'], [r'\theta', r'sample tilt angle']]
+SYMS['beat-1']=[[r'\theta', r'angle between the two field polarizations'], [r'i', r'photocurrent']]
