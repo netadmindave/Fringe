@@ -6,7 +6,7 @@
  "title": "Index & Optical Materials",
  "icon": "💎",
  "color": "#7c5cff",
- "moduleVersion": "1.0.0",
+ "moduleVersion": "1.0.1",
  "description": "Refractive index and optical materials for candidacy: the complex index, Lorentz and Drude models, local fields, Kramers–Kronig, dispersion formulas, absorption edges, phonons, semiconductors, anisotropy and stress, nonlinear index, glass science and fictive temperature, dn/dT, index measurement methods, and absolute index and thickness metrology at 1550 nm. Includes every index/materials question from the CREOL qual module (tagged 'qual').",
  "units": [
   {
@@ -152,7 +152,7 @@
     {
      "id": "cp-10",
      "type": "numeric",
-     "prompt": "Using the previous result, what peak optical-path error (nm) does a phase ripple of 0.033 rad give at 1550 nm?",
+     "prompt": "An etalon ghost in an uncoated fused-silica slab ($R=0.033$ per face) causes a peak phase ripple of about 0.033 rad. What peak optical-path error (nm) is that at 1550 nm?",
      "answer": 8.140775339150448,
      "unit": "nm",
      "tol": 0.02,
@@ -560,7 +560,7 @@
     {
      "id": "lo-2",
      "type": "numeric",
-     "prompt": "For the same medium, where does the reflecting band end? Give $\\omega_L/\\omega_0$, with $\\omega_L=\\sqrt{\\omega_0^2+\\omega_p^2}$.",
+     "prompt": "A Lorentz medium has plasma frequency equal to its resonance frequency, $\\omega_p=\\omega_0$, and small damping. Where does its reflecting band end? Give $\\omega_L/\\omega_0$, with $\\omega_L=\\sqrt{\\omega_0^2+\\omega_p^2}$.",
      "answer": 1.4142135623730951,
      "unit": "",
      "tol": 0.005,
@@ -1071,7 +1071,7 @@
     {
      "id": "lc-2",
      "type": "numeric",
-     "prompt": "Same formula for fused silica ($n=1.444$): what is the prefactor $\\frac{(n^2-1)(n^2+2)}{6n}$?",
+     "prompt": "In the Lorentz–Lorenz density relation $\\delta n=\\frac{(n^2-1)(n^2+2)}{6n}\\frac{\\delta\\rho}{\\rho}$, what is the prefactor $\\frac{(n^2-1)(n^2+2)}{6n}$ for fused silica ($n=1.444$)?",
      "answer": 0.5116491387922438,
      "unit": "",
      "tol": 0.005,
@@ -5828,7 +5828,7 @@
     {
      "id": "ms-2",
      "type": "numeric",
-     "prompt": "For that prism, how much does a 1 arcsecond error in $\\delta$ change $n$? Give it in units of $10^{-6}$.",
+     "prompt": "A minimum-deviation prism has apex angle $A=60.000°$ and minimum deviation $\\delta=37.50°$, with $n=\\sin\\frac{A+\\delta}{2}/\\sin\\frac A2$. How much does a 1 arcsecond error in $\\delta$ change $n$? Give it in units of $10^{-6}$.",
      "answer": 3.1965987174283192,
      "unit": "×10⁻⁶",
      "tol": 0.02,
@@ -6042,7 +6042,7 @@
     {
      "id": "mt-10",
      "type": "numeric",
-     "prompt": "In that approach, $\\delta n\\approx\\frac{n-1}{1+(n_g-n)}\\,\\delta(n_g-n)$. What dispersion uncertainty $\\delta(n_g-n)$ keeps $\\delta n\\le10^{-7}$? Give it in units of $10^{-7}$.",
+     "prompt": "In the etalon-echo method for 10 mm fused silica ($n-1=0.444$, $n_g-n=0.018572$), the index error from dispersion is $\\delta n\\approx\\frac{n-1}{1+(n_g-n)}\\,\\delta(n_g-n)$. What dispersion uncertainty $\\delta(n_g-n)$ keeps $\\delta n\\le10^{-7}$? Give it in units of $10^{-7}$.",
      "answer": 2.294081081081081,
      "unit": "×10⁻⁷",
      "tol": 0.02,

@@ -6,7 +6,7 @@
  "title": "Errors, Uncertainty & Error Budgets",
  "icon": "📊",
  "color": "#2bb8a0",
- "moduleVersion": "1.0.0",
+ "moduleVersion": "1.0.1",
  "description": "Measurement error and uncertainty for experimental optics: vocabulary, random vs systematic errors, GUM Type A and B evaluation, distributions, propagation and correlation, Monte Carlo, combined and expanded uncertainty, building and allocating error budgets, averaging and Allan deviation, least-squares fits, hunting systematics, interferometer error sources, noise-limited phase, and traceability.",
  "units": [
   {
@@ -128,7 +128,7 @@
     {
      "id": "vo-7",
      "type": "numeric",
-     "prompt": "Same model: what is $\\partial n/\\partial(\\Delta\\text{OPD})$, in mm⁻¹?",
+     "prompt": "For the model $n=1+\\Delta\\text{OPD}/L$ with $\\Delta\\text{OPD}=4.44$ mm and $L=10$ mm, what is the sensitivity coefficient $\\partial n/\\partial(\\Delta\\text{OPD})$, in mm⁻¹?",
      "answer": 0.1,
      "unit": "mm⁻¹",
      "tol": 0.001,
@@ -293,7 +293,7 @@
     {
      "id": "st-2",
      "type": "numeric",
-     "prompt": "For those 10 readings, what is the 95% confidence half-width using $t_{0.975,9}=2.262$, in units of $10^{-6}$?",
+     "prompt": "Ten readings of an index have sample standard deviation $s=3.0\\times10^{-6}$. What is the 95% confidence half-width of their mean, using $t_{0.975,9}=2.262$, in units of $10^{-6}$?",
      "answer": 2.145921620190262,
      "unit": "×10⁻⁶",
      "tol": 0.01,
@@ -553,7 +553,7 @@
     {
      "id": "pr-4",
      "type": "numeric",
-     "prompt": "Same two contributions but uncorrelated. Combined, in units of $10^{-7}$?",
+     "prompt": "Two uncertainty contributions of $3\\times10^{-7}$ and $4\\times10^{-7}$ are uncorrelated. What is their combined standard uncertainty, in units of $10^{-7}$?",
      "answer": 5.0,
      "unit": "×10⁻⁷",
      "tol": 0.001,
@@ -663,7 +663,7 @@
     {
      "id": "cb-2",
      "type": "numeric",
-     "prompt": "Same two contributions: effective degrees of freedom by Welch–Satterthwaite?",
+     "prompt": "A budget has a Type A contribution of $1.0\\times10^{-7}$ with $\\nu=9$ and a Type B contribution of $1.5\\times10^{-7}$ with $\\nu=\\infty$. What are the effective degrees of freedom by Welch–Satterthwaite?",
      "answer": 95.0625,
      "unit": "",
      "tol": 0.01,
@@ -675,7 +675,7 @@
     {
      "id": "cb-3",
      "type": "numeric",
-     "prompt": "Now the Type A term dominates: $u_A=2.0\\times10^{-7}$ ($\\nu=4$), $u_B=0.5\\times10^{-7}$ ($\\nu=\\infty$). Effective degrees of freedom?",
+     "prompt": "A budget where the Type A term dominates: $u_A=2.0\\times10^{-7}$ ($\\nu=4$), $u_B=0.5\\times10^{-7}$ ($\\nu=\\infty$). Effective degrees of freedom?",
      "answer": 4.515625,
      "unit": "",
      "tol": 0.01,
@@ -771,7 +771,7 @@
     {
      "id": "bu-3",
      "type": "numeric",
-     "prompt": "Worst-case (linear) sum of the same four terms, divided by their RSS?",
+     "prompt": "An error budget has four independent terms of 10, 3, 3 and 2 (arbitrary units). What is their worst-case (linear) sum divided by their root-sum-square?",
      "answer": 1.6296434287653334,
      "unit": "",
      "tol": 0.01,
@@ -1271,7 +1271,7 @@
     {
      "id": "fi-2",
      "type": "numeric",
-     "prompt": "Same 5 points but spread over 200–300 K (200, 225, 250, 275, 300 K). Slope uncertainty in units of $10^{-8}$ K⁻¹?",
+     "prompt": "You fit $n(T)$ with a straight line through 5 points at T = 200, 225, 250, 275, 300 K, each with σ = $1\\times10^{-6}$. What is the slope uncertainty $u(b)=\\sigma/\\sqrt{\\sum(T_i-\\bar T)^2}$, in units of $10^{-8}$ K⁻¹?",
      "answer": 1.2649110640673515,
      "unit": "×10⁻⁸ K⁻¹",
      "tol": 0.01,

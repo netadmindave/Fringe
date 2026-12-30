@@ -52,3 +52,11 @@ def NT(qid, prompt, vars, expr, unit, sol, hint, tol=0.01, let=None, d=2):
     _u()['questions'].append(q)
 def SIM(sid, **spec):
     MOD.setdefault('sims', {})[sid] = spec; return f'[[sim:{sid}]]'
+
+# ---- authoring lint: every question must stand alone (questions are shuffled and drilled one at a time) ----
+import re as _re
+_DEP = _re.compile(r"\b(same (model|formula|medium|prism|setup|sample|fiber|numbers|values|situation|system|budget|readings|points|terms|contributions|two|four|five|\d+)|previous|preceding|earlier (result|question|answer)|that (prism|approach|etalon|result|plate|lens|budget|setup)|those (\d+|ten|readings|values|numbers|points)|using the (previous|last|above)|as above|^now\b|^then\b)", _re.I)
+def LINT(mod):
+    bad = [(q['id'], q['prompt'][:90]) for u in mod['units'] for q in u['questions'] if _DEP.search(q.get('prompt', ''))]
+    if bad:
+        raise SystemExit('Questions that depend on other questions (restate all values instead):\n' + '\n'.join(f'  {i}: {p}' for i, p in bad))

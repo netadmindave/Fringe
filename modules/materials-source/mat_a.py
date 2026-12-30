@@ -1,4 +1,4 @@
-begin('index-materials', 'Index & Optical Materials', '💎', '#7c5cff', '1.0.0',
+begin('index-materials', 'Index & Optical Materials', '💎', '#7c5cff', '1.0.1',
       "Refractive index and optical materials for candidacy: the complex index, Lorentz and Drude models, local fields, Kramers–Kronig, "
       "dispersion formulas, absorption edges, phonons, semiconductors, anisotropy and stress, nonlinear index, glass science and fictive "
       "temperature, dn/dT, index measurement methods, and absolute index and thickness metrology at 1550 nm. Includes every index/materials "
@@ -81,7 +81,7 @@ MC('cp-9', r"A parallel, uncoated fused-silica slab sits in your interferometer 
    r"Zero, because the ghost beam is incoherent with the main beam",
    r"The transmitted field is $t^2e^{i\varphi}(1+Re^{2i\varphi}+\dots)$, so the phase error is $\approx R\sin2\varphi$. With $R=0.033$: 0.033 rad, or $0.033\lambda/2\pi\approx8$ nm at 1550 nm. It averages out over one free spectral range of frequency scanning, or is removed with wedge or AR coatings.",
    "Amplitude of the ghost relative to the main beam is r·r.", d=3)
-NQ('cp-10', r"Using the previous result, what peak optical-path error (nm) does a phase ripple of 0.033 rad give at 1550 nm?", 0.033*1550/(2*pi), 'nm',
+NQ('cp-10', r"An etalon ghost in an uncoated fused-silica slab ($R=0.033$ per face) causes a peak phase ripple of about 0.033 rad. What peak optical-path error (nm) is that at 1550 nm?", 0.033*1550/(2*pi), 'nm',
    r"$\delta\text{OPD}=\delta\varphi\,\lambda/2\pi=0.033\times1550/6.283=8.1$ nm. For a 10 mm sample that alone is an index error of $8\times10^{-7}$ if uncorrected.",
    "OPD = φλ/2π.", tol=0.02)
 QI('q6111-117', 'q6111-118', 'q6111-124', 'q6111-131', 'q6111-138', 'q6111-144', 'q6111-166', 'q6115-13',
@@ -113,7 +113,7 @@ At $\omega\to0$ every oscillator contributes: $\varepsilon(0)=1+\sum\omega_{pj}^
 """)
 NQ('lo-1', r"A Lorentz medium has $\omega_p=\omega_0$. What is the static dielectric constant $\varepsilon(0)$?", 2.0, '',
    r"$\varepsilon(0)=1+\omega_p^2/\omega_0^2=2$.", "Set ω = 0.", tol=0.001, d=1)
-NQ('lo-2', r"For the same medium, where does the reflecting band end? Give $\omega_L/\omega_0$, with $\omega_L=\sqrt{\omega_0^2+\omega_p^2}$.", sqrt(2), '',
+NQ('lo-2', r"A Lorentz medium has plasma frequency equal to its resonance frequency, $\omega_p=\omega_0$, and small damping. Where does its reflecting band end? Give $\omega_L/\omega_0$, with $\omega_L=\sqrt{\omega_0^2+\omega_p^2}$.", sqrt(2), '',
    r"$\varepsilon_1=0$ at $\omega_L=\sqrt{\omega_0^2+\omega_p^2}=\sqrt2\,\omega_0=1.414\omega_0$ (for small damping).", "Where does ε₁ cross zero again?", tol=0.005)
 MC('lo-3', r"In a transparent glass at 1550 nm, why does the index **decrease** with increasing wavelength?",
    r"The strong UV electronic resonances dominate, and their contribution shrinks farther from resonance",
@@ -164,7 +164,7 @@ For $n=1.5$ the prefactor is 0.59: a 1% density change moves the index by about 
 NQ('lc-1', r"Using $\delta n=\frac{(n^2-1)(n^2+2)}{6n}\frac{\delta\rho}{\rho}$ at constant polarizability, what index change does a +1% density change give for $n=1.5$?",
    (1.5**2-1)*(1.5**2+2)/(6*1.5)*0.01, '',
    r"$(1.25)(4.25)/9=0.590$; times 0.01 gives $\delta n=+0.0059$.", "Evaluate the prefactor first.", tol=0.01)
-NQ('lc-2', r"Same formula for fused silica ($n=1.444$): what is the prefactor $\frac{(n^2-1)(n^2+2)}{6n}$?", (1.444**2-1)*(1.444**2+2)/(6*1.444), '',
+NQ('lc-2', r"In the Lorentz–Lorenz density relation $\delta n=\frac{(n^2-1)(n^2+2)}{6n}\frac{\delta\rho}{\rho}$, what is the prefactor $\frac{(n^2-1)(n^2+2)}{6n}$ for fused silica ($n=1.444$)?", (1.444**2-1)*(1.444**2+2)/(6*1.444), '',
    r"$n^2=2.085$: $(1.085)(4.085)/8.664=0.512$.", "n² first.", tol=0.005)
 NQ('lc-3', r"A gas-phase estimate ignores the local field: $n^2-1=N\alpha/\varepsilon_0$. For a solid with true $n=1.5$, what would that formula give for $n$ if you use the $N\alpha/\varepsilon_0$ implied by Lorentz–Lorenz? (Lorentz–Lorenz: $N\alpha/3\varepsilon_0=(n^2-1)/(n^2+2)$.)",
    sqrt(1+3*(1.5**2-1)/(1.5**2+2)), '',

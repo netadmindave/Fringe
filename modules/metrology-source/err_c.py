@@ -85,7 +85,7 @@ $$\chi^2=\sum\frac{(y_i-f(x_i))^2}{\sigma_i^2},\qquad \chi^2_\nu=\chi^2/(N-p).$$
 """)
 NQ('fi-1', r"You fit $n(T)$ with 5 points at T = 280, 285, 290, 295, 300 K, each with σ = $1\times10^{-6}$. Slope uncertainty $u(b)=\sigma/\sqrt{\sum(T_i-\bar T)^2}$, in units of $10^{-8}$ K⁻¹?", 1e-6/sqrt(250)/1e-8, '×10⁻⁸ K⁻¹',
    r"$\sum(T-\bar T)^2=100+25+0+25+100=250$ K². $u(b)=10^{-6}/15.8=6.3\times10^{-8}$ K⁻¹, about 0.7% of dn/dT = 9×10⁻⁶.", "Sum of squared deviations first.", tol=0.01, d=2)
-NQ('fi-2', r"Same 5 points but spread over 200–300 K (200, 225, 250, 275, 300 K). Slope uncertainty in units of $10^{-8}$ K⁻¹?", 1e-6/sqrt(2*50**2+2*25**2)/1e-8, '×10⁻⁸ K⁻¹',
+NQ('fi-2', r"You fit $n(T)$ with a straight line through 5 points at T = 200, 225, 250, 275, 300 K, each with σ = $1\times10^{-6}$. What is the slope uncertainty $u(b)=\sigma/\sqrt{\sum(T_i-\bar T)^2}$, in units of $10^{-8}$ K⁻¹?", 1e-6/sqrt(2*50**2+2*25**2)/1e-8, '×10⁻⁸ K⁻¹',
    r"$\sum=2500+625+0+625+2500=6250$; $u(b)=10^{-6}/79.1=1.26\times10^{-8}$: five times better from the spread alone (but dn/dT isn't constant over 100 K, so you'd fit a curve).", "Same formula.", tol=0.01, d=2)
 NQ('fi-3', r"A fit with 3 parameters to 20 points gives $\chi^2=51$. Reduced $\chi^2$?", 51/17, '',
    r"$\chi^2_\nu=51/(20-3)=3.0$: the model or the error bars are wrong. Inspect the residuals.", "Divide by N − p.", tol=0.01, d=1)

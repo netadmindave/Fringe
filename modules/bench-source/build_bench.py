@@ -36,6 +36,7 @@ for name in ['m_instruments', 'm_comblaser', 'm_components']:
     ids = collections.Counter(qq['id'] for u in mod['units'] for qq in u['questions'])
     assert all(v == 1 for v in ids.values()), [k for k, v in ids.items() if v > 1]
     out = os.path.join(HERE, '..', mod['id'] + '.fringe.json')
+    common.LINT(mod)
     json.dump(mod, open(out, 'w'), ensure_ascii=False, indent=1)
     t = collections.Counter(qq['type'] for u in mod['units'] for qq in u['questions'])
     print(mod['id'], len(mod['units']), 'units', sum(len(u['lessons']) for u in mod['units']), 'lessons', dict(t), os.path.getsize(out)//1024, 'KB')

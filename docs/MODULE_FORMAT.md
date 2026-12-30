@@ -19,6 +19,11 @@ A module is one JSON file. Everything a module needs (lessons, questions, figure
 
 Unknown question types are skipped (with a warning) rather than failing the import, so a module can use features from a newer app build and still load on an older one.
 
+## Authoring rules
+- **Every question must stand alone.** Questions are shuffled, mixed across units and reviewed one at a time weeks later, so never write "same model", "the previous result", "for that prism", "those readings" or similar. Restate every value, formula and condition the question needs. The module builders run a lint (`common.LINT`) that rejects such phrasing.
+- Avoid answer-length giveaways in `mcq`: the correct choice should often not be the longest; avoid absolute words ("always", "never") as tells.
+- Numeric answers state units and a tolerance; give the worked solution with the numbers substituted.
+
 ## Markdown (lessons, prompts, solutions, hints, choices)
 
 - Headings `#`–`###`, lists, numbered lists, tables, `>` quotes, `**bold**`, `*italic*`, `` `code` ``.

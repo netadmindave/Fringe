@@ -1,6 +1,6 @@
 from common import *
 
-begin('bench-components', 'Optical Parts: Paddles, AOMs, Detectors', '🧩', '#36d399', '1.1.0',
+begin('bench-components', 'Optical Parts: Paddles, AOMs, Detectors', '🧩', '#36d399', '1.1.1',
       r"Fiber polarization paddles, the Brimrose fiber AOM (your lock actuator), the AeroDIODE free-space 80 MHz AOM and its driver, "
       r"and your InGaAs amplified photodetectors: how each works, what the settings and specs mean, correct configuration, limits, "
       r"and how to calculate power, beat amplitude and SNR through them.")
@@ -47,9 +47,9 @@ NQ('pa-1', r"Using $\varphi=2\pi^2aNd^2/(\lambda D)$ with $a=0.133$, $d=125\ \mu
    2*pi**2*0.133*(125e-6)**2/(1550e-9*0.056), 'rad',
    r"$2\pi^2(0.133)(1.25\times10^{-4})^2/(1.55\times10^{-6}\times0.056)=0.473\ \text{rad}$ per loop. A quarter wave ($\pi/2=1.571$ rad) needs about 3.3 loops; a half wave about 6.6.",
    "Plug in, keeping meters throughout.", tol=0.01)
-NQ('pa-2', r"For the same fiber and wavelength but the smaller 27 mm paddles (FPC030), how many loops give a quarter wave ($\pi/2$)?",
+NQ('pa-2', r"A fiber paddle's retardance per loop is $\varphi=2\pi^2aNd^2/(\lambda D)$ (per loop, N = 1) with $a=0.133$, cladding diameter $d=125\ \mu\text{m}$, $\lambda=1550$ nm. For the small paddles with loop diameter $D=27$ mm (FPC030), how many loops give a quarter wave ($\pi/2$)?",
    (pi/2)/(2*pi**2*0.133*(125e-6)**2/(1550e-9*0.027)), 'loops',
-   r"Per loop: $0.473\times56/27=0.981$ rad. Loops for $\pi/2$: $1.571/0.981=1.60$. Smaller loops give more retardance per loop (but more bend loss).",
+   r"Per loop: $2\pi^2(0.133)(1.25\times10^{-4})^2/(1.55\times10^{-6}\times0.027)=0.981$ rad. Loops for $\pi/2$: $1.571/0.981=1.60$. Smaller loops give more retardance per loop (but more bend loss).",
    "Retardance ∝ 1/D.", tol=0.02)
 NQ('pa-3', r"The laser and comb are linearly polarized 60° apart at the coupler. How many dB is the beat power below its maximum?", -10*log10(cos(radians(60))**2), 'dB',
    r"$\cos^2 60°=0.25$, so $10\log_{10}0.25=-6.0$ dB. Paddles can recover all of it.",

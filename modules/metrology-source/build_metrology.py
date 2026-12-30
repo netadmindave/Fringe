@@ -44,6 +44,7 @@ for u in mod['units']:
         if qq['type'] == 'numeric' and keys.get(qq['id']) and '🧮' not in qq['solution']:
             x, rad = keys[qq['id']]
             qq['solution'] += f"\n\n🧮 **On the calculator** ({'RAD' if rad else 'DEG'} mode): `{x}`"
+common.LINT(mod)
 ids = collections.Counter(qq['id'] for u in mod['units'] for qq in u['questions'])
 assert all(v == 1 for v in ids.values()), [k for k, v in ids.items() if v > 1]
 out = os.path.join(HERE, '..', mod['id'] + '.fringe.json')

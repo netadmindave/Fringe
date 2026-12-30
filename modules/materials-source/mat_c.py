@@ -231,7 +231,7 @@ If any part of the beam path is in air: $n_\text{air}-1\approx2.7\times10^{-4}$ 
 """)
 NQ('ms-1', r"Minimum-deviation measurement: $A=60.000°$, $\delta=37.50°$. What is $n$?", sin(radians((60+37.5)/2))/sin(radians(30)), '',
    r"$n=\sin48.75°/\sin30°=0.75184/0.5=1.50368$.", "n = sin((A+δ)/2)/sin(A/2).", tol=0.00002, d=1)
-NQ('ms-2', r"For that prism, how much does a 1 arcsecond error in $\delta$ change $n$? Give it in units of $10^{-6}$.", cos(radians(48.75))/(2*sin(radians(30)))*radians(1/3600)/1e-6, '×10⁻⁶',
+NQ('ms-2', r"A minimum-deviation prism has apex angle $A=60.000°$ and minimum deviation $\delta=37.50°$, with $n=\sin\frac{A+\delta}{2}/\sin\frac A2$. How much does a 1 arcsecond error in $\delta$ change $n$? Give it in units of $10^{-6}$.", cos(radians(48.75))/(2*sin(radians(30)))*radians(1/3600)/1e-6, '×10⁻⁶',
    r"$\partial n/\partial\delta=\cos48.75°/(2\sin30°)=0.659$ per radian. 1″ = $4.85\times10^{-6}$ rad, so $\delta n=3.2\times10^{-6}$.", "Differentiate, then convert arcsec to rad.", tol=0.02, d=2)
 NQ('ms-3', r"A 10.000 mm fused-silica etalon shows fringes (transmission maxima) every 10.25 GHz in a frequency scan. What group index does that imply? ($\Delta\nu=c/2n_gL$)", 299792458/(2*0.01*10.25e9), '',
    r"$n_g=c/(2L\Delta\nu)=2.998\times10^8/(2\times0.01\times1.025\times10^{10})=1.4624$.", "Solve for n_g.", tol=0.0002)
@@ -327,7 +327,7 @@ NQ('mt-8', r"Your budget has independent terms of $3\times10^{-7}$ (length), $2\
    r"$\sqrt{9+4+1}=3.74\times10^{-7}$. Length dominates; halving it gives 2.45.", "Root-sum-square.", tol=0.005, d=1)
 NQ('mt-9', r"Etalon-echo approach: in/out gives $A=(n-1)L=4.44024$ mm; the echo gives $B=n_gL=14.62596$ mm; dispersion gives $n_g-n=0.018572$. Solve $L=(B-A)/(1+(n_g-n))$, in mm.", (14.62596-4.44024)/(1+0.018572), 'mm',
    r"$B-A=(n_g-n+1)L$, so $L=10.18572/1.018572=10.0000$ mm. Then $n=1+A/L$.", "Subtract the two equations.", tol=0.00001, d=3)
-NQ('mt-10', r"In that approach, $\delta n\approx\frac{n-1}{1+(n_g-n)}\,\delta(n_g-n)$. What dispersion uncertainty $\delta(n_g-n)$ keeps $\delta n\le10^{-7}$? Give it in units of $10^{-7}$.", 1e-7*(1+0.018572)/0.444/1e-7, '×10⁻⁷',
+NQ('mt-10', r"In the etalon-echo method for 10 mm fused silica ($n-1=0.444$, $n_g-n=0.018572$), the index error from dispersion is $\delta n\approx\frac{n-1}{1+(n_g-n)}\,\delta(n_g-n)$. What dispersion uncertainty $\delta(n_g-n)$ keeps $\delta n\le10^{-7}$? Give it in units of $10^{-7}$.", 1e-7*(1+0.018572)/0.444/1e-7, '×10⁻⁷',
    r"$\delta(n_g-n)=10^{-7}\times1.0186/0.444=2.3\times10^{-7}$. That requires $dn/d\lambda$ to about $1.5\times10^{-7}\ \mu\text{m}^{-1}$ (since $n_g-n=-\lambda\,dn/d\lambda$): the dispersion slope has to be measured, e.g. from echo delays across the comb span, not taken from a catalog.", "Rearrange.", tol=0.02, d=3)
 MC('mt-11', r"Why does the platen (step-height) geometry avoid the dispersion problem of the etalon-echo method?",
    r"Both are phase readings at one frequency: the vacuum step gives $L$, the glass path $nL$",
