@@ -192,7 +192,7 @@ function importText(text){
   const existed=!!S.modules[m.id];S.modules[m.id]=m;if(!S.order.includes(m.id))S.order.push(m.id);
   award('import');save();toast((existed?'Updated ':'Imported ')+m.title+' ('+m.units.length+' units)');
   if(m._skipped||(m._missing&&m._missing.length))setTimeout(()=>toast(`⚠ ${m._skipped?m._skipped+' question(s) use a newer question type':''}${m._skipped&&m._missing.length?'; ':''}${m._missing.length?'needs: '+m._missing.join(', '):''}. Update Fringe, then re-import this module.`),2600);
-  if(m.minApp&&m.minApp>APP_VERSION)setTimeout(()=>toast(`This module was built for Fringe build ${m.minApp}+ (you have ${APP_VERSION}). Some parts may not show.`),5200);
+  if(m.minApp&&m.minApp>APP_VERSION)setTimeout(()=>toast(`This module needs feature level ${m.minApp}+ (this app has ${APP_VERSION}). Some parts may not show.`),5200);
   go('home',{},true);return true;
 }
 window.fringeImportText=importText;
@@ -827,7 +827,7 @@ SCREENS.settings=()=>{
   <div class="sw" style="border:0"><div><span>Symbol key</span><div class="dim">List what each symbol means (lessons and questions)</div></div><input type="checkbox" id="rsym" ${rp().symkey?'checked':''}></div></div>
   <h2>Modules</h2><div class="card">${mods||'<div class="dim">None imported.</div>'}</div>
   <h2>Backup</h2><div class="grid2"><button class="btn" id="exp">💾 Export progress</button><button class="btn" id="imp">📂 Restore progress</button></div>
-  <h2>Authoring</h2><button class="btn" id="spec">📐 Module format</button><div class="dim center" style="margin-top:8px">Fringe build ${APP_VERSION} · supports ${Q_TYPES.length} question types and ${APP_CAPS.filter(c=>c.startsWith('sim-')).length} sim plot types</div>
+  <h2>Authoring</h2><button class="btn" id="spec">📐 Module format</button><div class="dim center" style="margin-top:8px">Module feature level ${APP_VERSION} · supports ${Q_TYPES.length} question types and ${APP_CAPS.filter(c=>c.startsWith('sim-')).length} sim plot types</div>
   <h2>Known questions</h2><div class="card"><div class="dim">A question is marked known after ${KNOWN_AT} correct answers in a row (without a hint) and is left out of practice, review and boss battles.</div><button class="btn" id="unknownAll" style="margin-top:8px">Reset all known (${S.order.filter(i=>S.modules[i]).reduce((a,id)=>a+knownCount(id,S.modules[id].units),0)})</button></div>
   <h2>Danger</h2><button class="btn" id="reset" style="color:var(--bad)">Reset all progress</button>
   <p class="dim center" style="margin-top:18px">Fringe · learning modules are plain JSON files</p>${nav('settings')}`;

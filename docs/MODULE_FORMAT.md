@@ -10,7 +10,7 @@ A module is one JSON file. Everything a module needs (lessons, questions, figure
 | `formatVersion` | no | `1` |
 | `id`, `title` | yes | unique id, display name |
 | `description`, `icon`, `color`, `author`, `moduleVersion` | no | metadata |
-| `minApp` | no | lowest app build the module was written for (warns on import) |
+| `minApp` | no | lowest app **feature level** the module needs (shown in Settings; 19 = sims and new question types, 20 = glossary/key ideas). Warns on import |
 | `requires` | no | capability strings (see below); missing ones are listed on import |
 | `units[]` | yes | `{id, title, icon, summary, lessons[], questions[]}` |
 | `images` | no | `{id: "data:image/png;base64,..."}`, used as `![caption](img:id)` |
