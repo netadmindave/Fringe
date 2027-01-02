@@ -11,7 +11,7 @@ const MAXBOX=6;
 
 /* ---------------- state ---------------- */
 function fresh(){return{v:1,modules:{},order:[],prog:{},lessons:{},xp:0,days:{},streak:0,best:0,lastDay:null,badges:{},crowns:{},
-  settings:{goal:150,sound:true,haptic:true,retention:0.9,cap:100,think:true},rl:{},calcHist:[],stats:{answered:0,correct:0,bestCombo:0,committee:0,bosses:0,perfect:0}}}
+  settings:{goal:150,sound:true,haptic:true,retention:0.9,cap:100,think:true,autoUpd:true},rl:{},calcHist:[],stats:{answered:0,correct:0,bestCombo:0,committee:0,bosses:0,perfect:0}}}
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
 S=Object.assign(fresh(),S);S.settings=Object.assign(fresh().settings,S.settings);S.stats=Object.assign(fresh().stats,S.stats);
@@ -187,15 +187,73 @@ function validate(m){
     try{Object.values(sp.vars||{}).forEach(cx);(sp.readouts||[]).forEach(r=>cx(r.expr))}catch(e){throw Error('Sim '+id+': '+e.message)}}
   return m;
 }
-function importText(text){
+function importText(text,opt){opt=opt||{};
   let m;try{m=validate(JSON.parse(text))}catch(e){toast('Import failed: '+e.message);return false}
   const existed=!!S.modules[m.id];S.modules[m.id]=m;if(!S.order.includes(m.id))S.order.push(m.id);
   award('import');save();toast((existed?'Updated ':'Imported ')+m.title+' ('+m.units.length+' units)');
   if(m._skipped||(m._missing&&m._missing.length))setTimeout(()=>toast(`⚠ ${m._skipped?m._skipped+' question(s) use a newer question type':''}${m._skipped&&m._missing.length?'; ':''}${m._missing.length?'needs: '+m._missing.join(', '):''}. Update Fringe, then re-import this module.`),2600);
   if(m.minApp&&m.minApp>APP_VERSION)setTimeout(()=>toast(`This module needs feature level ${m.minApp}+ (this app has ${APP_VERSION}). Some parts may not show.`),5200);
-  go('home',{},true);return true;
+  if(!opt.stay)go('home',{},true);return true;
 }
-window.fringeImportText=importText;
+window.fringeImportText=t=>importText(t);
+
+/* ---------- Update check (GitHub releases of netadmindave/Fringe) ---------- */
+const UPD_API='https://api.github.com/repos/netadmindave/Fringe/releases/latest';
+const _http={};let _hid=0,UPD=null,updBusy=false;
+window.fringeHttp=(id,ok,body)=>{const p=_http[id];delete _http[id];if(p)ok?p.res(body):p.rej(Error(body||'network error'))};
+function httpGet(url){
+  if(window.AndroidBridge&&AndroidBridge.httpGet)return new Promise((res,rej)=>{const id='h'+(++_hid);_http[id]={res,rej};AndroidBridge.httpGet(id,url)});
+  return fetch(url).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()});
+}
+function appBuild(){try{if(window.AndroidBridge&&AndroidBridge.appBuild)return +AndroidBridge.appBuild()||0}catch(e){}return 0}
+function openUrl(u){if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(u);else window.open(u,'_blank')}
+function verCmp(a,b){const x=String(a||'0').split('.').map(n=>parseInt(n)||0),y=String(b||'0').split('.').map(n=>parseInt(n)||0);
+  for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0}
+async function checkUpdates(silent){
+  if(updBusy)return;updBusy=true;if(route.name==='settings')render();
+  try{
+    const rel=JSON.parse(await httpGet(UPD_API));
+    const build=parseInt(String(rel.tag_name||'').replace(/\D/g,''))||0,mine=appBuild();
+    const apk=(rel.assets||[]).find(a=>/\.apk$/i.test(a.name));
+    const mods=[],avail=[];
+    for(const a of rel.assets||[]){const mm=a.name.match(/^(.+)\.fringe\.json$/);if(!mm)continue;const id=mm[1],inst=S.modules[id];
+      if(!inst){avail.push({id,url:a.browser_download_url});continue}
+      try{const txt=await httpGet(a.browser_download_url),nm=JSON.parse(txt);
+        if(verCmp(nm.moduleVersion,inst.moduleVersion)>0)mods.push({id,title:nm.title||id,from:inst.moduleVersion||'1',to:nm.moduleVersion,text:txt})}catch(e){}}
+    UPD={when:Date.now(),build,mine,tag:rel.tag_name,apk:apk&&apk.browser_download_url,app:mine>0&&build>mine,mods,avail};
+    S.settings.updLast=Date.now();save();
+    const n=(UPD.app?1:0)+mods.length;
+    if(n)toast(UPD.app?`Fringe build ${build} is available${mods.length?` (+${mods.length} module update${mods.length>1?'s':''})`:''}. See Settings.`:`${mods.length} module update${mods.length>1?'s':''} available. See Settings.`);
+    else if(!silent)toast('Everything is up to date');
+  }catch(e){if(!silent)toast('Update check failed: '+e.message)}
+  finally{updBusy=false;if(route.name==='settings')render()}
+}
+function updCard(){
+  const mine=appBuild(),last=S.settings.updLast?new Date(S.settings.updLast).toLocaleString():'never';
+  let res='';
+  if(UPD){
+    if(UPD.app)res+=`<div class="sw"><div><b>🆕 Fringe build ${UPD.build} is available</b><div class="dim">You have build ${UPD.mine}. Android asks to install it over this version; your progress and modules are kept.</div></div><button class="btn sm" id="updApk">Download</button></div>`;
+    else if(UPD.mine)res+=`<div class="sw"><div>✅ App is up to date (build ${UPD.mine})</div></div>`;
+    UPD.mods.forEach(m=>res+=`<div class="sw"><div><b>${esc(m.title)}</b><div class="dim">v${esc(m.from)} → v${esc(m.to)}</div></div><button class="btn sm" data-updmod="${esc(m.id)}">Update</button></div>`);
+    if(UPD.mods.length>1)res+=`<button class="btn" id="updAll" style="margin-top:8px">Update all modules (${UPD.mods.length})</button>`;
+    if(!UPD.mods.length)res+=`<div class="sw"><div>✅ Installed modules are up to date</div></div>`;
+    if(UPD.avail.length)res+=`<div class="dim" style="margin-top:8px">Also in this release (not installed):</div>`+UPD.avail.map(a=>`<div class="sw"><div>${esc(a.id)}</div><button class="btn sm" data-updnew="${esc(a.id)}">Install</button></div>`).join('');
+  }
+  return `<h2>Updates</h2><div class="card">
+  <div class="sw"><div><span>${mine?`App build ${mine}`:'Web version'}</span><div class="dim">Last checked: ${esc(last)}</div></div><button class="btn sm" id="updChk" ${updBusy?'disabled':''}>${updBusy?'Checking…':'Check now'}</button></div>
+  <div class="sw"${res?'':' style="border:0"'}><div><span>Check automatically</span><div class="dim">Once a day when the app opens. Only contacts GitHub.</div></div><input type="checkbox" id="updAuto" ${S.settings.autoUpd?'checked':''}></div>
+  ${res}</div>`;
+}
+function bindUpd(){
+  $('#updChk').onclick=()=>checkUpdates(false);
+  $('#updAuto').onchange=e=>{S.settings.autoUpd=e.target.checked;save()};
+  const a=$('#updApk');if(a)a.onclick=()=>openUrl(UPD.apk);
+  const inst=id=>{const m=UPD.mods.find(x=>x.id===id);if(m&&importText(m.text,{stay:true}))UPD.mods=UPD.mods.filter(x=>x!==m)};
+  document.querySelectorAll('[data-updmod]').forEach(b=>b.onclick=()=>{inst(b.dataset.updmod);render()});
+  const all=$('#updAll');if(all)all.onclick=()=>{UPD.mods.slice().forEach(m=>inst(m.id));render()};
+  document.querySelectorAll('[data-updnew]').forEach(b=>b.onclick=async()=>{const x=UPD.avail.find(v=>v.id===b.dataset.updnew);b.disabled=true;b.textContent='…';
+    try{if(importText(await httpGet(x.url),{stay:true}))UPD.avail=UPD.avail.filter(v=>v!==x)}catch(e){toast('Download failed: '+e.message)}render()});
+}
 function pickFile(accept,cb){const inp=document.createElement('input');inp.type='file';inp.accept=accept||'.json,application/json,*/*';
   inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(String(r.result));r.readAsText(f)};inp.click()}
 function saveFile(name,text){
@@ -825,6 +883,7 @@ SCREENS.settings=()=>{
   <div class="sw"><div><span>Focus mode for lessons</span><div class="dim">Show one short section at a time</div></div><input type="checkbox" id="rfocus" ${rp().focus?'checked':''}></div>
   <div class="sw"><div><span>Key idea box</span><div class="dim">One-line summary at the top of each lesson</div></div><input type="checkbox" id="rkey" ${rp().keyidea?'checked':''}></div>
   <div class="sw" style="border:0"><div><span>Symbol key</span><div class="dim">List what each symbol means (lessons and questions)</div></div><input type="checkbox" id="rsym" ${rp().symkey?'checked':''}></div></div>
+  ${updCard()}
   <h2>Modules</h2><div class="card">${mods||'<div class="dim">None imported.</div>'}</div>
   <h2>Backup</h2><div class="grid2"><button class="btn" id="exp">💾 Export progress</button><button class="btn" id="imp">📂 Restore progress</button></div>
   <h2>Authoring</h2><button class="btn" id="spec">📐 Module format</button><div class="dim center" style="margin-top:8px">Module feature level ${APP_VERSION} · supports ${Q_TYPES.length} question types and ${APP_CAPS.filter(c=>c.startsWith('sim-')).length} sim plot types</div>
@@ -833,6 +892,7 @@ SCREENS.settings=()=>{
   <p class="dim center" style="margin-top:18px">Fringe · learning modules are plain JSON files</p>${nav('settings')}`;
 };
 BIND.settings=()=>{
+  bindUpd();
   $('#goal').onchange=e=>{S.settings.goal=+e.target.value;save()};
   $('#snd').onchange=e=>{S.settings.sound=e.target.checked;save()};
   $('#hap').onchange=e=>{S.settings.haptic=e.target.checked;save()};
@@ -1134,5 +1194,6 @@ function mountWidget(el){if(el.dataset.mounted)return;el.dataset.mounted='1';if(
 /* ---------------- boot ---------------- */
 window.addEventListener('popstate',()=>{});
 window.__fringe={md,parseNum};applyReading();render();
+if(S.settings.autoUpd&&appBuild()>0&&Date.now()-(S.settings.updLast||0)>864e5)setTimeout(()=>checkUpdates(true),4000);
 if(location.hash==='#demo'&&window.DEMO_MODULE)importText(JSON.stringify(window.DEMO_MODULE));
 })();

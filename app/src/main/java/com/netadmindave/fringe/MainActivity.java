@@ -17,6 +17,9 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.net.HttpURLConnection;
+import java.net.URL;
+
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -169,7 +172,74 @@ public class MainActivity extends Activity {
         });
     }
 
+    // Update checks may only talk to this app's own GitHub repo.
+    private static final String API = "https://api.github.com/repos/netadmindave/Fringe/";
+    private static final String DL = "https://github.com/netadmindave/Fringe/releases/";
+
+    private static boolean allowed(String url) {
+        return url != null && (url.startsWith(API) || url.startsWith(DL));
+    }
+
+    private static String readAll(InputStream in) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        return new String(out.toByteArray(), StandardCharsets.UTF_8);
+    }
+
     private class Bridge {
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public int appBuild() {
+            try {
+                android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return android.os.Build.VERSION.SDK_INT >= 28 ? (int) pi.getLongVersionCode() : pi.versionCode;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
+        public void httpGet(final String id, final String url) {
+            new Thread(() -> {
+                boolean ok = false;
+                String body;
+                HttpURLConnection c = null;
+                try {
+                    if (!allowed(url)) throw new Exception("URL not allowed");
+                    c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setInstanceFollowRedirects(true);
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(30000);
+                    c.setRequestProperty("User-Agent", "Fringe-Android");
+                    if (url.startsWith(API)) c.setRequestProperty("Accept", "application/vnd.github+json");
+                    int code = c.getResponseCode();
+                    if (code != 200) throw new Exception("HTTP " + code);
+                    try (InputStream in = c.getInputStream()) { body = readAll(in); }
+                    ok = true;
+                } catch (Exception e) {
+                    body = e.getMessage() == null ? e.toString() : e.getMessage();
+                } finally {
+                    if (c != null) c.disconnect();
+                }
+                final String js = "window.fringeHttp && window.fringeHttp(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(body) + ")";
+                runOnUiThread(() -> web.evaluateJavascript(js, null));
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void openUrl(final String url) {
+            if (!allowed(url)) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "No browser found", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
         @JavascriptInterface
         public void saveFile(final String name, final String content) {
             runOnUiThread(() -> {
